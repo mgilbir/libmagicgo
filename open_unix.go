@@ -15,3 +15,7 @@ import (
 func openForRead(name string) (*os.File, error) {
 	return os.OpenFile(name, os.O_RDONLY|syscall.O_NONBLOCK, 0)
 }
+
+// osErrText returns strerror() for err: on unix the text of the errno is
+// exactly that, apart from the capital letter.
+func osErrText(err error) string { return err.Error() }
