@@ -538,11 +538,21 @@ func FuzzELF(f *testing.F) {
 	for _, eb := range elfTestCases() {
 		f.Add(eb.build())
 	}
+	for _, d := range elfMutationSeeds() {
+		f.Add(d)
+	}
 	f.Fuzz(func(t *testing.T, data []byte) {
 		for _, fl := range []Flags{0, MimeType} {
 			out, _, _ := elfOutput(data, fl)
 			if len(out) > 1024*1024 {
 				t.Fatalf("output too large: %d", len(out))
+			}
+			// The work budget holds for every input, with the
+			// data in memory and with most of it behind readAt.
+			for _, keep := range []int{len(data), 256} {
+				_, _, _, st := elfMeasureBuf(data[:min(len(data), keep)],
+					bytes.NewReader(data), int64(len(data)), fl)
+				checkELFBudget(t, "fuzz", st, true)
 			}
 		}
 	})

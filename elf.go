@@ -25,9 +25,75 @@ const (
 	elfShsizeMax = 128 * 1024 * 1024
 )
 
+const elfNBufSize = 2024
+
+// Work budget for one tryELF call.
+//
+// Upstream limits how many headers and notes it looks at (the limits
+// above) but not the work done for each one: an SHT_SUNW_cap section is
+// read one 16-byte entry at a time for its whole declared size, and an
+// SHT_NOTE section is read whole into a buffer of its declared size (up
+// to elfShsizeMax). Both sizes come from the file, and each of up to
+// elfShnumMax section headers can point at the same region, so a small
+// or sparse file could cost hours of CPU or tens of GiB of allocation in
+// a single call. libmagic relies on lazy calloc and on a human who can
+// interrupt file(1); a library cannot.
+//
+// So every pread is charged against a per-call budget: elfReadMax bytes
+// requested (whether served from the in-memory buffer or the file, since
+// both cost CPU in the loops that consume them) and elfReadCallsMax
+// calls. Every loop in this file either reads (and so is charged) or is
+// bounded by a small constant or by data already charged for, and the
+// only allocations are elfFile itself with its fixed buffers and the
+// printed text, so time, I/O and memory are bounded independently of the
+// file size and of the header counts.
+//
+// The numbers cover the largest walk a file within upstream's count
+// limits needs, with margin. The worst case is doshn on elfShnumMax
+// section headers: two reads per header (the 49-byte name window and a
+// 64-byte header), 65537 calls and 3.7 MB. Program headers add at most
+// elfPhnumMax*(56+elfNBufSize) bytes but real executables have about a
+// dozen; core files with elfPhnumMax segments need 3 passes over them
+// (dophnCore plus the AT_EXECFN and AT_PLATFORM lookups), about 6000
+// calls and 0.4 MB. Note sections are read through an elfNoteWindow
+// window (one read for any real note section). For comparison, linked
+// binaries (a 45 MB vmlinux, a 32 MB Go server, libstdc++) have 25 to 45
+// sections and need at most 100 reads and 7 KB; the heaviest real file
+// measured, an object of 5000 functions built with -ffunction-sections
+// (5025 sections), needs 10052 reads and 0.57 MB. Such objects can reach
+// the section limit, which is what the margin is for.
+//
+// Deliberate deviation from upstream: when the budget runs out the read
+// that would exceed it fails, and the code takes upstream's path for a
+// failed read at that point (it prints upstream's "can't read ..."
+// message and stops), then nothing more is printed. The one place where
+// upstream's failure path is an error (file_badread() in the capability
+// loop) prints the section read failure message instead, so running out
+// of budget never turns into an error for the caller. Files within the
+// budget produce exactly libmagic's output.
 const (
-	elfNBufSize    = 2024
-	elfSizeUnknown = -1
+	elfReadMax      = 8 << 20 // bytes requested by pread per call
+	elfReadCallsMax = 1 << 17 // pread calls per call
+	// elfAllocMax bounds what one call allocates. Nothing is allocated
+	// per header or per note: elfFile with its buffers is about 11 KiB
+	// and the rest is printed text, a few KiB for real files and under
+	// 100 KiB for the worst input (one "invalid note alignment" per
+	// program header). It is not enforced at run time; the tests check
+	// it, including on every fuzz and mutation input.
+	elfAllocMax = 1 << 20
+
+	// elfNoteWindow is how much of an SHT_NOTE section (and of an
+	// SHT_SUNW_cap section) is in memory at a time.
+	elfNoteWindow = 4096
+	// elfNoteNameMax and elfNoteDescMax are how much of a note's name
+	// and description donote needs: the longest name compared is
+	// "NetBSD-CORE" (11 bytes) and the longest description prefix read
+	// is the 51 auxv entries up to "Too many ELF Auxv elements" (816
+	// bytes; auxv notes only occur in core files, whose notes are read
+	// whole anyway). Outside core files it is 160 bytes (NetBSD
+	// procinfo).
+	elfNoteNameMax = 16
+	elfNoteDescMax = 1024
 )
 
 // ELF constants (readelf.h).
@@ -170,7 +236,8 @@ var capDesc386 = []capDesc{
 }
 
 // elfFile carries the state upstream passes around as clazz, swap, fd,
-// flags and notecount.
+// flags and notecount, plus the work budget and the buffers upstream
+// keeps on the stack (reused so that no allocation depends on the input).
 type elfFile struct {
 	ms        *matchState
 	b         *buffer
@@ -180,15 +247,36 @@ type elfFile struct {
 	fsize     int64
 	flags     int
 	notecount uint16
-	seekPos   int64 // file position for the read(2) emulation
+
+	// Work budget (see elfReadMax).
+	readBytes int64
+	readCalls int
+	exhausted bool // a read was refused; stop without printing more
+
+	hbuf    [64]byte          // one program or section header
+	name    [50]byte          // section name (upstream's name[50])
+	nbuf    [elfNBufSize]byte // segment contents (upstream's nbuf)
+	interp  [elfNBufSize]byte
+	sbuf    [256]byte           // get_string_on_virtaddr buffer
+	scratch [elfNoteWindow]byte // SHT_NOTE window, SHT_SUNW_cap entries
+	nname   [elfNoteNameMax]byte
+	ndesc   [elfNoteDescMax]byte
 }
 
 // pread emulates pread(2): it returns the number of bytes read (short at
-// end of file) or -1 on error.
+// end of file) or -1 on error. A read that would exceed the work budget
+// fails, and so does every read after it.
 func (e *elfFile) pread(p []byte, off int64) int {
 	if off < 0 {
 		return -1
 	}
+	if e.exhausted || e.readCalls >= elfReadCallsMax ||
+		int64(len(p)) > elfReadMax-e.readBytes {
+		e.exhausted = true
+		return -1
+	}
+	e.readCalls++
+	e.readBytes += int64(len(p))
 	fb := e.b.fbuf
 	if e.fbufOnly || (off <= int64(len(fb)) && int64(len(p)) <= int64(len(fb))-off) {
 		if off >= int64(len(fb)) {
@@ -206,14 +294,6 @@ func (e *elfFile) pread(p []byte, off int64) int {
 func (e *elfFile) u16(b []byte) uint16 { return e.bo.Uint16(b) }
 func (e *elfFile) u32(b []byte) uint32 { return e.bo.Uint32(b) }
 func (e *elfFile) u64(b []byte) uint64 { return e.bo.Uint64(b) }
-
-// word reads a class-dependent word (Elf32_Word / Elf64_Xword).
-func (e *elfFile) word(b []byte) uint64 {
-	if e.clazz == elfClass32 {
-		return uint64(e.u32(b))
-	}
-	return e.u64(b)
-}
 
 func (e *elfFile) printf(format string, args ...any) int {
 	if e.ms.flags&Mime != 0 {
@@ -319,7 +399,7 @@ func (e *elfFile) phSize() int {
 }
 
 func (e *elfFile) readPhdr(off int64) (elfPhdr, bool) {
-	var buf [56]byte
+	buf := e.hbuf[:]
 	n := e.phSize()
 	if e.pread(buf[:n], off) < n {
 		return elfPhdr{}, false
@@ -368,7 +448,7 @@ func (e *elfFile) shSize() int {
 }
 
 func (e *elfFile) readShdr(off int64) (elfShdr, bool) {
-	var buf [64]byte
+	buf := e.hbuf[:]
 	n := e.shSize()
 	if e.pread(buf[:n], off) < n {
 		return elfShdr{}, false
@@ -403,8 +483,11 @@ func (e *elfFile) dophnCore(off int64, num int, size uint64) int {
 		return 0
 	}
 	phOff, phNum := off, num
-	var nbuf [elfNBufSize]byte
+	nbuf := e.nbuf[:]
 	for ; num > 0; num-- {
+		if e.exhausted {
+			return 0
+		}
 		ph, ok := e.readPhdr(off)
 		if !ok {
 			if e.printf(", can't read elf program headers at %d", off) == -1 {
@@ -413,7 +496,9 @@ func (e *elfFile) dophnCore(off int64, num int, size uint64) int {
 			return 0
 		}
 		off += int64(size)
-		if e.fsize != elfSizeUnknown && ph.offset > e.fsize {
+		// fsize is always known here (upstream's SIZE_UNKNOWN case
+		// does not arise, see tryELF).
+		if ph.offset > e.fsize {
 			continue
 		}
 		if ph.typ != ptNote {
@@ -430,13 +515,14 @@ func (e *elfFile) dophnCore(off int64, num int, size uint64) int {
 			}
 			return 0
 		}
+		src := memNotes(nbuf[:bufsize])
 		var offset uint64
 		for {
 			if offset >= uint64(bufsize) {
 				break
 			}
-			offset = e.donote(nbuf[:bufsize], offset, 4, phOff, phNum)
-			if offset == 0 {
+			offset = e.donote(&src, offset, 4, phOff, phNum)
+			if offset == 0 || e.exhausted {
 				break
 			}
 		}
@@ -534,17 +620,24 @@ func (e *elfFile) doNoteFreeBSDVersion(v []byte) int {
 	return 0
 }
 
+// The note handlers below get the note's name and description as name
+// and d instead of upstream's nbuf, noff and doff. name holds at least
+// the first min(namesz, elfNoteNameMax) bytes of the name. d starts at
+// the description and holds at least min(descsz, elfNoteDescMax) bytes
+// of it; for notes read from a program header it extends to the end of
+// the segment data like upstream's nbuf+doff (the prpsinfo heuristics
+// look past the description).
+
 // nameEquals is NAMEEQUALS(): the note name, including its NUL, is v.
-func nameEquals(nbuf []byte, noff uint64, namesz uint32, v string) bool {
+func nameEquals(name []byte, namesz uint32, v string) bool {
 	if uint64(namesz) != uint64(len(v))+1 {
 		return false
 	}
-	n := nbuf[noff : noff+uint64(namesz)]
-	return string(n[:len(v)]) == v && n[len(v)] == 0
+	return string(name[:len(v)]) == v && name[len(v)] == 0
 }
 
-func (e *elfFile) doBidNote(nbuf []byte, typ, namesz, descsz uint32, noff, doff uint64) int {
-	if nameEquals(nbuf, noff, namesz, "GNU") && typ == ntGNUBuildID &&
+func (e *elfFile) doBidNote(name, d []byte, typ, namesz, descsz uint32) int {
+	if nameEquals(name, namesz, "GNU") && typ == ntGNUBuildID &&
 		descsz >= 4 && descsz <= 20 {
 		e.flags |= flagsDidBuildID
 		var btype string
@@ -561,17 +654,17 @@ func (e *elfFile) doBidNote(nbuf []byte, typ, namesz, descsz uint32, noff, doff 
 		if e.printf(", BuildID[%s]=", btype) == -1 {
 			return -1
 		}
-		for _, c := range nbuf[doff : doff+uint64(descsz)] {
+		for _, c := range d[:descsz] {
 			if e.printf("%02x", c) == -1 {
 				return -1
 			}
 		}
 		return 1
 	}
-	if namesz == 4 && string(nbuf[noff:noff+3]) == "Go\x00" &&
+	if namesz == 4 && string(name[:3]) == "Go\x00" &&
 		typ == ntGoBuildID && descsz < 128 {
 		if e.printf(", Go BuildID=%s",
-			copystr(256, uint64(descsz), nbuf[doff:doff+uint64(descsz)])) == -1 {
+			copystr(256, uint64(descsz), d[:descsz])) == -1 {
 			return -1
 		}
 		return 1
@@ -579,17 +672,16 @@ func (e *elfFile) doBidNote(nbuf []byte, typ, namesz, descsz uint32, noff, doff 
 	return 0
 }
 
-func (e *elfFile) doOSNote(nbuf []byte, typ, namesz, descsz uint32, noff, doff uint64) int {
-	if nameEquals(nbuf, noff, namesz, "SuSE") && typ == ntGNUVersion && descsz == 2 {
+func (e *elfFile) doOSNote(name, d []byte, typ, namesz, descsz uint32) int {
+	if nameEquals(name, namesz, "SuSE") && typ == ntGNUVersion && descsz == 2 {
 		e.flags |= flagsDidOSNote
-		if e.printf(", for SuSE %d.%d", nbuf[doff], nbuf[doff+1]) == -1 {
+		if e.printf(", for SuSE %d.%d", d[0], d[1]) == -1 {
 			return -1
 		}
 		return 1
 	}
 
-	if nameEquals(nbuf, noff, namesz, "GNU") && typ == ntGNUVersion && descsz == 16 {
-		d := nbuf[doff:]
+	if nameEquals(name, namesz, "GNU") && typ == ntGNUVersion && descsz == 16 {
 		e.flags |= flagsDidOSNote
 		if e.printf(", for GNU/") == -1 {
 			return -1
@@ -619,23 +711,23 @@ func (e *elfFile) doOSNote(nbuf []byte, typ, namesz, descsz uint32, noff, doff u
 		return 1
 	}
 
-	if nameEquals(nbuf, noff, namesz, "NetBSD") && typ == ntNetBSDVersion && descsz == 4 {
+	if nameEquals(name, namesz, "NetBSD") && typ == ntNetBSDVersion && descsz == 4 {
 		e.flags |= flagsDidOSNote
-		if e.doNoteNetBSDVersion(nbuf[doff:]) == -1 {
+		if e.doNoteNetBSDVersion(d) == -1 {
 			return -1
 		}
 		return 1
 	}
 
-	if nameEquals(nbuf, noff, namesz, "FreeBSD") && typ == ntFreeBSDVersion && descsz == 4 {
+	if nameEquals(name, namesz, "FreeBSD") && typ == ntFreeBSDVersion && descsz == 4 {
 		e.flags |= flagsDidOSNote
-		if e.doNoteFreeBSDVersion(nbuf[doff:]) == -1 {
+		if e.doNoteFreeBSDVersion(d) == -1 {
 			return -1
 		}
 		return 1
 	}
 
-	if nameEquals(nbuf, noff, namesz, "OpenBSD") && typ == ntOpenBSDVersion && descsz == 4 {
+	if nameEquals(name, namesz, "OpenBSD") && typ == ntOpenBSDVersion && descsz == 4 {
 		e.flags |= flagsDidOSNote
 		if e.printf(", for OpenBSD") == -1 {
 			return -1
@@ -643,12 +735,12 @@ func (e *elfFile) doOSNote(nbuf []byte, typ, namesz, descsz uint32, noff, doff u
 		return 1
 	}
 
-	if nameEquals(nbuf, noff, namesz, "DragonFly") && typ == ntDragonFlyVersion && descsz == 4 {
+	if nameEquals(name, namesz, "DragonFly") && typ == ntDragonFlyVersion && descsz == 4 {
 		e.flags |= flagsDidOSNote
 		if e.printf(", for DragonFly") == -1 {
 			return -1
 		}
-		desc := e.u32(nbuf[doff:])
+		desc := e.u32(d)
 		// Matches FILE5_48 (later upstream changed this to
 		// desc/100000, desc/100%100, desc%100).
 		if e.printf(" %d.%d.%d", desc/100000, desc/10000%10, desc%10000) == -1 {
@@ -657,16 +749,16 @@ func (e *elfFile) doOSNote(nbuf []byte, typ, namesz, descsz uint32, noff, doff u
 		return 1
 	}
 
-	if nameEquals(nbuf, noff, namesz, "Android") && typ == ntAndroidVersion && descsz >= 4 {
+	if nameEquals(name, namesz, "Android") && typ == ntAndroidVersion && descsz >= 4 {
 		e.flags |= flagsDidOSNote
-		api := int32(e.u32(nbuf[doff:]))
+		api := int32(e.u32(d))
 		if e.printf(", for Android %d", api) == -1 {
 			return -1
 		}
 		if descsz >= 4+64+64 {
 			if e.printf(", built by NDK %s (%s)",
-				cstrN(nbuf[doff+4:doff+4+64], 64),
-				cstrN(nbuf[doff+4+64:doff+4+128], 64)) == -1 {
+				cstrN(d[4:4+64], 64),
+				cstrN(d[4+64:4+128], 64)) == -1 {
 				return -1
 			}
 		}
@@ -695,20 +787,20 @@ func (e *elfFile) doBitsNote(desc uint32, title string, names []string) int {
 	return 1
 }
 
-func (e *elfFile) doPaxNote(nbuf []byte, typ, namesz, descsz uint32, noff, doff uint64) int {
-	if nameEquals(nbuf, noff, namesz, "PaX") && typ == ntNetBSDPax && descsz == 4 {
+func (e *elfFile) doPaxNote(name, d []byte, typ, namesz, descsz uint32) int {
+	if nameEquals(name, namesz, "PaX") && typ == ntNetBSDPax && descsz == 4 {
 		e.flags |= flagsDidNetBSDPax
-		return e.doBitsNote(e.u32(nbuf[doff:]), ", PaX: ", []string{
+		return e.doBitsNote(e.u32(d), ", PaX: ", []string{
 			"+mprotect", "-mprotect", "+segvguard", "-segvguard", "+ASLR", "-ASLR",
 		})
 	}
 	return 0
 }
 
-func (e *elfFile) doMemtagNote(nbuf []byte, typ, namesz, descsz uint32, noff, doff uint64) int {
-	if nameEquals(nbuf, noff, namesz, "Android") && typ == ntAndroidMemtag && descsz == 4 {
+func (e *elfFile) doMemtagNote(name, d []byte, typ, namesz, descsz uint32) int {
+	if nameEquals(name, namesz, "Android") && typ == ntAndroidMemtag && descsz == 4 {
 		e.flags |= flagsDidAndroidMemtag
-		return e.doBitsNote(e.u32(nbuf[doff:]), ", Android Memtag: ", []string{
+		return e.doBitsNote(e.u32(d), ", Android Memtag: ", []string{
 			"none", "async", "sync", "heap", "stack",
 		})
 	}
@@ -724,14 +816,13 @@ func (e *elfFile) prpsoffsets() []uint64 {
 	return prpsoffsets64[:]
 }
 
-func (e *elfFile) doCoreNote(nbuf []byte, typ, namesz, descsz uint32, noff, doff uint64) int {
-	size := uint64(len(nbuf))
-	name := nbuf[noff : noff+uint64(namesz)]
+func (e *elfFile) doCoreNote(name, d []byte, typ, namesz, descsz uint32) int {
+	size := uint64(len(d)) // upstream's size - doff
 	osStyle := -1
-	if (namesz == 4 && string(name) == "CORE") || nameEquals(nbuf, noff, namesz, "CORE") {
+	if (namesz == 4 && string(name[:4]) == "CORE") || nameEquals(name, namesz, "CORE") {
 		osStyle = osStyleSVR4
 	}
-	if nameEquals(nbuf, noff, namesz, "FreeBSD") {
+	if nameEquals(name, namesz, "FreeBSD") {
 		osStyle = osStyleFreeBSD
 	}
 	if namesz >= 11 && string(name[:11]) == "NetBSD-CORE" {
@@ -750,7 +841,7 @@ func (e *elfFile) doCoreNote(nbuf []byte, typ, namesz, descsz uint32, noff, doff
 	case osStyleNetBSD:
 		if typ == ntNetBSDCoreProcinfo {
 			var pi [160]byte
-			copy(pi[:], nbuf[doff:doff+uint64(descsz)])
+			copy(pi[:], d[:min(uint64(descsz), size)])
 			nm := elfPrintable(pi[124:156], 512, e.ms.flags&Raw != 0)
 			if len(nm) > 31 {
 				nm = nm[:31]
@@ -773,14 +864,14 @@ func (e *elfFile) doCoreNote(nbuf []byte, typ, namesz, descsz uint32, noff, doff
 			} else {
 				argoff = 4 + 4 + 8 + 17
 			}
-			if doff+argoff+81 <= size {
-				if e.printf(", from '%s'", cstrN(nbuf[doff+argoff:], 80)) == -1 {
+			if argoff+81 <= size {
+				if e.printf(", from '%s'", cstrN(d[argoff:], 80)) == -1 {
 					return -1
 				}
 			}
 			pidoff := argoff + 81 + 2
-			if doff+pidoff+4 <= size {
-				if e.printf(", pid=%d", e.u32(nbuf[doff+pidoff:])) == -1 {
+			if pidoff+4 <= size {
+				if e.printf(", pid=%d", e.u32(d[pidoff:])) == -1 {
 					return -1
 				}
 			}
@@ -793,7 +884,7 @@ func (e *elfFile) doCoreNote(nbuf []byte, typ, namesz, descsz uint32, noff, doff
 		next:
 			for i := 0; i < len(offs); i++ {
 				reloffset := offs[i]
-				noffset := doff + reloffset
+				noffset := reloffset
 				var j uint64
 				for j = 0; j < 16; j, noffset, reloffset = j+1, noffset+1, reloffset+1 {
 					if noffset >= size {
@@ -802,7 +893,7 @@ func (e *elfFile) doCoreNote(nbuf []byte, typ, namesz, descsz uint32, noff, doff
 					if reloffset >= uint64(descsz) {
 						continue next
 					}
-					c := nbuf[noffset]
+					c := d[noffset]
 					if c == 0 {
 						if j == 0 {
 							continue next
@@ -820,22 +911,22 @@ func (e *elfFile) doCoreNote(nbuf []byte, typ, namesz, descsz uint32, noff, doff
 					if offs[k] == offs[i]-16 && j == 16 {
 						continue
 					}
-					for no := doff + offs[k]; no < doff+offs[i]; no++ {
-						adjust = adjust && cIsPrint(nbuf[no])
+					for no := offs[k]; no < offs[i]; no++ {
+						adjust = adjust && cIsPrint(d[no])
 					}
 					if adjust {
 						i = k
 					}
 				}
-				start := doff + offs[i]
+				start := offs[i]
 				cp := start
-				for cp < size && nbuf[cp] != 0 && cIsPrint(nbuf[cp]) {
+				for cp < size && d[cp] != 0 && cIsPrint(d[cp]) {
 					cp++
 				}
-				for cp > start && cIsSpace(nbuf[cp-1]) {
+				for cp > start && cIsSpace(d[cp-1]) {
 					cp--
 				}
-				if e.printf(", from '%s'", copystr(256, cp-start, nbuf[start:cp])) == -1 {
+				if e.printf(", from '%s'", copystr(256, cp-start, d[start:cp])) == -1 {
 					return -1
 				}
 				e.flags |= flagsDidCore
@@ -856,7 +947,7 @@ func (e *elfFile) getOffsetFromVirtaddr(off int64, num int, virtaddr uint64) int
 			return 0
 		}
 		off += int64(e.phSize())
-		if e.fsize != elfSizeUnknown && ph.offset > e.fsize {
+		if ph.offset > e.fsize {
 			continue
 		}
 		if virtaddr >= ph.vaddr && virtaddr < ph.vaddr+ph.filesz {
@@ -867,8 +958,13 @@ func (e *elfFile) getOffsetFromVirtaddr(off int64, num int, virtaddr uint64) int
 }
 
 func (e *elfFile) getStringOnVirtaddr(phOff int64, phNum int, virtaddr uint64) []byte {
-	var buf [256]byte
+	buf := e.sbuf[:]
 	offset := e.getOffsetFromVirtaddr(phOff, phNum, virtaddr)
+	if e.exhausted {
+		// The program header read failed and said so; upstream would
+		// go on to read the string at offset 0.
+		return nil
+	}
 	n := -1
 	if offset >= 0 {
 		n = e.pread(buf[:], offset)
@@ -888,7 +984,7 @@ func (e *elfFile) getStringOnVirtaddr(phOff int64, phNum int, virtaddr uint64) [
 	return buf[:i]
 }
 
-func (e *elfFile) doAuxvNote(nbuf []byte, typ, descsz uint32, doff uint64, phOff int64, phNum int) int {
+func (e *elfFile) doAuxvNote(d []byte, typ, descsz uint32, phOff int64, phNum int) int {
 	if e.flags&(flagsIsCore|flagsDidCoreStyle) != flagsIsCore|flagsDidCoreStyle {
 		return 0
 	}
@@ -907,8 +1003,11 @@ func (e *elfFile) doAuxvNote(nbuf []byte, typ, descsz uint32, doff uint64, phOff
 		elsize = 8
 	}
 	nval := 0
-	for off := uint64(0); off+elsize <= uint64(descsz); off += elsize {
-		ent := nbuf[doff+off:]
+	// The second condition never fails for program header notes (the
+	// description is within the segment data); it keeps the loop within
+	// d in any case.
+	for off := uint64(0); off+elsize <= uint64(descsz) && off+elsize <= uint64(len(d)); off += elsize {
+		ent := d[off:]
 		var atype, aval uint64
 		if e.clazz == elfClass32 {
 			atype, aval = uint64(e.u32(ent)), uint64(e.u32(ent[4:]))
@@ -940,6 +1039,9 @@ func (e *elfFile) doAuxvNote(nbuf []byte, typ, descsz uint32, doff uint64, phOff
 		}
 		if isString {
 			s := e.getStringOnVirtaddr(phOff, phNum, aval)
+			if e.exhausted {
+				return 1
+			}
 			if len(s) == 0 {
 				continue
 			}
@@ -986,10 +1088,52 @@ func (e *elfFile) dodynamic(dbuf []byte, offset uint64, pie *bool, need *int) ui
 	return offset
 }
 
-// donote parses the note at offset in nbuf (whose length is upstream's
-// size argument) and returns the offset of the next one, or 0 to stop.
-func (e *elfFile) donote(nbuf []byte, offset, align uint64, phOff int64, phNum int) uint64 {
-	size := uint64(len(nbuf))
+// noteSrc is the note data donote works on: upstream's nbuf and size
+// arguments. Notes in a program header are read whole into memory, as
+// upstream does (at most elfNBufSize bytes). An SHT_NOTE section can be
+// up to elfShsizeMax bytes, which upstream reads whole; here it is read
+// through a window of elfNoteWindow bytes that donote moves along, so
+// that only the part of each note that is looked at is in memory.
+type noteSrc struct {
+	size   uint64 // upstream's size: the length of the note data
+	buf    []byte // bytes [base, base+len(buf)) of the note data
+	base   uint64
+	window bool  // buf is a window on the file at foff
+	foff   int64 // file offset of the note data
+	failed bool  // a window read failed
+}
+
+func memNotes(b []byte) noteSrc { return noteSrc{size: uint64(len(b)), buf: b} }
+
+// noteSpan returns the note data from off up to the end of what is in
+// memory, which covers at least [off, end) (end <= s.size), moving the
+// window there if needed. It returns nil if [off, end) is larger than the
+// window or if the read fails (then s.failed is set).
+func (e *elfFile) noteSpan(s *noteSrc, off, end uint64) []byte {
+	if off >= s.base && end <= s.base+uint64(len(s.buf)) {
+		return s.buf[off-s.base:]
+	}
+	if !s.window || end-off > elfNoteWindow {
+		return nil
+	}
+	n := s.size - off
+	if n > elfNoteWindow {
+		n = elfNoteWindow
+	}
+	w := e.scratch[:n]
+	// off < s.size <= elfShsizeMax, so the sum cannot overflow.
+	if e.pread(w, s.foff+int64(off)) < len(w) {
+		s.failed = true
+		return nil
+	}
+	s.buf, s.base = w, off
+	return w
+}
+
+// donote parses the note at offset in src and returns the offset of the
+// next one, or 0 to stop.
+func (e *elfFile) donote(src *noteSrc, offset, align uint64, phOff int64, phNum int) uint64 {
+	size := src.size
 	elfAlign := func(a uint64) uint64 { return ((a + align - 1) / align) * align }
 
 	if e.notecount == 0 {
@@ -1000,7 +1144,11 @@ func (e *elfFile) donote(nbuf []byte, offset, align uint64, phOff int64, phNum i
 	if 12+offset > size {
 		return 12 + offset
 	}
-	h := nbuf[offset:]
+	start := offset
+	h := e.noteSpan(src, offset, offset+12)
+	if h == nil {
+		return 0
+	}
 	offset += 12
 	namesz := e.u32(h[0:])
 	descsz := e.u32(h[4:])
@@ -1034,38 +1182,59 @@ func (e *elfFile) donote(nbuf []byte, offset, align uint64, phOff int64, phNum i
 		return size
 	}
 
+	// The note is within the data. Get the parts of it the handlers
+	// look at (all of it, and more, for program header notes).
+	nameLen := min(uint64(namesz), elfNoteNameMax)
+	descLen := min(uint64(descsz), elfNoteDescMax)
+	var name, d []byte
+	if v := e.noteSpan(src, start, max(noff+nameLen, doff+descLen)); v != nil {
+		name = v[noff-start : noff-start+nameLen]
+		d = v[doff-start:]
+	} else if !src.failed {
+		// Name and description too far apart for the window (a name
+		// of thousands of bytes): read the two prefixes separately.
+		name, d = e.nname[:nameLen], e.ndesc[:descLen]
+		if e.pread(name, src.foff+int64(noff)) < len(name) ||
+			e.pread(d, src.foff+int64(doff)) < len(d) {
+			src.failed = true
+		}
+	}
+	if src.failed {
+		return 0
+	}
+
 	if e.flags&flagsDidOSNote == 0 {
-		if e.doOSNote(nbuf, typ, namesz, descsz, noff, doff) != 0 {
+		if e.doOSNote(name, d, typ, namesz, descsz) != 0 {
 			return offset
 		}
 	}
 	if e.flags&flagsDidBuildID == 0 {
-		if e.doBidNote(nbuf, typ, namesz, descsz, noff, doff) != 0 {
+		if e.doBidNote(name, d, typ, namesz, descsz) != 0 {
 			return offset
 		}
 	}
 	if e.flags&flagsDidNetBSDPax == 0 {
-		if e.doPaxNote(nbuf, typ, namesz, descsz, noff, doff) != 0 {
+		if e.doPaxNote(name, d, typ, namesz, descsz) != 0 {
 			return offset
 		}
 	}
 	if e.flags&flagsDidAndroidMemtag == 0 {
-		if e.doMemtagNote(nbuf, typ, namesz, descsz, noff, doff) != 0 {
+		if e.doMemtagNote(name, d, typ, namesz, descsz) != 0 {
 			return offset
 		}
 	}
 	if e.flags&flagsDidCore == 0 {
-		if e.doCoreNote(nbuf, typ, namesz, descsz, noff, doff) != 0 {
+		if e.doCoreNote(name, d, typ, namesz, descsz) != 0 {
 			return offset
 		}
 	}
 	if e.flags&flagsDidAuxv == 0 {
-		if e.doAuxvNote(nbuf, typ, descsz, doff, phOff, phNum) != 0 {
+		if e.doAuxvNote(d, typ, descsz, phOff, phNum) != 0 {
 			return offset
 		}
 	}
 
-	if nameEquals(nbuf, noff, namesz, "NetBSD") {
+	if nameEquals(name, namesz, "NetBSD") {
 		if descsz > 100 {
 			descsz = 100
 		}
@@ -1092,8 +1261,7 @@ func (e *elfFile) donote(nbuf []byte, offset, align uint64, phOff int64, phNum i
 			return offset
 		}
 		e.flags |= flag
-		e.printf(", %s: %s", tag,
-			copystr(256, uint64(descsz), nbuf[doff:doff+uint64(descsz)]))
+		e.printf(", %s: %s", tag, copystr(256, uint64(descsz), d[:descsz]))
 		return offset
 	}
 	return offset
@@ -1129,7 +1297,9 @@ func (e *elfFile) doshn(off int64, num int, size uint64, mach uint16, strtab int
 		return 0
 	}
 	nameOff := sh.offset
-	if e.fsize != elfSizeUnknown && e.fsize < nameOff {
+	// fsize is always known here (upstream's SIZE_UNKNOWN case does not
+	// arise, see tryELF).
+	if e.fsize < nameOff {
 		if e.printf(", too large section header offset %d", nameOff) == -1 {
 			return -1
 		}
@@ -1137,10 +1307,13 @@ func (e *elfFile) doshn(off int64, num int, size uint64, mach uint16, strtab int
 	}
 
 	for ; num > 0; num-- {
+		if e.exhausted {
+			return 0
+		}
 		// Upstream reads the name using the previously read section
 		// header (the string table's header on the first iteration).
 		offs = nameOff + int64(sh.name)
-		var name [50]byte
+		name := e.name[:]
 		n := e.pread(name[:len(name)-1], offs)
 		if n == -1 {
 			if e.printf(", can't read name of elf section at %d", offs) == -1 {
@@ -1166,7 +1339,7 @@ func (e *elfFile) doshn(off int64, num int, size uint64, mach uint16, strtab int
 		case shtSymtab:
 			stripped = false
 		default:
-			if e.fsize != elfSizeUnknown && sh.offset > e.fsize {
+			if sh.offset > e.fsize {
 				continue
 			}
 		}
@@ -1201,50 +1374,8 @@ func (e *elfFile) doshn(off int64, num int, size uint64, mach uint16, strtab int
 				e.errorf("error seeking (Invalid argument)")
 				return -1
 			}
-			e.seekPos = sh.offset
-			csz := uint64(16)
-			if e.clazz == elfClass32 {
-				csz = 8
-			}
-			var coff int64
-		capLoop:
-			for {
-				// Upstream compares as off_t (signed).
-				coff += int64(csz)
-				if coff > int64(sh.size) {
-					break
-				}
-				var cbuf [16]byte
-				if e.pread(cbuf[:csz], e.seekPos) != int(csz) {
-					e.errorf("error reading")
-					return -1
-				}
-				e.seekPos += int64(csz)
-				if cbuf[0] == 'A' {
-					break
-				}
-				var tag, val uint64
-				if e.clazz == elfClass32 {
-					tag, val = uint64(e.u32(cbuf[:])), uint64(e.u32(cbuf[4:]))
-				} else {
-					tag, val = e.u64(cbuf[:]), e.u64(cbuf[8:])
-				}
-				switch tag {
-				case caSunwNull:
-				case caSunwHW1:
-					capHW1 |= val
-				case caSunwSF1:
-					capSF1 |= val
-				default:
-					if e.printf(", with unknown capability %s = %s",
-						hexAlt(tag), hexAlt(val)) == -1 {
-						return -1
-					}
-					nbadcap++
-					if nbadcap-1 > 2 {
-						break capLoop
-					}
-				}
+			if r := e.readCapSection(sh, &nbadcap, &capHW1, &capSF1); r != 1 {
+				return r
 			}
 		}
 	}
@@ -1312,8 +1443,97 @@ func (e *elfFile) doshn(off int64, num int, size uint64, mach uint16, strtab int
 	return 0
 }
 
+// readCapSection reads the capability entries of an SHT_SUNW_cap section
+// (the loop doshn does after its lseek). It returns 1 to continue with the
+// next section, or the value doshn should return.
+//
+// Upstream reads the entries one at a time with read(2) for the whole
+// declared size of the section. Here they are read in blocks of up to
+// elfNoteWindow bytes through the budgeted pread, which processes the
+// same entries in the same order: a block that comes back short is
+// treated exactly like upstream's read of the first entry it lacks.
+func (e *elfFile) readCapSection(sh elfShdr, nbadcap *int, capHW1, capSF1 *uint64) int {
+	csz := uint64(16)
+	if e.clazz == elfClass32 {
+		csz = 8
+	}
+	// Upstream reads entries while coff, the end of the next one, is
+	// not past the size compared as off_t (signed): size/csz entries,
+	// none if the size is negative as an off_t.
+	var nent uint64
+	if int64(sh.size) >= 0 {
+		nent = sh.size / csz
+	}
+	pos := sh.offset // the file position after upstream's lseek
+	perBlock := uint64(len(e.scratch)) / csz
+	for nent > 0 {
+		n := min(nent, perBlock)
+		blk := e.scratch[:n*csz]
+		got := e.pread(blk, pos)
+		full := uint64(0)
+		if got > 0 {
+			full = uint64(got) / csz
+		}
+		for i := uint64(0); i < full; i++ {
+			c := blk[i*csz:]
+			if c[0] == 'A' {
+				return 1
+			}
+			var tag, val uint64
+			if e.clazz == elfClass32 {
+				tag, val = uint64(e.u32(c)), uint64(e.u32(c[4:]))
+			} else {
+				tag, val = e.u64(c), e.u64(c[8:])
+			}
+			switch tag {
+			case caSunwNull:
+			case caSunwHW1:
+				*capHW1 |= val
+			case caSunwSF1:
+				*capSF1 |= val
+			default:
+				if e.printf(", with unknown capability %s = %s",
+					hexAlt(tag), hexAlt(val)) == -1 {
+					return -1
+				}
+				*nbadcap++
+				if *nbadcap-1 > 2 {
+					return 1
+				}
+			}
+		}
+		if full < n {
+			if e.exhausted {
+				// Upstream's failure path here is an error
+				// (file_badread); out of budget, stop the section
+				// walk like a failed section read instead.
+				off := pos + int64(full*csz)
+				if e.printf(", can't read elf section at %d", off) == -1 {
+					return -1
+				}
+				return 0
+			}
+			e.errorf("error reading")
+			return -1
+		}
+		// n*csz <= elfNoteWindow, and pos stays within the file (a
+		// block past its end comes back short), so this cannot
+		// overflow.
+		pos += int64(n * csz)
+		nent -= n
+	}
+	return 1
+}
+
 // readNoteSection reads and parses an SHT_NOTE section. It returns 1 to
 // continue with the next section, or the value doshn should return.
+//
+// Upstream reads the whole section into memory and then parses it. The
+// data is read here through a window instead (see noteSrc), which reads
+// any section up to elfNoteWindow bytes in one go, before parsing,
+// exactly like upstream. For larger sections a read that fails part way
+// (an I/O error or the work budget) prints the message after the notes
+// already parsed rather than instead of them.
 func (e *elfFile) readNoteSection(sh elfShdr) int {
 	readErr := func() int {
 		if e.printf(", can't read elf note at %d", sh.offset) == -1 {
@@ -1324,29 +1544,22 @@ func (e *elfFile) readNoteSection(sh elfShdr) int {
 	if sh.offset < 0 {
 		return readErr()
 	}
-	// The size check above bounds the section by the file size, so
-	// when no more notes may be parsed the read (which would succeed)
-	// can be skipped without changing the outcome.
-	if e.notecount == 0 && e.fsize != elfSizeUnknown && !e.fbufOnly {
+	// doshn has checked that the section lies within the file, so when
+	// no more notes may be parsed the read (which would succeed) can be
+	// skipped without changing the outcome.
+	if e.notecount == 0 {
 		return 1
 	}
-	// Do not allocate more than can actually be read.
-	if e.fbufOnly && sh.size > uint64(len(e.b.fbuf)) {
-		return readErr()
-	}
-	if e.fsize != elfSizeUnknown && sh.size > uint64(e.fsize) {
-		return readErr()
-	}
-	nbuf := make([]byte, sh.size)
-	if e.pread(nbuf, sh.offset) < len(nbuf) {
-		return readErr()
-	}
+	src := noteSrc{size: sh.size, window: true, foff: sh.offset}
 	var noff uint64
 	for {
 		if noff >= sh.size {
 			break
 		}
-		noff = e.donote(nbuf, noff, 4, 0, 0)
+		noff = e.donote(&src, noff, 4, 0, 0)
+		if src.failed {
+			return readErr()
+		}
 		if noff == 0 {
 			break
 		}
@@ -1368,12 +1581,15 @@ func (e *elfFile) dophnExec(off int64, num int, size uint64, shNum int) int {
 		return 0
 	}
 	mime := e.ms.flags&Mime != 0
-	var nbuf [elfNBufSize]byte
+	nbuf := e.nbuf[:]
 	var interp []byte
 	pie, dynamic := false, false
 	need := 0
 
 	for ; num > 0; num-- {
+		if e.exhausted {
+			return 0
+		}
 		ph, ok := e.readPhdr(off)
 		if !ok {
 			if e.printf(", can't read elf program headers at %d", off) == -1 {
@@ -1404,7 +1620,7 @@ func (e *elfFile) dophnExec(off int64, num int, size uint64, shNum int) int {
 		case ptInterp:
 			doread = true
 		default:
-			if e.fsize != elfSizeUnknown && ph.offset > e.fsize {
+			if ph.offset > e.fsize {
 				continue
 			}
 		}
@@ -1444,20 +1660,21 @@ func (e *elfFile) dophnExec(off int64, num int, size uint64, shNum int) int {
 			}
 			if bufsize != 0 && nbuf[0] != 0 {
 				nbuf[bufsize-1] = 0
-				interp = append(interp[:0], cstr(nbuf[:bufsize])...)
+				interp = append(e.interp[:0], cstr(nbuf[:bufsize])...)
 			} else {
-				interp = append(interp[:0], "*empty*"...)
+				interp = append(e.interp[:0], "*empty*"...)
 			}
 		case ptNote:
 			if mime {
 				return 0
 			}
+			src := memNotes(nbuf[:bufsize])
 			var offset uint64
 			for {
 				if offset >= uint64(bufsize) {
 					break
 				}
-				offset = e.donote(nbuf[:bufsize], offset, align, 0, 0)
+				offset = e.donote(&src, offset, align, 0, 0)
 				if offset == 0 {
 					break
 				}
@@ -1501,12 +1718,17 @@ func (ms *matchState) tryELF(b *buffer) int {
 	e := &elfFile{ms: ms, b: b, notecount: elfNotesMax}
 	if b.readAt == nil || !b.regular {
 		// Upstream copies unseekable input to a temporary file; the
-		// data we have is what was read.
+		// data we have is what was read. (magic.go only calls tryELF
+		// for buffers from File, which always have readAt, so this is
+		// the non-regular file case: pipes, devices.)
 		e.fbufOnly = true
 		e.fsize = int64(len(buf))
 	} else {
 		e.fsize = b.size
 	}
+	// Either way fsize is known and not negative, so upstream's
+	// SIZE_UNKNOWN checks (fsize != SIZE_UNKNOWN && ...) reduce to their
+	// second half throughout this file.
 
 	e.clazz = int(buf[4])
 	if buf[5] == 1 {
@@ -1573,6 +1795,9 @@ func (ms *matchState) tryELF(b *buffer) int {
 			if e.dophnExec(phoff, int(phnum), uint64(phentsize), int(shnum)) == -1 {
 				return -1
 			}
+			if e.exhausted {
+				return 1
+			}
 		}
 		if shnum > elfShnumMax {
 			return e.toomany("section headers", int(shnum))
@@ -1580,6 +1805,9 @@ func (ms *matchState) tryELF(b *buffer) int {
 		if e.doshn(shoff, int(shnum), uint64(shentsize), machine, int(shstrndx)) == -1 {
 			return -1
 		}
+	}
+	if e.exhausted {
+		return 1
 	}
 	if e.notecount == 0 {
 		return e.toomany("notes", elfNotesMax)
