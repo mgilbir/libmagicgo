@@ -75,7 +75,7 @@ func TestNegativeOffsetIsOutOfRange(t *testing.T) {
 // One piece of a description is limited to 1024 bytes, as in libmagic,
 // and going over it is an error rather than a shortened description. This
 // pins the behaviour: the content of a file or the length of a name can
-// select an error instead of a result (see README).
+// select an error instead of a result (see docs/untrusted-input.md).
 // Reference (libmagic 5.48): NULL, "Output buffer space exceeded 1055+0".
 func TestOversizedOutputIsAnError(t *testing.T) {
 	m, err := New()

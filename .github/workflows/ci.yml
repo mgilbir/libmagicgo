@@ -80,6 +80,8 @@ jobs:
         run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
       - name: go mod tidy
         run: go mod tidy -diff
+      - name: diagrams
+        run: python3 scripts/docs/diagrams.py --check
       - name: no cgo
         run: CGO_ENABLED=0 go build ./...
       - name: vet other platforms
