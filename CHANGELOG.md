@@ -3,7 +3,7 @@
 Behaviour changes are marked **Changed**. Differences from libmagic are
 listed in [docs/compatibility.md](docs/compatibility.md).
 
-## Unreleased
+## v0.2.0 — 2026-12-10
 
 - **Changed:** `WithMagicFiles()` with no path is an error
   (`magic: no magic file given`). It used to be accepted and left the
