@@ -498,11 +498,11 @@ func TestELFGoBinaries(t *testing.T) {
 		want       []string
 		suffix     string
 	}{
-		{"amd64", "", "", []string{"ELF 64-bit LSB executable, x86-64", ", statically linked, Go BuildID="}, ", with debug_info, not stripped"},
-		{"amd64", "", "-s -w", []string{"ELF 64-bit LSB executable, x86-64", ", statically linked, Go BuildID="}, ", stripped"},
-		{"arm64", "", "", []string{"ARM aarch64", ", statically linked, Go BuildID="}, ", with debug_info, not stripped"},
-		{"arm64", "", "-s -w", []string{"ARM aarch64", ", statically linked, Go BuildID="}, ", stripped"},
-		{"amd64", "pie", "-s -w", []string{"pie executable", ", dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, Go BuildID="}, ", stripped"},
+		{"amd64", "", "", []string{"ELF 64-bit LSB executable, x86-64", ", statically linked, "}, ", with debug_info, not stripped"},
+		{"amd64", "", "-s -w", []string{"ELF 64-bit LSB executable, x86-64", ", statically linked, "}, ", stripped"},
+		{"arm64", "", "", []string{"ARM aarch64", ", statically linked, "}, ", with debug_info, not stripped"},
+		{"arm64", "", "-s -w", []string{"ARM aarch64", ", statically linked, "}, ", stripped"},
+		{"amd64", "pie", "-s -w", []string{"pie executable", ", dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, "}, ", stripped"},
 	}
 	for _, c := range cases {
 		out := filepath.Join(dir, c.arch+c.mode+strings.ReplaceAll(c.ldflags, " ", ""))
@@ -527,6 +527,15 @@ func TestELFGoBinaries(t *testing.T) {
 			if !strings.Contains(got, w) {
 				t.Errorf("%s: %q does not contain %q", out, got, w)
 			}
+		}
+		// Which build ID notes a Go binary has, and in which order,
+		// depends on the toolchain: libmagic 5.48 prints "Go BuildID="
+		// and "BuildID[sha1]=" for go 1.27 output and only the second
+		// for go 1.25 output. One of them follows the linking.
+		last := c.want[len(c.want)-1]
+		rest := got[strings.Index(got, last)+len(last):]
+		if !strings.HasPrefix(rest, "Go BuildID=") && !strings.HasPrefix(rest, "BuildID[sha1]=") {
+			t.Errorf("%s: %q has no build ID after %q", out, got, last)
 		}
 		if !strings.HasSuffix(got, c.suffix) {
 			t.Errorf("%s: %q does not end with %q", out, got, c.suffix)
