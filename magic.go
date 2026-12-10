@@ -757,8 +757,8 @@ func (ms *matchState) result() (string, error) {
 	return ms.getBuffer(), nil
 }
 
-// getBuffer returns the output with unprintable characters escaped, like
-// file_getbuffer() in a UTF-8 locale.
+// getBuffer returns the output as file_getbuffer() does: as it is with
+// Raw, otherwise with everything but printable ASCII escaped.
 func (ms *matchState) getBuffer() string {
 	out := ms.out
 	if ms.flags&Raw != 0 {

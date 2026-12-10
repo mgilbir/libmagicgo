@@ -111,9 +111,11 @@ libzstd and lzlib, with GNU `gzip` and `lz4` installed.
   supported; the upstream database doesn't use them.
 - printf-style descriptions are rendered by a small C `printf` emulation, so
   `%c`, `%#x`, `%lld`, `%g` and widths/precisions behave like C.
-- Output always uses the C locale. Non-printable bytes are escaped as octal,
-  as upstream does under `LC_ALL=C`. Upstream `file` run in a UTF-8 locale on
-  macOS leaves bytes 0xA0–0xFF unescaped, so its output can differ there.
+- Output always uses the C locale, which is what libmagic gives a program
+  that has not called `setlocale`, and what `file` prints under `LC_ALL=C`.
+  Every byte that is not printable ASCII is escaped as octal (`\303\251`),
+  so a result is always printable ASCII whatever the file or its name
+  contains. Use `Raw` to get the bytes as they are, UTF-8 included.
 - CDF (OLE2) analysis only uses the bytes read into the buffer
   (`WithBytesMax`, 7 MiB by default). Upstream can go back to the file
   descriptor for data beyond that point, so very large OLE2 files may be

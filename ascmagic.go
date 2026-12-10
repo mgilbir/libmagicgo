@@ -4,12 +4,8 @@
 package magic
 
 import (
-	"bytes"
 	"fmt"
 	"regexp"
-	"strings"
-	"unicode"
-	"unicode/utf8"
 )
 
 const maxLineLen = 300
@@ -234,40 +230,31 @@ func (ms *matchState) ascmagicWithEncoding(b *buffer, ubuf []rune, code, ftype s
 	return 1
 }
 
-// escapeOutput escapes unprintable characters as \ooo, like
-// file_getbuffer() in a UTF-8 locale: valid UTF-8 is decoded and printable
-// characters are kept; otherwise it falls back to byte-wise ASCII.
+// escapeOutput is file_getbuffer() without MAGIC_RAW in the C locale:
+// every byte that is not printable ASCII becomes \ooo.
+//
+// libmagic never calls setlocale(), so a program that has not selected a
+// locale itself gets exactly this. A fixed locale also keeps the result a
+// function of the input alone: it is always printable ASCII, whatever the
+// file or its name contains. Callers that want the bytes as they are,
+// UTF-8 included, ask for Raw.
 func escapeOutput(out []byte) string {
-	if i := bytes.IndexByte(out, 0); i >= 0 {
-		out = out[:i]
-	}
-	var b strings.Builder
-	octal := func(c byte) {
-		b.WriteByte('\\')
-		b.WriteByte('0' + (c>>6)&3)
-		b.WriteByte('0' + (c>>3)&7)
-		b.WriteByte('0' + c&7)
-	}
-	if utf8.Valid(out) {
-		for i := 0; i < len(out); {
-			r, size := utf8.DecodeRune(out[i:])
-			if unicode.IsPrint(r) {
-				b.Write(out[i : i+size])
-			} else {
-				for k := 0; k < size; k++ {
-					octal(out[i+k])
-				}
-			}
-			i += size
+	n := len(out)
+	for _, c := range out {
+		if !cIsPrint(c) {
+			n += 3
 		}
-		return b.String()
 	}
+	if n == len(out) {
+		return string(out)
+	}
+	b := make([]byte, 0, n)
 	for _, c := range out {
 		if cIsPrint(c) {
-			b.WriteByte(c)
+			b = append(b, c)
 		} else {
-			octal(c)
+			b = append(b, '\\', '0'+c>>6, '0'+(c>>3)&7, '0'+c&7)
 		}
 	}
-	return b.String()
+	return string(b)
 }
