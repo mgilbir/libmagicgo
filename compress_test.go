@@ -116,16 +116,18 @@ func TestInflateMatchesFlate(t *testing.T) {
 		w.Write(src)
 		w.Close()
 		comp := buf.Bytes()
-		out, used, err := zlibInflate(comp, len(src)+1, false)
+		f := &inflater{in: comp, max: len(src) + 1}
+		err := f.run(false)
+		out, used := f.out, f.consumed()
 		if err != nil || !bytes.Equal(out, src) || used != len(comp) {
 			t.Fatalf("case %d: err %v, len %d/%d, used %d/%d", i, err, len(out), len(src), used, len(comp))
 		}
 		limit := rnd.Intn(len(src) + 1)
-		out, _, err = zlibInflate(comp, limit, false)
+		out, err = zlibInflate(comp, limit, false)
 		if err != nil || !bytes.Equal(out, src[:limit]) {
 			t.Fatalf("case %d: limited output wrong (%v)", i, err)
 		}
-		out, _, err = zlibInflate(comp[:rnd.Intn(len(comp)+1)], len(src)+1, false)
+		out, err = zlibInflate(comp[:rnd.Intn(len(comp)+1)], len(src)+1, false)
 		if err != nil || !bytes.Equal(out, src[:len(out)]) {
 			t.Fatalf("case %d: truncated input gave wrong prefix (%v)", i, err)
 		}
@@ -178,7 +180,7 @@ func FuzzDecompressors(f *testing.F) {
 			}
 			out, _ := zm.decode(nil, &zInput{buf: data, max: 1 << 16, complete: true})
 			if len(out) > 1<<16 {
-				t.Fatalf("%s: output %d exceeds limit", zm.name, len(out))
+				t.Fatalf("%s: output %d exceeds limit", zm.prog, len(out))
 			}
 		}
 	})
