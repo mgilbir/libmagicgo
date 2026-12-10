@@ -8,7 +8,7 @@ package magic
 import (
 	"fmt"
 	"math"
-	"strings"
+	"strconv"
 )
 
 type cdfNV struct {
@@ -66,20 +66,27 @@ func cdfClsidToMime(clsid [2]uint64, cv []cdfCV) string {
 	return ""
 }
 
-// cdfAsciiLower lowercases like tolower() in the C locale.
-func cdfASCIILower(s string) string {
-	b := []byte(s)
-	for i, c := range b {
-		b[i] = cToLower(c)
+// cdfStrcasestr reports whether pat occurs in h, comparing like
+// strcasestr() in the C locale. It does not allocate: it runs once per
+// property and once per directory entry.
+func cdfStrcasestr(h []byte, pat string) bool {
+	for i := 0; i+len(pat) <= len(h); i++ {
+		k := 0
+		for k < len(pat) && cToLower(h[i+k]) == cToLower(pat[k]) {
+			k++
+		}
+		if k == len(pat) {
+			return true
+		}
 	}
-	return string(b)
+	return false
 }
 
-// cdfAppToMime is cdf_app_to_mime(): strcasestr() in the C locale.
-func cdfAppToMime(vbuf string, nv []cdfNV) string {
-	h := cdfASCIILower(vbuf)
+// cdfAppToMime is cdf_app_to_mime(); vbuf holds the C string without its
+// terminating NUL.
+func cdfAppToMime(vbuf []byte, nv []cdfNV) string {
 	for _, e := range nv {
-		if strings.Contains(h, cdfASCIILower(e.pattern)) {
+		if cdfStrcasestr(vbuf, e.pattern) {
 			return e.mime
 		}
 	}
@@ -110,75 +117,88 @@ func (ms *matchState) cdfFilePropertyInfo(info []cdfProperty, root *cdfDirectory
 		str = cdfClsidToMime(root.storageUUID, cdfClsid2Mime)
 	}
 
+	// show prints ", <name>: <v>" and reports whether the output still
+	// fits. Upstream returns -1 as soon as file_printf() fails; so does
+	// this, which also stops formatting properties nobody will see. Names
+	// and values are only formatted when they are printed.
+	show := func(id uint32, v string) bool {
+		ms.printf(", " + cdfPropertyName(id) + ": " + v)
+		return !ms.outErr
+	}
+
 	for i := range info {
 		pi := &info[i]
-		buf := cdfPropertyName(pi.id)
 		switch pi.typ {
 		case cdfNull:
 		case cdfSigned16:
-			if ms.cdfNotMime() {
-				ms.printf(fmt.Sprintf(", %s: %d", buf, int16(pi.val)))
+			if ms.cdfNotMime() && !show(pi.id, strconv.Itoa(int(int16(pi.val)))) {
+				return -1
 			}
 		case cdfSigned32:
-			if ms.cdfNotMime() {
-				ms.printf(fmt.Sprintf(", %s: %d", buf, int32(pi.val)))
+			if ms.cdfNotMime() && !show(pi.id, strconv.Itoa(int(int32(pi.val)))) {
+				return -1
 			}
 		case cdfUnsigned32:
-			if ms.cdfNotMime() {
-				ms.printf(fmt.Sprintf(", %s: %d", buf, uint32(pi.val)))
+			if ms.cdfNotMime() && !show(pi.id, strconv.FormatUint(uint64(uint32(pi.val)), 10)) {
+				return -1
 			}
 		case cdfFloat:
-			if ms.cdfNotMime() {
-				f := float64(math.Float32frombits(uint32(pi.val)))
-				ms.printf(fmt.Sprintf(", %s: %s", buf, cdfFmtG(f)))
+			if ms.cdfNotMime() &&
+				!show(pi.id, cdfFmtG(float64(math.Float32frombits(uint32(pi.val))))) {
+				return -1
 			}
 		case cdfDouble:
-			if ms.cdfNotMime() {
-				ms.printf(fmt.Sprintf(", %s: %s", buf, cdfFmtG(math.Float64frombits(pi.val))))
+			if ms.cdfNotMime() && !show(pi.id, cdfFmtG(math.Float64frombits(pi.val))) {
+				return -1
 			}
 		case cdfLength32String, cdfLength32WString:
 			n := int(int32(pi.slen))
 			if n > 1 {
-				const vbufSize = 1024
-				var vbuf []byte
+				var vbuf [1024]byte
+				j := 0
 				k := 1
 				if pi.typ == cdfLength32WString {
 					k++
 				}
 				s := pi.str
-				for p := 0; p < len(s) && len(vbuf) < vbufSize && n > 0; p += k {
+				for p := 0; p < len(s) && j < len(vbuf) && n > 0; p += k {
 					n--
 					if s[p] == 0 {
 						break
 					}
 					if cIsPrint(s[p]) {
-						vbuf = append(vbuf, s[p])
+						vbuf[j] = s[p]
+						j++
 					}
 				}
-				if len(vbuf) == vbufSize {
-					vbuf = vbuf[:vbufSize-1]
+				if j == len(vbuf) {
+					j--
 				}
-				v := string(vbuf)
 				if ms.cdfNotMime() {
-					if v != "" {
-						ms.printf(fmt.Sprintf(", %s: %s", buf, v))
+					if j > 0 && !show(pi.id, string(vbuf[:j])) {
+						return -1
 					}
 				} else if str == "" && pi.id == cdfPropertyNameApp {
-					str = cdfAppToMime(v, cdfApp2Mime)
+					str = cdfAppToMime(vbuf[:j], cdfApp2Mime)
 				}
 			}
 		case cdfFiletime:
 			tp := int64(pi.val)
-			if tp != 0 {
+			if tp != 0 && ms.cdfNotMime() {
 				var s string
 				if tp < 1000000000000000 {
 					s = cdfElapsedTime(tp)
-				} else {
-					sec := cdfTimestampToUnix(tp, ms.m.loc)
+				} else if sec, ok := cdfTimestampToUnix(tp, ms.m.loc); ok {
 					s = cdfCtime(sec, ms.m.loc)
+				} else {
+					// Past year 9999 upstream prints an uninitialised
+					// time_t. Use cdf_ctime()'s marker for times it cannot
+					// print, with the FILETIME value since there are no
+					// seconds to show.
+					s = fmt.Sprintf("*Bad* %#16.16x", uint64(tp))
 				}
-				if ms.cdfNotMime() {
-					ms.printf(fmt.Sprintf(", %s: %s", buf, s))
+				if !show(pi.id, s) {
+					return -1
 				}
 			}
 		case cdfClipboard:
@@ -195,30 +215,9 @@ func (ms *matchState) cdfFilePropertyInfo(info []cdfProperty, root *cdfDirectory
 	return 1
 }
 
-func (ms *matchState) cdfFileCatalog(r *cdfReader, h *cdfHeader, sst *cdfStream) int {
-	if ms.cdfNotMime() {
-		ms.printf("Microsoft Thumbs.db [")
-		ce, rv := r.unpackCatalog(h, sst)
-		if rv == -1 {
-			return -1
-		}
-		// skip first entry since it has a , or paren
-		for i := 1; i < len(ce); i++ {
-			sep := ", "
-			if i == len(ce)-1 {
-				sep = "]"
-			}
-			ms.printf(cdfU16tos8(ce[i].namlen, ce[i].name) + sep)
-		}
-	} else if ms.flags&MimeType != 0 {
-		ms.printf("application/CDFV2")
-	}
-	return 1
-}
-
-func (ms *matchState) cdfFileSummaryInfo(r *cdfReader, h *cdfHeader, sst *cdfStream, root *cdfDirectory) int {
+func (ms *matchState) cdfFileSummaryInfo(r *cdfReader, sst *cdfStream, root *cdfDirectory) int {
 	var si cdfSummaryInfoHeader
-	info, rv := r.unpackSummaryInfo(sst, h, &si)
+	info, rv := r.unpackSummaryInfo(sst, &si)
 	if rv == -1 {
 		return -1
 	}
@@ -253,15 +252,14 @@ func (ms *matchState) cdfFileSummaryInfo(r *cdfReader, h *cdfHeader, sst *cdfStr
 	return m
 }
 
-func (ms *matchState) cdfFileCatalogInfo(r *cdfReader, h *cdfHeader, sat, ssat *cdfSat, sst *cdfStream, dir []cdfDirectory, scn *cdfStream) int {
-	if i := r.readUserStream(h, sat, ssat, sst, dir, "Catalog", scn); i == -1 {
-		return i
-	}
-	return ms.cdfFileCatalog(r, h, scn)
-}
-
-func (ms *matchState) cdfCheckSummaryInfo(r *cdfReader, h *cdfHeader, sat, ssat *cdfSat, sst *cdfStream, dir []cdfDirectory, scn *cdfStream, root *cdfDirectory, expn *string) int {
-	i := ms.cdfFileSummaryInfo(r, h, scn, root)
+// cdfCheckSummaryInfo is cdf_check_summary_info().
+//
+// Upstream ends with a call to cdf_file_catalog_info() (Thumbs.db) when
+// i <= 0, which cannot happen: cdf_file_property_info() returns 0 only
+// with MAGIC_MIME_TYPE set, and then the branch above sets i = 1. The call
+// and the catalog code behind it are dead in 5.48 and are not ported.
+func (ms *matchState) cdfCheckSummaryInfo(r *cdfReader, dir []cdfDirectory, scn *cdfStream, root *cdfDirectory, expn *string) int {
+	i := ms.cdfFileSummaryInfo(r, scn, root)
 	if i < 0 {
 		*expn = "Can't expand summary_info"
 		return i
@@ -272,18 +270,17 @@ func (ms *matchState) cdfCheckSummaryInfo(r *cdfReader, h *cdfHeader, sat, ssat 
 	str := ""
 	for j := 0; str == "" && j < len(dir); j++ {
 		d := &dir[j]
-		var name []byte
-		for k := 0; k < len(d.name); k++ {
-			c := byte(d.name[k])
-			if c == 0 {
-				break
-			}
-			name = append(name, c)
+		// The name as a C string: each UTF-16 unit cast to char.
+		var name [len(d.name)]byte
+		n := 0
+		for n < len(d.name) && byte(d.name[n]) != 0 {
+			name[n] = byte(d.name[n])
+			n++
 		}
 		if ms.cdfNotMime() {
-			str = cdfAppToMime(string(name), cdfName2Desc)
+			str = cdfAppToMime(name[:n], cdfName2Desc)
 		} else {
-			str = cdfAppToMime(string(name), cdfName2Mime)
+			str = cdfAppToMime(name[:n], cdfName2Mime)
 		}
 	}
 	if ms.cdfNotMime() {
@@ -297,9 +294,6 @@ func (ms *matchState) cdfCheckSummaryInfo(r *cdfReader, h *cdfHeader, sat, ssat 
 		}
 		ms.printf("application/" + str)
 		i = 1
-	}
-	if i <= 0 {
-		i = ms.cdfFileCatalogInfo(r, h, sat, ssat, sst, dir, scn)
 	}
 	return i
 }
@@ -425,7 +419,7 @@ func (ms *matchState) cdfTry(r *cdfReader, h *cdfHeader) (int, string) {
 			expn = "Cannot read summary info"
 		}
 	} else {
-		i = ms.cdfCheckSummaryInfo(r, h, &sat, &ssat, &sst, dir, &scn, root, &expn)
+		i = ms.cdfCheckSummaryInfo(r, dir, &scn, root, &expn)
 		scn.zero()
 	}
 	if i <= 0 {
@@ -434,7 +428,7 @@ func (ms *matchState) cdfTry(r *cdfReader, h *cdfHeader) (int, string) {
 				expn = "Cannot read summary info"
 			}
 		} else {
-			i = ms.cdfCheckSummaryInfo(r, h, &sat, &ssat, &sst, dir, &scn, root, &expn)
+			i = ms.cdfCheckSummaryInfo(r, dir, &scn, root, &expn)
 		}
 	}
 	if i <= 0 {

@@ -299,7 +299,14 @@ const (
 func fmtDatetime(v uint64, flags int, loc *time.Location) string {
 	var t int64
 	if flags&timeWindows != 0 {
-		t = cdfTimestampToUnix(int64(v), loc) // mktime() with tm_isdst = 0, like upstream
+		var ok bool
+		// mktime() with tm_isdst = 0, like upstream.
+		if t, ok = cdfTimestampToUnix(int64(v), loc); !ok {
+			// Past year 9999 upstream formats an uninitialised time_t
+			// (the output changes from run to run); report it with the
+			// marker file_fmtdatetime() uses for other bad times.
+			return "*Invalid datetime*"
+		}
 	} else {
 		t = int64(v)
 	}

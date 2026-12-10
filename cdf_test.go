@@ -436,14 +436,21 @@ func TestCDFTimestamp(t *testing.T) {
 	if err != nil {
 		t.Skip(err)
 	}
+	toUnix := func(ft int64) int64 {
+		sec, ok := cdfTimestampToUnix(ft, ams)
+		if !ok {
+			t.Fatalf("cdfTimestampToUnix(%#x) not ok", ft)
+		}
+		return sec
+	}
 	// mktime() with tm_isdst = 0 treats a summer wall time as standard
 	// time, so ctime() shows it one hour later.
 	ft := int64(unixToFiletime(1271440140)) // Fri Apr 16 17:49:00 2010 UTC
-	if got := cdfCtime(cdfTimestampToUnix(ft, ams), ams); got != "Fri Apr 16 18:49:00 2010" {
+	if got := cdfCtime(toUnix(ft), ams); got != "Fri Apr 16 18:49:00 2010" {
 		t.Errorf("summer: got %q", got)
 	}
 	ft = int64(unixToFiletime(1268355300)) // Fri Mar 12 00:55:00 2010 UTC
-	if got := cdfCtime(cdfTimestampToUnix(ft, ams), ams); got != "Fri Mar 12 00:55:00 2010" {
+	if got := cdfCtime(toUnix(ft), ams); got != "Fri Mar 12 00:55:00 2010" {
 		t.Errorf("winter: got %q", got)
 	}
 	if got := cdfElapsedTime(((2*24+3)*3600 + 4*60 + 5) * cdfTimePrec); got != "2d+03:04:05" {
@@ -467,10 +474,14 @@ func FuzzCDF(f *testing.F) {
 	if err != nil {
 		f.Fatal(err)
 	}
+	for _, b := range [][]byte{cdfC2Input(), cdfC10Input(), cdfVectorInput(f, 100000),
+		cdfFiletimeInput(f, 0x7fffffffffffffff)} {
+		f.Add(b)
+	}
 	f.Fuzz(func(t *testing.T, data []byte) {
 		for _, fl := range []Flags{0, MimeType} {
-			ms := &matchState{m: m, flags: fl}
-			ms.tryCDF(data)
+			// No panic, and allocations within the bound of cdf.go.
+			checkCDFBudget(t, m, fl, data)
 		}
 	})
 }
