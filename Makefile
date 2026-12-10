@@ -1,6 +1,7 @@
 # FILE_REF selects the upstream file(1) version the magic database and the
-# conformance tests are taken from. "latest" resolves to the newest FILE5_*
-# release tag; any upstream tag, branch or commit works, e.g.
+# conformance tests are taken from. "latest" resolves to the newest
+# FILE<major>_<minor> release tag; any upstream tag, branch or commit works,
+# e.g.
 #
 #   make update-magic FILE_REF=FILE5_46
 #   make update-magic FILE_REF=master

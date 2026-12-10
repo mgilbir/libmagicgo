@@ -1,7 +1,10 @@
 // Copyright (c) Ian F. Darwin 1986-1995.
 // Software written by Ian F. Darwin and others;
 // maintained 1995-present by Christos Zoulas and others.
-// Go port: see magic/COPYING for the upstream license (BSD-2-Clause).
+// Part of the Go port of file(1); see magic/COPYING for the upstream
+// license (BSD-2-Clause). This file is not a translation of upstream
+// code: upstream calls zlib, and this is a decoder written to behave the
+// same way.
 //
 // A deflate decoder that reproduces zlib's inflate() as libmagic uses it
 // (single call, Z_SYNC_FLUSH, bounded output): the same validation order,

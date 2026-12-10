@@ -14,8 +14,11 @@ This product includes data and software derived from the file(1) project
   apprentice.c, softmagic.c, funcs.c, print.c, encoding.c, ascmagic.c and
   fsmagic.c. Files that are direct ports (der.go, json.go, csv.go, tar.go,
   simh.go, the CDF and ELF readers, compress.go) name their upstream source
-  in their header. inflate.go and lzmadec.go are new decoders written to
-  behave like zlib and liblzma/lzlib as upstream uses them.
+  in their header.
+- inflate.go and lzmadec.go are not translations of upstream code. They
+  are decoders written for this port to behave like zlib and
+  liblzma/lzlib as upstream uses them, and they are distributed with the
+  port, under the same terms.
 
 These parts are distributed under the upstream license, reproduced in
 magic/COPYING.
