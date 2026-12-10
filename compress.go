@@ -917,10 +917,11 @@ func zstdFirstFrame(in []byte, max int) zstdFrame {
 		case 1:
 			n = 1
 		case 3:
-			return whole // reserved block type
+			// A reserved block type.
+			return zstdLowerWindow(whole, single, hlen, fcsLen, window, max)
 		}
 		if size > blockMax {
-			return whole
+			return zstdLowerWindow(whole, single, hlen, fcsLen, window, max)
 		}
 		if !zAvail(in, q+3, n) {
 			f := zstdFrame{data: in}
