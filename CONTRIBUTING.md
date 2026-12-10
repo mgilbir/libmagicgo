@@ -177,4 +177,6 @@ On an arm64 machine use `GOARCH=arm` for the 32-bit run.
   (needs `dot`) and look at the picture; CI runs
   `scripts/docs/diagrams.py --check`, which fails if a diagram is
   malformed or its image is out of date.
+- `scripts/docs/links.py` checks that every relative link, and every
+  path a page mentions, exists. `make docs` runs both scripts, as CI does.
 - Audits are kept in [docs/audits](docs/audits/README.md).

@@ -38,6 +38,9 @@
 //
 // The output is that of the libmagic release the embedded database comes
 // from (5.48 at present), with a short list of deliberate differences.
+// That list, a guide to results and errors, and a description of how a
+// lookup works are in the docs directory of the repository
+// (https://github.com/mgilbir/libmagicgo).
 package magic
 
 import (

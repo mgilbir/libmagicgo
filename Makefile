@@ -9,7 +9,7 @@ FILE_REF ?= latest
 
 GO ?= go
 
-.PHONY: all build test vet update-magic golden diagrams
+.PHONY: all build test vet update-magic golden diagrams docs
 
 all: vet test build
 
@@ -33,3 +33,9 @@ golden:
 # (needs Graphviz).
 diagrams:
 	./scripts/docs/diagrams.py
+
+# What CI checks about the documentation: the diagrams are well formed and
+# drawn, and every link and every path the documents mention exists.
+docs:
+	./scripts/docs/diagrams.py --check
+	./scripts/docs/links.py
