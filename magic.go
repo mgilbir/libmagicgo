@@ -880,7 +880,6 @@ func (ms *matchState) fileBuffer(b *buffer) error {
 
 simple:
 	if m == 0 {
-		m = 1
 		rv = ms.fileDefault(nb)
 		if rv == 0 {
 			ms.printf(def)

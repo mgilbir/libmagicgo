@@ -82,7 +82,6 @@ type cArg struct {
 	i    int64
 	s    string
 	f    float64
-	isU  bool // value was passed as an unsigned type
 }
 
 func intArg(v int64) cArg      { return cArg{kind: 0, i: v} }

@@ -116,6 +116,14 @@ libzstd and lzlib, with GNU `gzip` and `lz4` installed.
   Every byte that is not printable ASCII is escaped as octal (`\303\251`),
   so a result is always printable ASCII whatever the file or its name
   contains. Use `Raw` to get the bytes as they are, UTF-8 included.
+- One piece of a description is limited to 1,024 bytes and the whole
+  description to 1 MiB, as in libmagic. Going over a limit is an error
+  (`output buffer space exceeded`), not a shortened result. A very long
+  interpreter path in an ELF file, or a very long file name, is enough, so
+  an error for one file says nothing about the files after it.
+- With `Extension`, libmagic prints `(null)` for some fat Mach-O binaries
+  (it passes a null pointer to `printf`). Those results have nothing in
+  that place here.
 - CDF (OLE2) analysis only uses the bytes read into the buffer
   (`WithBytesMax`, 7 MiB by default). Upstream can go back to the file
   descriptor for data beyond that point, so very large OLE2 files may be
