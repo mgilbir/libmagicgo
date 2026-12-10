@@ -268,3 +268,33 @@ func TestCSprintfIntegerFlags(t *testing.T) {
 		}
 	}
 }
+
+// The text/binary classification of an entry depends on its top-level line
+// only, never on its continuations.
+func TestTestTypeIgnoresContinuations(t *testing.T) {
+	for _, tt := range []struct {
+		src       string
+		bin, text bool
+	}{
+		{"0\tsearch/100\tabc\tx\n>0\tbyte\tx\ty\n", false, true},
+		{"0\tregex\tabc\tx\n>0\tbelong\tx\ty\n", false, true},
+		{"0\tsearch/100\t\\001\\002\tx\n>0\tstring\tabc\ty\n", true, false},
+		{"0\tsearch/100/b\tabc\tx\n>0\tsearch/10\tdef\ty\n", true, false},
+		{"0\tsearch/100/t\t\\001\tx\n>0\tbyte\tx\ty\n", false, true},
+		{"0\tstring\tabc\tx\n>0\tsearch/10\tdef\ty\n", true, false},
+		{"0\tbyte\t1\tx\n>0\tsearch/10/t\tdef\ty\n", true, false},
+	} {
+		l := &loader{}
+		l.loadFile("test", strings.NewReader(tt.src))
+		if len(l.errs) > 0 {
+			t.Fatalf("%q: %v (%v)", tt.src, l.errs, l.warnings)
+		}
+		m := finalize(l.sets[0])[0]
+		if got := m.flag&flagBinTest != 0; got != tt.bin {
+			t.Errorf("%q: binary test = %v, want %v", tt.src, got, tt.bin)
+		}
+		if got := m.flag&flagTextTest != 0; got != tt.text {
+			t.Errorf("%q: text test = %v, want %v", tt.src, got, tt.text)
+		}
+	}
+}

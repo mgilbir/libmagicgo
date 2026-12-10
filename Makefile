@@ -8,7 +8,7 @@ FILE_REF ?= latest
 
 GO ?= go
 
-.PHONY: all build test vet update-magic
+.PHONY: all build test vet update-magic golden
 
 all: vet test build
 
@@ -23,3 +23,7 @@ vet:
 
 update-magic:
 	./scripts/update-magic.sh $(FILE_REF)
+
+# Regenerate testdata/golden from the C libmagic (see scripts/golden).
+golden:
+	./scripts/golden/generate.sh

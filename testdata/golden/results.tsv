@@ -1,0 +1,1920 @@
+file	default	testdata/regress/csv.testfile	CSV ASCII text
+buffer	default	testdata/regress/csv.testfile	CSV ASCII text
+file	default	testdata/regress/html-mentions-pdf.testfile	PDF document, version 1.3, ASCII text
+buffer	default	testdata/regress/html-mentions-pdf.testfile	PDF document, version 1.3, ASCII text
+file	default	testdata/regress/json.testfile	JSON text data
+buffer	default	testdata/regress/json.testfile	JSON text data
+file	default	testdata/regress/mail.testfile	news or mail, ASCII text
+buffer	default	testdata/regress/mail.testfile	news or mail, ASCII text
+file	default	testdata/regress/pdf-binary.testfile	PDF document, version 1.7
+buffer	default	testdata/regress/pdf-binary.testfile	PDF document, version 1.7
+file	default	testdata/regress/shell-script.testfile	POSIX shell script, ASCII text executable
+buffer	default	testdata/regress/shell-script.testfile	POSIX shell script, ASCII text executable
+file	default	testdata/regress/svg.testfile	SVG Scalable Vector Graphics image
+buffer	default	testdata/regress/svg.testfile	SVG Scalable Vector Graphics image
+file	default	testdata/regress/text-mentions-pdf.testfile	PDF document, version 1.4, ASCII text
+buffer	default	testdata/regress/text-mentions-pdf.testfile	PDF document, version 1.4, ASCII text
+file	default	testdata/upstream/Animated_PNG_example_bouncing_beach_ball.testfile	Animated PNG image data, 100 x 100, 8-bit/color RGBA, non-interlaced, 20 frames, play indefinitely
+buffer	default	testdata/upstream/Animated_PNG_example_bouncing_beach_ball.testfile	Animated PNG image data, 100 x 100, 8-bit/color RGBA, non-interlaced, 20 frames, play indefinitely
+file	default	testdata/upstream/CVE-2014-1943.testfile	Apple Driver Map, blocksize 0
+buffer	default	testdata/upstream/CVE-2014-1943.testfile	Apple Driver Map, blocksize 0
+file	default	testdata/upstream/HWP2016.hwp.testfile	Hancom HWP (Hangul Word Processor) file, version 5.0
+buffer	default	testdata/upstream/HWP2016.hwp.testfile	Hancom HWP (Hangul Word Processor) file, version 5.0
+file	default	testdata/upstream/HWP2016.hwpx.zip.testfile	Hancom HWP (Hangul Word Processor) file, HWPX
+buffer	default	testdata/upstream/HWP2016.hwpx.zip.testfile	Hancom HWP (Hangul Word Processor) file, HWPX
+file	default	testdata/upstream/HWP97.hwp.testfile	Hancom HWP (Hangul Word Processor) file, version 3.0
+buffer	default	testdata/upstream/HWP97.hwp.testfile	Hancom HWP (Hangul Word Processor) file, version 3.0
+file	default	testdata/upstream/JW07022A.mp3.testfile	Audio file with ID3 version 2.2.0, contains: MPEG ADTS, layer III, v1, 96 kbps, 44.1 kHz, Monaural
+buffer	default	testdata/upstream/JW07022A.mp3.testfile	Audio file with ID3 version 2.2.0, contains: MPEG ADTS, layer III, v1, 96 kbps, 44.1 kHz, Monaural
+file	default	testdata/upstream/android-vdex-1.testfile	Android vdex file, verifier deps version: 021, dex section version: 002, number of dex files: 4, verifier deps size: 106328
+buffer	default	testdata/upstream/android-vdex-1.testfile	Android vdex file, verifier deps version: 021, dex section version: 002, number of dex files: 4, verifier deps size: 106328
+file	default	testdata/upstream/android-vdex-2.testfile	Android vdex file, being processed by dex2oat, verifier deps version: 019, dex section version: 002, number of dex files: 1, verifier deps size: 1016
+buffer	default	testdata/upstream/android-vdex-2.testfile	Android vdex file, being processed by dex2oat, verifier deps version: 019, dex section version: 002, number of dex files: 1, verifier deps size: 1016
+file	default	testdata/upstream/apng-ffmpeg.testfile	Animated PNG image data, 640 x 480, 8-bit/color RGB, non-interlaced, 50 frames, play indefinitely
+buffer	default	testdata/upstream/apng-ffmpeg.testfile	Animated PNG image data, 640 x 480, 8-bit/color RGB, non-interlaced, 50 frames, play indefinitely
+file	default	testdata/upstream/arj.testfile	ARJ archive data, v11, slash-switched, created Jan 05 2028 07:31:08, modified Jan 05 2028 07:31:08, original name: example_m0.arj, os: Unix
+buffer	default	testdata/upstream/arj.testfile	ARJ archive data, v11, slash-switched, created Jan 05 2028 07:31:08, modified Jan 05 2028 07:31:08, original name: example_m0.arj, os: Unix
+file	default	testdata/upstream/bcachefs.testfile	bcachefs, UUID=46bd306f-80ad-4cd0-af4f-147e7d85f393, label "Label", version 13, min version 13, device 0/UUID=72a60ede-4cb6-4374-aa70-cb38a50af5ef, 1 devices
+buffer	default	testdata/upstream/bcachefs.testfile	bcachefs, UUID=46bd306f-80ad-4cd0-af4f-147e7d85f393, label "Label", version 13, min version 13, device 0/UUID=72a60ede-4cb6-4374-aa70-cb38a50af5ef, 1 devices
+file	default	testdata/upstream/bcachefs2.testfile	bcachefs, UUID=4fa11b1e-75e6-4210-9167-34e1769c0fe1, label "Label", version 26, min version 26, device 0/UUID=0a3643b7-c515-47f8-a0ea-91fc38d043d1, 1 devices (unclean)
+buffer	default	testdata/upstream/bcachefs2.testfile	bcachefs, UUID=4fa11b1e-75e6-4210-9167-34e1769c0fe1, label "Label", version 26, min version 26, device 0/UUID=0a3643b7-c515-47f8-a0ea-91fc38d043d1, 1 devices (unclean)
+file	default	testdata/upstream/bgcode.testfile	Binary G-code Version 1, CRC32 checksum
+buffer	default	testdata/upstream/bgcode.testfile	Binary G-code Version 1, CRC32 checksum
+file	default	testdata/upstream/cl8m8ocofedso.testfile	Audio file with ID3 version 2.4.0, contains: MPEG ADTS, layer III, v1, 192 kbps, 44.1 kHz, JntStereo
+buffer	default	testdata/upstream/cl8m8ocofedso.testfile	Audio file with ID3 version 2.4.0, contains: MPEG ADTS, layer III, v1, 192 kbps, 44.1 kHz, JntStereo
+file	default	testdata/upstream/cmd1.testfile	a /usr/bin/cmd1 script, ASCII text executable
+buffer	default	testdata/upstream/cmd1.testfile	a /usr/bin/cmd1 script, ASCII text executable
+file	default	testdata/upstream/cmd2.testfile	a /usr/bin/cmd2 script, ASCII text executable
+buffer	default	testdata/upstream/cmd2.testfile	a /usr/bin/cmd2 script, ASCII text executable
+file	default	testdata/upstream/cmd3.testfile	a /usr/bin/cmd3 script executable (binary data)
+buffer	default	testdata/upstream/cmd3.testfile	a /usr/bin/cmd3 script executable (binary data)
+file	default	testdata/upstream/cmd4.testfile	a /usr/bin/cmd4 script executable (binary data)
+buffer	default	testdata/upstream/cmd4.testfile	a /usr/bin/cmd4 script executable (binary data)
+file	default	testdata/upstream/dsd64-dff.testfile	DSDIFF audio bitstream data, 1 bit, mono, "DSD 64" 2822400 Hz, no compression, ID3 version 2.0.0
+buffer	default	testdata/upstream/dsd64-dff.testfile	DSDIFF audio bitstream data, 1 bit, mono, "DSD 64" 2822400 Hz, no compression, ID3 version 2.0.0
+file	default	testdata/upstream/dsd64-dsf.testfile	DSF audio bitstream data, 1 bit, mono, "DSD 64" 2822400 Hz, no compression, ID3 version 2.3.0
+buffer	default	testdata/upstream/dsd64-dsf.testfile	DSF audio bitstream data, 1 bit, mono, "DSD 64" 2822400 Hz, no compression, ID3 version 2.3.0
+file	default	testdata/upstream/efi-signature-list-sha256.testfile	EFI Signature List, SHA256, total size: 76 bytes
+buffer	default	testdata/upstream/efi-signature-list-sha256.testfile	EFI Signature List, SHA256, total size: 76 bytes
+file	default	testdata/upstream/escapevel.testfile	Zip data (MIME type "application/vnd.nz.gen.geek_central.ti5x"?)
+buffer	default	testdata/upstream/escapevel.testfile	Zip data (MIME type "application/vnd.nz.gen.geek_central.ti5x"?)
+file	default	testdata/upstream/ext4.testfile	Linux rev 1.0 ext4 filesystem data, UUID=d32bbb08-3a76-4510-a064-3045f887dbdf (extents) (64bit) (large files) (huge files)
+buffer	default	testdata/upstream/ext4.testfile	Linux rev 1.0 ext4 filesystem data, UUID=d32bbb08-3a76-4510-a064-3045f887dbdf (extents) (64bit) (large files) (huge files)
+file	default	testdata/upstream/fit-map-data.testfile	FIT Map data, unit id 65536, serial 3879446968, Sat May 31 10:00:34 2014, manufacturer 1 (garmin), product 1632, type 4 (Activity)
+buffer	default	testdata/upstream/fit-map-data.testfile	FIT Map data, unit id 65536, serial 3879446968, Sat May 31 10:00:34 2014, manufacturer 1 (garmin), product 1632, type 4 (Activity)
+file	default	testdata/upstream/gedcom.testfile	GEDCOM genealogy text version 5.5, ASCII text
+buffer	default	testdata/upstream/gedcom.testfile	GEDCOM genealogy text version 5.5, ASCII text
+file	default	testdata/upstream/gpkg-1-zst.testfile	Gentoo GLEP 78 (GPKG) binary package for "inkscape-1.2.1-r2-1" using zstd compression
+buffer	default	testdata/upstream/gpkg-1-zst.testfile	Gentoo GLEP 78 (GPKG) binary package for "inkscape-1.2.1-r2-1" using zstd compression
+file	default	testdata/upstream/hddrawcopytool.testfile	HDD Raw Copy Tool 1.10 - HD model: ST500DM0 02-1BD142 serial: 51D20233A7C0
+buffer	default	testdata/upstream/hddrawcopytool.testfile	HDD Raw Copy Tool 1.10 - HD model: ST500DM0 02-1BD142 serial: 51D20233A7C0
+file	default	testdata/upstream/hello-racket_rkt.testfile	Racket bytecode (version 8.5)
+buffer	default	testdata/upstream/hello-racket_rkt.testfile	Racket bytecode (version 8.5)
+file	default	testdata/upstream/issue311docx.testfile	Microsoft Word 2007+
+buffer	default	testdata/upstream/issue311docx.testfile	Microsoft Word 2007+
+file	default	testdata/upstream/issue359xlsx.testfile	Microsoft Excel 2007+
+buffer	default	testdata/upstream/issue359xlsx.testfile	Microsoft Excel 2007+
+file	default	testdata/upstream/jpeg-text.testfile	ASCII text, with no line terminators
+buffer	default	testdata/upstream/jpeg-text.testfile	ASCII text, with no line terminators
+file	default	testdata/upstream/json1.testfile	JSON text data
+buffer	default	testdata/upstream/json1.testfile	JSON text data
+file	default	testdata/upstream/json2.testfile	JSON text data
+buffer	default	testdata/upstream/json2.testfile	JSON text data
+file	default	testdata/upstream/json3.testfile	JSON text data
+buffer	default	testdata/upstream/json3.testfile	JSON text data
+file	default	testdata/upstream/json4.testfile	JSON text data
+buffer	default	testdata/upstream/json4.testfile	JSON text data
+file	default	testdata/upstream/json5.testfile	ASCII text
+buffer	default	testdata/upstream/json5.testfile	ASCII text
+file	default	testdata/upstream/json6.testfile	JSON text data
+buffer	default	testdata/upstream/json6.testfile	JSON text data
+file	default	testdata/upstream/json7.testfile	ASCII text
+buffer	default	testdata/upstream/json7.testfile	ASCII text
+file	default	testdata/upstream/json8.testfile	JSON text data
+buffer	default	testdata/upstream/json8.testfile	JSON text data
+file	default	testdata/upstream/jsonlines1.testfile	New Line Delimited JSON text data
+buffer	default	testdata/upstream/jsonlines1.testfile	New Line Delimited JSON text data
+file	default	testdata/upstream/keyman-0.testfile	Keyman Compiled Keyboard File version 0x1100 KMX+ Data
+buffer	default	testdata/upstream/keyman-0.testfile	Keyman Compiled Keyboard File version 0x1100 KMX+ Data
+file	default	testdata/upstream/keyman-1.testfile	Keyman Compiled Keyboard File version 0x600
+buffer	default	testdata/upstream/keyman-1.testfile	Keyman Compiled Keyboard File version 0x600
+file	default	testdata/upstream/keyman-2.testfile	Keyman Compiled Package File
+buffer	default	testdata/upstream/keyman-2.testfile	Keyman Compiled Package File
+file	default	testdata/upstream/matilde.arm.testfile	Adaptive Multi-Rate Codec (GSM telephony)
+buffer	default	testdata/upstream/matilde.arm.testfile	Adaptive Multi-Rate Codec (GSM telephony)
+file	default	testdata/upstream/multiple.testfile	ASCII text, with no line terminators
+buffer	default	testdata/upstream/multiple.testfile	ASCII text, with no line terminators
+file	default	testdata/upstream/osm.testfile	OpenStreetMap XML data, ASCII text
+buffer	default	testdata/upstream/osm.testfile	OpenStreetMap XML data, ASCII text
+file	default	testdata/upstream/pcjr.testfile	PCjr Cartridge image
+buffer	default	testdata/upstream/pcjr.testfile	PCjr Cartridge image
+file	default	testdata/upstream/pgp-binary-key-v2-phil.testfile	OpenPGP Public Key Version 2, Created Fri May 21 05:20:00 1993, RSA (Encrypt or Sign, 1024 bits); User ID; Signature; OpenPGP Certificate
+buffer	default	testdata/upstream/pgp-binary-key-v2-phil.testfile	OpenPGP Public Key Version 2, Created Fri May 21 05:20:00 1993, RSA (Encrypt or Sign, 1024 bits); User ID; Signature; OpenPGP Certificate
+file	default	testdata/upstream/pgp-binary-key-v3-lutz.testfile	OpenPGP Public Key Version 3, Created Mon Mar 17 11:14:30 1997, RSA (Encrypt or Sign, 1127 bits); User ID; Signature; OpenPGP Certificate
+buffer	default	testdata/upstream/pgp-binary-key-v3-lutz.testfile	OpenPGP Public Key Version 3, Created Mon Mar 17 11:14:30 1997, RSA (Encrypt or Sign, 1127 bits); User ID; Signature; OpenPGP Certificate
+file	default	testdata/upstream/pgp-binary-key-v4-dsa.testfile	OpenPGP Public Key Version 4, Created Mon Apr  7 22:23:01 1997, DSA (1024 bits); User ID; Signature; OpenPGP Certificate
+buffer	default	testdata/upstream/pgp-binary-key-v4-dsa.testfile	OpenPGP Public Key Version 4, Created Mon Apr  7 22:23:01 1997, DSA (1024 bits); User ID; Signature; OpenPGP Certificate
+file	default	testdata/upstream/pgp-binary-key-v4-ecc-no-userid-secret.testfile	OpenPGP Secret Key Version 4, Created Wed Aug 26 20:52:13 2020, EdDSA; Signature; Secret Subkey; OpenPGP Certificate
+buffer	default	testdata/upstream/pgp-binary-key-v4-ecc-no-userid-secret.testfile	OpenPGP Secret Key Version 4, Created Wed Aug 26 20:52:13 2020, EdDSA; Signature; Secret Subkey; OpenPGP Certificate
+file	default	testdata/upstream/pgp-binary-key-v4-ecc-secret-key.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 14:07:46 2020, EdDSA; User ID; Signature; OpenPGP Certificate
+buffer	default	testdata/upstream/pgp-binary-key-v4-ecc-secret-key.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 14:07:46 2020, EdDSA; User ID; Signature; OpenPGP Certificate
+file	default	testdata/upstream/pgp-binary-key-v4-rsa-key.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 14:05:57 2020, RSA (Encrypt or Sign, 3072 bits); User ID; Signature; OpenPGP Certificate
+buffer	default	testdata/upstream/pgp-binary-key-v4-rsa-key.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 14:05:57 2020, RSA (Encrypt or Sign, 3072 bits); User ID; Signature; OpenPGP Certificate
+file	default	testdata/upstream/pgp-binary-key-v4-rsa-no-userid-secret.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 20:13:52 2020, RSA (Encrypt or Sign, 3072 bits); Signature; Secret Subkey; OpenPGP Certificate
+buffer	default	testdata/upstream/pgp-binary-key-v4-rsa-no-userid-secret.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 20:13:52 2020, RSA (Encrypt or Sign, 3072 bits); Signature; Secret Subkey; OpenPGP Certificate
+file	default	testdata/upstream/pgp-binary-key-v4-rsa-secret-key.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 14:05:57 2020, RSA (Encrypt or Sign, 3072 bits); User ID; Signature; OpenPGP Certificate
+buffer	default	testdata/upstream/pgp-binary-key-v4-rsa-secret-key.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 14:05:57 2020, RSA (Encrypt or Sign, 3072 bits); User ID; Signature; OpenPGP Certificate
+file	default	testdata/upstream/pnm1.testfile	Netpbm image data, size = 2 x 2, greymap, ASCII text
+buffer	default	testdata/upstream/pnm1.testfile	Netpbm image data, size = 2 x 2, greymap, ASCII text
+file	default	testdata/upstream/pnm2.testfile	Netpbm image data, size = 2 x 2, rawbits, greymap
+buffer	default	testdata/upstream/pnm2.testfile	Netpbm image data, size = 2 x 2, rawbits, greymap
+file	default	testdata/upstream/pnm3.testfile	Netpbm image data, size = 10 x 20, pixmap, ASCII text
+buffer	default	testdata/upstream/pnm3.testfile	Netpbm image data, size = 10 x 20, pixmap, ASCII text
+file	default	testdata/upstream/regex-eol.testfile	Ansible Vault, version 1.1, encryption AES256
+buffer	default	testdata/upstream/regex-eol.testfile	Ansible Vault, version 1.1, encryption AES256
+file	default	testdata/upstream/registry-pol.testfile	Group Policy Registry Policy, Version=1
+buffer	default	testdata/upstream/registry-pol.testfile	Group Policy Registry Policy, Version=1
+file	default	testdata/upstream/rpm-v3.0-bin-aarch64.testfile	RPM v3.0 bin AArch64
+buffer	default	testdata/upstream/rpm-v3.0-bin-aarch64.testfile	RPM v3.0 bin AArch64
+file	default	testdata/upstream/rpm-v3.0-bin-powerpc64.testfile	RPM v3.0 bin PowerPC64
+buffer	default	testdata/upstream/rpm-v3.0-bin-powerpc64.testfile	RPM v3.0 bin PowerPC64
+file	default	testdata/upstream/rpm-v3.0-bin-s390x.testfile	RPM v3.0 bin S/390x
+buffer	default	testdata/upstream/rpm-v3.0-bin-s390x.testfile	RPM v3.0 bin S/390x
+file	default	testdata/upstream/rpm-v3.0-bin-x86_64.testfile	RPM v3.0 bin i386/x86_64
+buffer	default	testdata/upstream/rpm-v3.0-bin-x86_64.testfile	RPM v3.0 bin i386/x86_64
+file	default	testdata/upstream/rpm-v3.0-src.testfile	RPM v3.0 src
+buffer	default	testdata/upstream/rpm-v3.0-src.testfile	RPM v3.0 src
+file	default	testdata/upstream/rtfd.testfile	Rich Text Format Directory
+buffer	default	testdata/upstream/rtfd.testfile	Rich Text Format Directory
+file	default	testdata/upstream/searchbug.testfile	ASCII text, with no line terminators
+buffer	default	testdata/upstream/searchbug.testfile	ASCII text, with no line terminators
+file	default	testdata/upstream/uf2.testfile	UF2 firmware image, family ESP32-S2, base address 00000000, 4829 total blocks
+buffer	default	testdata/upstream/uf2.testfile	UF2 firmware image, family ESP32-S2, base address 00000000, 4829 total blocks
+file	default	testdata/upstream/utf16xmlsvg.testfile	SVG Scalable Vector Graphics image, Unicode text, UTF-16, little-endian text
+buffer	default	testdata/upstream/utf16xmlsvg.testfile	SVG Scalable Vector Graphics image, Unicode text, UTF-16, little-endian text
+file	default	testdata/upstream/xclbin.testfile	AMD/Xilinx accelerator AXLF (xclbin) file, 46226070 bytes, created Fri Mar 25 00:51:37 2022, shell "xilinx_u55c_gen3x16_xdma_3_202210_1", uuid e106e953-cf90-4024-e075-282d1a7d820b, 11 sections
+buffer	default	testdata/upstream/xclbin.testfile	AMD/Xilinx accelerator AXLF (xclbin) file, 46226070 bytes, created Fri Mar 25 00:51:37 2022, shell "xilinx_u55c_gen3x16_xdma_3_202210_1", uuid e106e953-cf90-4024-e075-282d1a7d820b, 11 sections
+file	default	testdata/upstream/xilinx.testfile	Xilinx BIT data - from top_radium;UserID=0XFFFFFFFF;Version=2024.1 - for 7z010clg400 - built 2025/03/27(11:56:23) - data length 0x1fcb9c
+buffer	default	testdata/upstream/xilinx.testfile	Xilinx BIT data - from top_radium;UserID=0XFFFFFFFF;Version=2024.1 - for 7z010clg400 - built 2025/03/27(11:56:23) - data length 0x1fcb9c
+file	default	testdata/upstream/zstd-v0.2-FF.testfile	Zstandard compressed data (v0.2)
+buffer	default	testdata/upstream/zstd-v0.2-FF.testfile	Zstandard compressed data (v0.2)
+file	default	testdata/upstream/zstd-v0.3-FF.testfile	Zstandard compressed data (v0.3)
+buffer	default	testdata/upstream/zstd-v0.3-FF.testfile	Zstandard compressed data (v0.3)
+file	default	testdata/upstream/zstd-v0.4-FF.testfile	Zstandard compressed data (v0.4)
+buffer	default	testdata/upstream/zstd-v0.4-FF.testfile	Zstandard compressed data (v0.4)
+file	default	testdata/upstream/zstd-v0.5-FF.testfile	Zstandard compressed data (v0.5)
+buffer	default	testdata/upstream/zstd-v0.5-FF.testfile	Zstandard compressed data (v0.5)
+file	default	testdata/upstream/zstd-v0.6-FF.testfile	Zstandard compressed data (v0.6)
+buffer	default	testdata/upstream/zstd-v0.6-FF.testfile	Zstandard compressed data (v0.6)
+file	default	testdata/upstream/zstd-v0.7-21.testfile	Zstandard compressed data (v0.7), Dictionary ID: 1
+buffer	default	testdata/upstream/zstd-v0.7-21.testfile	Zstandard compressed data (v0.7), Dictionary ID: 1
+file	default	testdata/upstream/zstd-v0.7-22.testfile	Zstandard compressed data (v0.7), Dictionary ID: 513
+buffer	default	testdata/upstream/zstd-v0.7-22.testfile	Zstandard compressed data (v0.7), Dictionary ID: 513
+file	default	testdata/upstream/zstd-v0.8-01.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 2
+buffer	default	testdata/upstream/zstd-v0.8-01.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 2
+file	default	testdata/upstream/zstd-v0.8-02.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 770
+buffer	default	testdata/upstream/zstd-v0.8-02.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 770
+file	default	testdata/upstream/zstd-v0.8-03.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 84148994
+buffer	default	testdata/upstream/zstd-v0.8-03.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 84148994
+file	default	testdata/upstream/zstd-v0.8-16.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 770
+buffer	default	testdata/upstream/zstd-v0.8-16.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 770
+file	default	testdata/upstream/zstd-v0.8-20.testfile	Zstandard compressed data (v0.8+), Dictionary ID: None
+buffer	default	testdata/upstream/zstd-v0.8-20.testfile	Zstandard compressed data (v0.8+), Dictionary ID: None
+file	default	testdata/upstream/zstd-v0.8-21.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 1
+buffer	default	testdata/upstream/zstd-v0.8-21.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 1
+file	default	testdata/upstream/zstd-v0.8-22.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 513
+buffer	default	testdata/upstream/zstd-v0.8-22.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 513
+file	default	testdata/upstream/zstd-v0.8-23.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 67305985
+buffer	default	testdata/upstream/zstd-v0.8-23.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 67305985
+file	default	testdata/upstream/zstd-v0.8-F4.testfile	Zstandard compressed data (v0.8+), Dictionary ID: None
+buffer	default	testdata/upstream/zstd-v0.8-F4.testfile	Zstandard compressed data (v0.8+), Dictionary ID: None
+file	default	testdata/upstream/zstd-v0.8-FF.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 67305985
+buffer	default	testdata/upstream/zstd-v0.8-FF.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 67305985
+file	mime	testdata/regress/csv.testfile	text/csv; charset=us-ascii
+buffer	mime	testdata/regress/csv.testfile	text/csv; charset=us-ascii
+file	mime	testdata/regress/html-mentions-pdf.testfile	application/pdf; charset=us-ascii
+buffer	mime	testdata/regress/html-mentions-pdf.testfile	application/pdf; charset=us-ascii
+file	mime	testdata/regress/json.testfile	application/json; charset=us-ascii
+buffer	mime	testdata/regress/json.testfile	application/json; charset=us-ascii
+file	mime	testdata/regress/mail.testfile	message/rfc822; charset=us-ascii
+buffer	mime	testdata/regress/mail.testfile	message/rfc822; charset=us-ascii
+file	mime	testdata/regress/pdf-binary.testfile	application/pdf; charset=binary
+buffer	mime	testdata/regress/pdf-binary.testfile	application/pdf; charset=binary
+file	mime	testdata/regress/shell-script.testfile	text/x-shellscript; charset=us-ascii
+buffer	mime	testdata/regress/shell-script.testfile	text/x-shellscript; charset=us-ascii
+file	mime	testdata/regress/svg.testfile	image/svg+xml; charset=us-ascii
+buffer	mime	testdata/regress/svg.testfile	image/svg+xml; charset=us-ascii
+file	mime	testdata/regress/text-mentions-pdf.testfile	application/pdf; charset=us-ascii
+buffer	mime	testdata/regress/text-mentions-pdf.testfile	application/pdf; charset=us-ascii
+file	mime	testdata/upstream/Animated_PNG_example_bouncing_beach_ball.testfile	image/apng; charset=binary
+buffer	mime	testdata/upstream/Animated_PNG_example_bouncing_beach_ball.testfile	image/apng; charset=binary
+file	mime	testdata/upstream/CVE-2014-1943.testfile	application/x-apple-diskimage; charset=binary
+buffer	mime	testdata/upstream/CVE-2014-1943.testfile	application/x-apple-diskimage; charset=binary
+file	mime	testdata/upstream/HWP2016.hwp.testfile	application/x-hwp; charset=binary
+buffer	mime	testdata/upstream/HWP2016.hwp.testfile	application/x-hwp; charset=binary
+file	mime	testdata/upstream/HWP2016.hwpx.zip.testfile	application/x-hwp+zip; charset=binary
+buffer	mime	testdata/upstream/HWP2016.hwpx.zip.testfile	application/x-hwp+zip; charset=binary
+file	mime	testdata/upstream/HWP97.hwp.testfile	application/octet-stream; charset=binary
+buffer	mime	testdata/upstream/HWP97.hwp.testfile	application/octet-stream; charset=binary
+file	mime	testdata/upstream/JW07022A.mp3.testfile	audio/mpeg; charset=binary
+buffer	mime	testdata/upstream/JW07022A.mp3.testfile	audio/mpeg; charset=binary
+file	mime	testdata/upstream/android-vdex-1.testfile	application/octet-stream; charset=binary
+buffer	mime	testdata/upstream/android-vdex-1.testfile	application/octet-stream; charset=binary
+file	mime	testdata/upstream/android-vdex-2.testfile	application/octet-stream; charset=binary
+buffer	mime	testdata/upstream/android-vdex-2.testfile	application/octet-stream; charset=binary
+file	mime	testdata/upstream/apng-ffmpeg.testfile	image/apng; charset=binary
+buffer	mime	testdata/upstream/apng-ffmpeg.testfile	image/apng; charset=binary
+file	mime	testdata/upstream/arj.testfile	application/x-arj; charset=binary
+buffer	mime	testdata/upstream/arj.testfile	application/x-arj; charset=binary
+file	mime	testdata/upstream/bcachefs.testfile	application/octet-stream; charset=binary
+buffer	mime	testdata/upstream/bcachefs.testfile	application/octet-stream; charset=binary
+file	mime	testdata/upstream/bcachefs2.testfile	application/octet-stream; charset=binary
+buffer	mime	testdata/upstream/bcachefs2.testfile	application/octet-stream; charset=binary
+file	mime	testdata/upstream/bgcode.testfile	application/octet-stream; charset=binary
+buffer	mime	testdata/upstream/bgcode.testfile	application/octet-stream; charset=binary
+file	mime	testdata/upstream/cl8m8ocofedso.testfile	audio/mpeg; charset=binary
+buffer	mime	testdata/upstream/cl8m8ocofedso.testfile	audio/mpeg; charset=binary
+file	mime	testdata/upstream/cmd1.testfile	text/plain; charset=us-ascii
+buffer	mime	testdata/upstream/cmd1.testfile	text/plain; charset=us-ascii
+file	mime	testdata/upstream/cmd2.testfile	text/plain; charset=us-ascii
+buffer	mime	testdata/upstream/cmd2.testfile	text/plain; charset=us-ascii
+file	mime	testdata/upstream/cmd3.testfile	application/octet-stream; charset=binary
+buffer	mime	testdata/upstream/cmd3.testfile	application/octet-stream; charset=binary
+file	mime	testdata/upstream/cmd4.testfile	application/octet-stream; charset=binary
+buffer	mime	testdata/upstream/cmd4.testfile	application/octet-stream; charset=binary
+file	mime	testdata/upstream/dsd64-dff.testfile	audio/x-dff; charset=binary
+buffer	mime	testdata/upstream/dsd64-dff.testfile	audio/x-dff; charset=binary
+file	mime	testdata/upstream/dsd64-dsf.testfile	audio/x-dsf; charset=binary
+buffer	mime	testdata/upstream/dsd64-dsf.testfile	audio/x-dsf; charset=binary
+file	mime	testdata/upstream/efi-signature-list-sha256.testfile	application/octet-stream; charset=binary
+buffer	mime	testdata/upstream/efi-signature-list-sha256.testfile	application/octet-stream; charset=binary
+file	mime	testdata/upstream/escapevel.testfile	application/zip; charset=binary
+buffer	mime	testdata/upstream/escapevel.testfile	application/zip; charset=binary
+file	mime	testdata/upstream/ext4.testfile	application/octet-stream; charset=binary
+buffer	mime	testdata/upstream/ext4.testfile	application/octet-stream; charset=binary
+file	mime	testdata/upstream/fit-map-data.testfile	application/octet-stream; charset=binary
+buffer	mime	testdata/upstream/fit-map-data.testfile	application/octet-stream; charset=binary
+file	mime	testdata/upstream/gedcom.testfile	text/vnd.familysearch.gedcom; charset=us-ascii
+buffer	mime	testdata/upstream/gedcom.testfile	text/vnd.familysearch.gedcom; charset=us-ascii
+file	mime	testdata/upstream/gpkg-1-zst.testfile	application/vnd.gentoo.gpkg; charset=binary
+buffer	mime	testdata/upstream/gpkg-1-zst.testfile	application/vnd.gentoo.gpkg; charset=binary
+file	mime	testdata/upstream/hddrawcopytool.testfile	application/octet-stream; charset=binary
+buffer	mime	testdata/upstream/hddrawcopytool.testfile	application/octet-stream; charset=binary
+file	mime	testdata/upstream/hello-racket_rkt.testfile	application/octet-stream; charset=binary
+buffer	mime	testdata/upstream/hello-racket_rkt.testfile	application/octet-stream; charset=binary
+file	mime	testdata/upstream/issue311docx.testfile	application/vnd.openxmlformats-officedocument.wordprocessingml.document; charset=binary
+buffer	mime	testdata/upstream/issue311docx.testfile	application/vnd.openxmlformats-officedocument.wordprocessingml.document; charset=binary
+file	mime	testdata/upstream/issue359xlsx.testfile	application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; charset=binary
+buffer	mime	testdata/upstream/issue359xlsx.testfile	application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; charset=binary
+file	mime	testdata/upstream/jpeg-text.testfile	text/plain; charset=us-ascii
+buffer	mime	testdata/upstream/jpeg-text.testfile	text/plain; charset=us-ascii
+file	mime	testdata/upstream/json1.testfile	application/json; charset=us-ascii
+buffer	mime	testdata/upstream/json1.testfile	application/json; charset=us-ascii
+file	mime	testdata/upstream/json2.testfile	application/json; charset=us-ascii
+buffer	mime	testdata/upstream/json2.testfile	application/json; charset=us-ascii
+file	mime	testdata/upstream/json3.testfile	application/json; charset=us-ascii
+buffer	mime	testdata/upstream/json3.testfile	application/json; charset=us-ascii
+file	mime	testdata/upstream/json4.testfile	application/json; charset=us-ascii
+buffer	mime	testdata/upstream/json4.testfile	application/json; charset=us-ascii
+file	mime	testdata/upstream/json5.testfile	text/plain; charset=us-ascii
+buffer	mime	testdata/upstream/json5.testfile	text/plain; charset=us-ascii
+file	mime	testdata/upstream/json6.testfile	application/json; charset=us-ascii
+buffer	mime	testdata/upstream/json6.testfile	application/json; charset=us-ascii
+file	mime	testdata/upstream/json7.testfile	text/plain; charset=us-ascii
+buffer	mime	testdata/upstream/json7.testfile	text/plain; charset=us-ascii
+file	mime	testdata/upstream/json8.testfile	application/json; charset=us-ascii
+buffer	mime	testdata/upstream/json8.testfile	application/json; charset=us-ascii
+file	mime	testdata/upstream/jsonlines1.testfile	application/x-ndjson; charset=us-ascii
+buffer	mime	testdata/upstream/jsonlines1.testfile	application/x-ndjson; charset=us-ascii
+file	mime	testdata/upstream/keyman-0.testfile	application/vnd.keyman.kmx; charset=binary
+buffer	mime	testdata/upstream/keyman-0.testfile	application/vnd.keyman.kmx; charset=binary
+file	mime	testdata/upstream/keyman-1.testfile	application/vnd.keyman.kmx; charset=binary
+buffer	mime	testdata/upstream/keyman-1.testfile	application/vnd.keyman.kmx; charset=binary
+file	mime	testdata/upstream/keyman-2.testfile	application/vnd.keyman.kmp+zip; charset=binary
+buffer	mime	testdata/upstream/keyman-2.testfile	application/vnd.keyman.kmp+zip; charset=binary
+file	mime	testdata/upstream/matilde.arm.testfile	audio/AMR; charset=binary
+buffer	mime	testdata/upstream/matilde.arm.testfile	audio/AMR; charset=binary
+file	mime	testdata/upstream/multiple.testfile	text/plain; charset=us-ascii
+buffer	mime	testdata/upstream/multiple.testfile	text/plain; charset=us-ascii
+file	mime	testdata/upstream/osm.testfile	text/plain; charset=us-ascii
+buffer	mime	testdata/upstream/osm.testfile	text/plain; charset=us-ascii
+file	mime	testdata/upstream/pcjr.testfile	application/octet-stream; charset=binary
+buffer	mime	testdata/upstream/pcjr.testfile	application/octet-stream; charset=binary
+file	mime	testdata/upstream/pgp-binary-key-v2-phil.testfile	application/pgp-keys; charset=binary
+buffer	mime	testdata/upstream/pgp-binary-key-v2-phil.testfile	application/pgp-keys; charset=binary
+file	mime	testdata/upstream/pgp-binary-key-v3-lutz.testfile	application/pgp-keys; charset=binary
+buffer	mime	testdata/upstream/pgp-binary-key-v3-lutz.testfile	application/pgp-keys; charset=binary
+file	mime	testdata/upstream/pgp-binary-key-v4-dsa.testfile	application/pgp-keys; charset=binary
+buffer	mime	testdata/upstream/pgp-binary-key-v4-dsa.testfile	application/pgp-keys; charset=binary
+file	mime	testdata/upstream/pgp-binary-key-v4-ecc-no-userid-secret.testfile	application/pgp-keys; charset=binary
+buffer	mime	testdata/upstream/pgp-binary-key-v4-ecc-no-userid-secret.testfile	application/pgp-keys; charset=binary
+file	mime	testdata/upstream/pgp-binary-key-v4-ecc-secret-key.testfile	application/pgp-keys; charset=binary
+buffer	mime	testdata/upstream/pgp-binary-key-v4-ecc-secret-key.testfile	application/pgp-keys; charset=binary
+file	mime	testdata/upstream/pgp-binary-key-v4-rsa-key.testfile	application/pgp-keys; charset=binary
+buffer	mime	testdata/upstream/pgp-binary-key-v4-rsa-key.testfile	application/pgp-keys; charset=binary
+file	mime	testdata/upstream/pgp-binary-key-v4-rsa-no-userid-secret.testfile	application/pgp-keys; charset=binary
+buffer	mime	testdata/upstream/pgp-binary-key-v4-rsa-no-userid-secret.testfile	application/pgp-keys; charset=binary
+file	mime	testdata/upstream/pgp-binary-key-v4-rsa-secret-key.testfile	application/pgp-keys; charset=binary
+buffer	mime	testdata/upstream/pgp-binary-key-v4-rsa-secret-key.testfile	application/pgp-keys; charset=binary
+file	mime	testdata/upstream/pnm1.testfile	image/x-portable-graymap; charset=us-ascii
+buffer	mime	testdata/upstream/pnm1.testfile	image/x-portable-graymap; charset=us-ascii
+file	mime	testdata/upstream/pnm2.testfile	image/x-portable-greymap; charset=binary
+buffer	mime	testdata/upstream/pnm2.testfile	image/x-portable-greymap; charset=binary
+file	mime	testdata/upstream/pnm3.testfile	image/x-portable-pixmap; charset=us-ascii
+buffer	mime	testdata/upstream/pnm3.testfile	image/x-portable-pixmap; charset=us-ascii
+file	mime	testdata/upstream/regex-eol.testfile	text/plain; charset=us-ascii
+buffer	mime	testdata/upstream/regex-eol.testfile	text/plain; charset=us-ascii
+file	mime	testdata/upstream/registry-pol.testfile	application/octet-stream; charset=binary
+buffer	mime	testdata/upstream/registry-pol.testfile	application/octet-stream; charset=binary
+file	mime	testdata/upstream/rpm-v3.0-bin-aarch64.testfile	application/x-rpm; charset=binary
+buffer	mime	testdata/upstream/rpm-v3.0-bin-aarch64.testfile	application/x-rpm; charset=binary
+file	mime	testdata/upstream/rpm-v3.0-bin-powerpc64.testfile	application/x-rpm; charset=binary
+buffer	mime	testdata/upstream/rpm-v3.0-bin-powerpc64.testfile	application/x-rpm; charset=binary
+file	mime	testdata/upstream/rpm-v3.0-bin-s390x.testfile	application/x-rpm; charset=binary
+buffer	mime	testdata/upstream/rpm-v3.0-bin-s390x.testfile	application/x-rpm; charset=binary
+file	mime	testdata/upstream/rpm-v3.0-bin-x86_64.testfile	application/x-rpm; charset=binary
+buffer	mime	testdata/upstream/rpm-v3.0-bin-x86_64.testfile	application/x-rpm; charset=binary
+file	mime	testdata/upstream/rpm-v3.0-src.testfile	application/x-rpm; charset=binary
+buffer	mime	testdata/upstream/rpm-v3.0-src.testfile	application/x-rpm; charset=binary
+file	mime	testdata/upstream/rtfd.testfile	application/octet-stream; charset=binary
+buffer	mime	testdata/upstream/rtfd.testfile	application/octet-stream; charset=binary
+file	mime	testdata/upstream/searchbug.testfile	text/plain; charset=us-ascii
+buffer	mime	testdata/upstream/searchbug.testfile	text/plain; charset=us-ascii
+file	mime	testdata/upstream/uf2.testfile	application/octet-stream; charset=binary
+buffer	mime	testdata/upstream/uf2.testfile	application/octet-stream; charset=binary
+file	mime	testdata/upstream/utf16xmlsvg.testfile	image/svg+xml; charset=utf-16le
+buffer	mime	testdata/upstream/utf16xmlsvg.testfile	image/svg+xml; charset=utf-16le
+file	mime	testdata/upstream/xclbin.testfile	application/octet-stream; charset=binary
+buffer	mime	testdata/upstream/xclbin.testfile	application/octet-stream; charset=binary
+file	mime	testdata/upstream/xilinx.testfile	application/octet-stream; charset=binary
+buffer	mime	testdata/upstream/xilinx.testfile	application/octet-stream; charset=binary
+file	mime	testdata/upstream/zstd-v0.2-FF.testfile	application/zstd; charset=binary
+buffer	mime	testdata/upstream/zstd-v0.2-FF.testfile	application/zstd; charset=binary
+file	mime	testdata/upstream/zstd-v0.3-FF.testfile	application/zstd; charset=binary
+buffer	mime	testdata/upstream/zstd-v0.3-FF.testfile	application/zstd; charset=binary
+file	mime	testdata/upstream/zstd-v0.4-FF.testfile	application/zstd; charset=binary
+buffer	mime	testdata/upstream/zstd-v0.4-FF.testfile	application/zstd; charset=binary
+file	mime	testdata/upstream/zstd-v0.5-FF.testfile	application/zstd; charset=binary
+buffer	mime	testdata/upstream/zstd-v0.5-FF.testfile	application/zstd; charset=binary
+file	mime	testdata/upstream/zstd-v0.6-FF.testfile	application/zstd; charset=binary
+buffer	mime	testdata/upstream/zstd-v0.6-FF.testfile	application/zstd; charset=binary
+file	mime	testdata/upstream/zstd-v0.7-21.testfile	application/zstd; charset=binary
+buffer	mime	testdata/upstream/zstd-v0.7-21.testfile	application/zstd; charset=binary
+file	mime	testdata/upstream/zstd-v0.7-22.testfile	application/zstd; charset=binary
+buffer	mime	testdata/upstream/zstd-v0.7-22.testfile	application/zstd; charset=binary
+file	mime	testdata/upstream/zstd-v0.8-01.testfile	application/zstd; charset=binary
+buffer	mime	testdata/upstream/zstd-v0.8-01.testfile	application/zstd; charset=binary
+file	mime	testdata/upstream/zstd-v0.8-02.testfile	application/zstd; charset=binary
+buffer	mime	testdata/upstream/zstd-v0.8-02.testfile	application/zstd; charset=binary
+file	mime	testdata/upstream/zstd-v0.8-03.testfile	application/zstd; charset=binary
+buffer	mime	testdata/upstream/zstd-v0.8-03.testfile	application/zstd; charset=binary
+file	mime	testdata/upstream/zstd-v0.8-16.testfile	application/zstd; charset=binary
+buffer	mime	testdata/upstream/zstd-v0.8-16.testfile	application/zstd; charset=binary
+file	mime	testdata/upstream/zstd-v0.8-20.testfile	application/zstd; charset=binary
+buffer	mime	testdata/upstream/zstd-v0.8-20.testfile	application/zstd; charset=binary
+file	mime	testdata/upstream/zstd-v0.8-21.testfile	application/zstd; charset=binary
+buffer	mime	testdata/upstream/zstd-v0.8-21.testfile	application/zstd; charset=binary
+file	mime	testdata/upstream/zstd-v0.8-22.testfile	application/zstd; charset=binary
+buffer	mime	testdata/upstream/zstd-v0.8-22.testfile	application/zstd; charset=binary
+file	mime	testdata/upstream/zstd-v0.8-23.testfile	application/zstd; charset=binary
+buffer	mime	testdata/upstream/zstd-v0.8-23.testfile	application/zstd; charset=binary
+file	mime	testdata/upstream/zstd-v0.8-F4.testfile	application/zstd; charset=binary
+buffer	mime	testdata/upstream/zstd-v0.8-F4.testfile	application/zstd; charset=binary
+file	mime	testdata/upstream/zstd-v0.8-FF.testfile	application/zstd; charset=binary
+buffer	mime	testdata/upstream/zstd-v0.8-FF.testfile	application/zstd; charset=binary
+file	mime-type	testdata/regress/csv.testfile	text/csv
+buffer	mime-type	testdata/regress/csv.testfile	text/csv
+file	mime-type	testdata/regress/html-mentions-pdf.testfile	application/pdf
+buffer	mime-type	testdata/regress/html-mentions-pdf.testfile	application/pdf
+file	mime-type	testdata/regress/json.testfile	application/json
+buffer	mime-type	testdata/regress/json.testfile	application/json
+file	mime-type	testdata/regress/mail.testfile	message/rfc822
+buffer	mime-type	testdata/regress/mail.testfile	message/rfc822
+file	mime-type	testdata/regress/pdf-binary.testfile	application/pdf
+buffer	mime-type	testdata/regress/pdf-binary.testfile	application/pdf
+file	mime-type	testdata/regress/shell-script.testfile	text/x-shellscript
+buffer	mime-type	testdata/regress/shell-script.testfile	text/x-shellscript
+file	mime-type	testdata/regress/svg.testfile	image/svg+xml
+buffer	mime-type	testdata/regress/svg.testfile	image/svg+xml
+file	mime-type	testdata/regress/text-mentions-pdf.testfile	application/pdf
+buffer	mime-type	testdata/regress/text-mentions-pdf.testfile	application/pdf
+file	mime-type	testdata/upstream/Animated_PNG_example_bouncing_beach_ball.testfile	image/apng
+buffer	mime-type	testdata/upstream/Animated_PNG_example_bouncing_beach_ball.testfile	image/apng
+file	mime-type	testdata/upstream/CVE-2014-1943.testfile	application/x-apple-diskimage
+buffer	mime-type	testdata/upstream/CVE-2014-1943.testfile	application/x-apple-diskimage
+file	mime-type	testdata/upstream/HWP2016.hwp.testfile	application/x-hwp
+buffer	mime-type	testdata/upstream/HWP2016.hwp.testfile	application/x-hwp
+file	mime-type	testdata/upstream/HWP2016.hwpx.zip.testfile	application/x-hwp+zip
+buffer	mime-type	testdata/upstream/HWP2016.hwpx.zip.testfile	application/x-hwp+zip
+file	mime-type	testdata/upstream/HWP97.hwp.testfile	application/octet-stream
+buffer	mime-type	testdata/upstream/HWP97.hwp.testfile	application/octet-stream
+file	mime-type	testdata/upstream/JW07022A.mp3.testfile	audio/mpeg
+buffer	mime-type	testdata/upstream/JW07022A.mp3.testfile	audio/mpeg
+file	mime-type	testdata/upstream/android-vdex-1.testfile	application/octet-stream
+buffer	mime-type	testdata/upstream/android-vdex-1.testfile	application/octet-stream
+file	mime-type	testdata/upstream/android-vdex-2.testfile	application/octet-stream
+buffer	mime-type	testdata/upstream/android-vdex-2.testfile	application/octet-stream
+file	mime-type	testdata/upstream/apng-ffmpeg.testfile	image/apng
+buffer	mime-type	testdata/upstream/apng-ffmpeg.testfile	image/apng
+file	mime-type	testdata/upstream/arj.testfile	application/x-arj
+buffer	mime-type	testdata/upstream/arj.testfile	application/x-arj
+file	mime-type	testdata/upstream/bcachefs.testfile	application/octet-stream
+buffer	mime-type	testdata/upstream/bcachefs.testfile	application/octet-stream
+file	mime-type	testdata/upstream/bcachefs2.testfile	application/octet-stream
+buffer	mime-type	testdata/upstream/bcachefs2.testfile	application/octet-stream
+file	mime-type	testdata/upstream/bgcode.testfile	application/octet-stream
+buffer	mime-type	testdata/upstream/bgcode.testfile	application/octet-stream
+file	mime-type	testdata/upstream/cl8m8ocofedso.testfile	audio/mpeg
+buffer	mime-type	testdata/upstream/cl8m8ocofedso.testfile	audio/mpeg
+file	mime-type	testdata/upstream/cmd1.testfile	text/plain
+buffer	mime-type	testdata/upstream/cmd1.testfile	text/plain
+file	mime-type	testdata/upstream/cmd2.testfile	text/plain
+buffer	mime-type	testdata/upstream/cmd2.testfile	text/plain
+file	mime-type	testdata/upstream/cmd3.testfile	application/octet-stream
+buffer	mime-type	testdata/upstream/cmd3.testfile	application/octet-stream
+file	mime-type	testdata/upstream/cmd4.testfile	application/octet-stream
+buffer	mime-type	testdata/upstream/cmd4.testfile	application/octet-stream
+file	mime-type	testdata/upstream/dsd64-dff.testfile	audio/x-dff
+buffer	mime-type	testdata/upstream/dsd64-dff.testfile	audio/x-dff
+file	mime-type	testdata/upstream/dsd64-dsf.testfile	audio/x-dsf
+buffer	mime-type	testdata/upstream/dsd64-dsf.testfile	audio/x-dsf
+file	mime-type	testdata/upstream/efi-signature-list-sha256.testfile	application/octet-stream
+buffer	mime-type	testdata/upstream/efi-signature-list-sha256.testfile	application/octet-stream
+file	mime-type	testdata/upstream/escapevel.testfile	application/zip
+buffer	mime-type	testdata/upstream/escapevel.testfile	application/zip
+file	mime-type	testdata/upstream/ext4.testfile	application/octet-stream
+buffer	mime-type	testdata/upstream/ext4.testfile	application/octet-stream
+file	mime-type	testdata/upstream/fit-map-data.testfile	application/octet-stream
+buffer	mime-type	testdata/upstream/fit-map-data.testfile	application/octet-stream
+file	mime-type	testdata/upstream/gedcom.testfile	text/vnd.familysearch.gedcom
+buffer	mime-type	testdata/upstream/gedcom.testfile	text/vnd.familysearch.gedcom
+file	mime-type	testdata/upstream/gpkg-1-zst.testfile	application/vnd.gentoo.gpkg
+buffer	mime-type	testdata/upstream/gpkg-1-zst.testfile	application/vnd.gentoo.gpkg
+file	mime-type	testdata/upstream/hddrawcopytool.testfile	application/octet-stream
+buffer	mime-type	testdata/upstream/hddrawcopytool.testfile	application/octet-stream
+file	mime-type	testdata/upstream/hello-racket_rkt.testfile	application/octet-stream
+buffer	mime-type	testdata/upstream/hello-racket_rkt.testfile	application/octet-stream
+file	mime-type	testdata/upstream/issue311docx.testfile	application/vnd.openxmlformats-officedocument.wordprocessingml.document
+buffer	mime-type	testdata/upstream/issue311docx.testfile	application/vnd.openxmlformats-officedocument.wordprocessingml.document
+file	mime-type	testdata/upstream/issue359xlsx.testfile	application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+buffer	mime-type	testdata/upstream/issue359xlsx.testfile	application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+file	mime-type	testdata/upstream/jpeg-text.testfile	text/plain
+buffer	mime-type	testdata/upstream/jpeg-text.testfile	text/plain
+file	mime-type	testdata/upstream/json1.testfile	application/json
+buffer	mime-type	testdata/upstream/json1.testfile	application/json
+file	mime-type	testdata/upstream/json2.testfile	application/json
+buffer	mime-type	testdata/upstream/json2.testfile	application/json
+file	mime-type	testdata/upstream/json3.testfile	application/json
+buffer	mime-type	testdata/upstream/json3.testfile	application/json
+file	mime-type	testdata/upstream/json4.testfile	application/json
+buffer	mime-type	testdata/upstream/json4.testfile	application/json
+file	mime-type	testdata/upstream/json5.testfile	text/plain
+buffer	mime-type	testdata/upstream/json5.testfile	text/plain
+file	mime-type	testdata/upstream/json6.testfile	application/json
+buffer	mime-type	testdata/upstream/json6.testfile	application/json
+file	mime-type	testdata/upstream/json7.testfile	text/plain
+buffer	mime-type	testdata/upstream/json7.testfile	text/plain
+file	mime-type	testdata/upstream/json8.testfile	application/json
+buffer	mime-type	testdata/upstream/json8.testfile	application/json
+file	mime-type	testdata/upstream/jsonlines1.testfile	application/x-ndjson
+buffer	mime-type	testdata/upstream/jsonlines1.testfile	application/x-ndjson
+file	mime-type	testdata/upstream/keyman-0.testfile	application/vnd.keyman.kmx
+buffer	mime-type	testdata/upstream/keyman-0.testfile	application/vnd.keyman.kmx
+file	mime-type	testdata/upstream/keyman-1.testfile	application/vnd.keyman.kmx
+buffer	mime-type	testdata/upstream/keyman-1.testfile	application/vnd.keyman.kmx
+file	mime-type	testdata/upstream/keyman-2.testfile	application/vnd.keyman.kmp+zip
+buffer	mime-type	testdata/upstream/keyman-2.testfile	application/vnd.keyman.kmp+zip
+file	mime-type	testdata/upstream/matilde.arm.testfile	audio/AMR
+buffer	mime-type	testdata/upstream/matilde.arm.testfile	audio/AMR
+file	mime-type	testdata/upstream/multiple.testfile	text/plain
+buffer	mime-type	testdata/upstream/multiple.testfile	text/plain
+file	mime-type	testdata/upstream/osm.testfile	text/plain
+buffer	mime-type	testdata/upstream/osm.testfile	text/plain
+file	mime-type	testdata/upstream/pcjr.testfile	application/octet-stream
+buffer	mime-type	testdata/upstream/pcjr.testfile	application/octet-stream
+file	mime-type	testdata/upstream/pgp-binary-key-v2-phil.testfile	application/pgp-keys
+buffer	mime-type	testdata/upstream/pgp-binary-key-v2-phil.testfile	application/pgp-keys
+file	mime-type	testdata/upstream/pgp-binary-key-v3-lutz.testfile	application/pgp-keys
+buffer	mime-type	testdata/upstream/pgp-binary-key-v3-lutz.testfile	application/pgp-keys
+file	mime-type	testdata/upstream/pgp-binary-key-v4-dsa.testfile	application/pgp-keys
+buffer	mime-type	testdata/upstream/pgp-binary-key-v4-dsa.testfile	application/pgp-keys
+file	mime-type	testdata/upstream/pgp-binary-key-v4-ecc-no-userid-secret.testfile	application/pgp-keys
+buffer	mime-type	testdata/upstream/pgp-binary-key-v4-ecc-no-userid-secret.testfile	application/pgp-keys
+file	mime-type	testdata/upstream/pgp-binary-key-v4-ecc-secret-key.testfile	application/pgp-keys
+buffer	mime-type	testdata/upstream/pgp-binary-key-v4-ecc-secret-key.testfile	application/pgp-keys
+file	mime-type	testdata/upstream/pgp-binary-key-v4-rsa-key.testfile	application/pgp-keys
+buffer	mime-type	testdata/upstream/pgp-binary-key-v4-rsa-key.testfile	application/pgp-keys
+file	mime-type	testdata/upstream/pgp-binary-key-v4-rsa-no-userid-secret.testfile	application/pgp-keys
+buffer	mime-type	testdata/upstream/pgp-binary-key-v4-rsa-no-userid-secret.testfile	application/pgp-keys
+file	mime-type	testdata/upstream/pgp-binary-key-v4-rsa-secret-key.testfile	application/pgp-keys
+buffer	mime-type	testdata/upstream/pgp-binary-key-v4-rsa-secret-key.testfile	application/pgp-keys
+file	mime-type	testdata/upstream/pnm1.testfile	image/x-portable-graymap
+buffer	mime-type	testdata/upstream/pnm1.testfile	image/x-portable-graymap
+file	mime-type	testdata/upstream/pnm2.testfile	image/x-portable-greymap
+buffer	mime-type	testdata/upstream/pnm2.testfile	image/x-portable-greymap
+file	mime-type	testdata/upstream/pnm3.testfile	image/x-portable-pixmap
+buffer	mime-type	testdata/upstream/pnm3.testfile	image/x-portable-pixmap
+file	mime-type	testdata/upstream/regex-eol.testfile	text/plain
+buffer	mime-type	testdata/upstream/regex-eol.testfile	text/plain
+file	mime-type	testdata/upstream/registry-pol.testfile	application/octet-stream
+buffer	mime-type	testdata/upstream/registry-pol.testfile	application/octet-stream
+file	mime-type	testdata/upstream/rpm-v3.0-bin-aarch64.testfile	application/x-rpm
+buffer	mime-type	testdata/upstream/rpm-v3.0-bin-aarch64.testfile	application/x-rpm
+file	mime-type	testdata/upstream/rpm-v3.0-bin-powerpc64.testfile	application/x-rpm
+buffer	mime-type	testdata/upstream/rpm-v3.0-bin-powerpc64.testfile	application/x-rpm
+file	mime-type	testdata/upstream/rpm-v3.0-bin-s390x.testfile	application/x-rpm
+buffer	mime-type	testdata/upstream/rpm-v3.0-bin-s390x.testfile	application/x-rpm
+file	mime-type	testdata/upstream/rpm-v3.0-bin-x86_64.testfile	application/x-rpm
+buffer	mime-type	testdata/upstream/rpm-v3.0-bin-x86_64.testfile	application/x-rpm
+file	mime-type	testdata/upstream/rpm-v3.0-src.testfile	application/x-rpm
+buffer	mime-type	testdata/upstream/rpm-v3.0-src.testfile	application/x-rpm
+file	mime-type	testdata/upstream/rtfd.testfile	application/octet-stream
+buffer	mime-type	testdata/upstream/rtfd.testfile	application/octet-stream
+file	mime-type	testdata/upstream/searchbug.testfile	text/plain
+buffer	mime-type	testdata/upstream/searchbug.testfile	text/plain
+file	mime-type	testdata/upstream/uf2.testfile	application/octet-stream
+buffer	mime-type	testdata/upstream/uf2.testfile	application/octet-stream
+file	mime-type	testdata/upstream/utf16xmlsvg.testfile	image/svg+xml
+buffer	mime-type	testdata/upstream/utf16xmlsvg.testfile	image/svg+xml
+file	mime-type	testdata/upstream/xclbin.testfile	application/octet-stream
+buffer	mime-type	testdata/upstream/xclbin.testfile	application/octet-stream
+file	mime-type	testdata/upstream/xilinx.testfile	application/octet-stream
+buffer	mime-type	testdata/upstream/xilinx.testfile	application/octet-stream
+file	mime-type	testdata/upstream/zstd-v0.2-FF.testfile	application/zstd
+buffer	mime-type	testdata/upstream/zstd-v0.2-FF.testfile	application/zstd
+file	mime-type	testdata/upstream/zstd-v0.3-FF.testfile	application/zstd
+buffer	mime-type	testdata/upstream/zstd-v0.3-FF.testfile	application/zstd
+file	mime-type	testdata/upstream/zstd-v0.4-FF.testfile	application/zstd
+buffer	mime-type	testdata/upstream/zstd-v0.4-FF.testfile	application/zstd
+file	mime-type	testdata/upstream/zstd-v0.5-FF.testfile	application/zstd
+buffer	mime-type	testdata/upstream/zstd-v0.5-FF.testfile	application/zstd
+file	mime-type	testdata/upstream/zstd-v0.6-FF.testfile	application/zstd
+buffer	mime-type	testdata/upstream/zstd-v0.6-FF.testfile	application/zstd
+file	mime-type	testdata/upstream/zstd-v0.7-21.testfile	application/zstd
+buffer	mime-type	testdata/upstream/zstd-v0.7-21.testfile	application/zstd
+file	mime-type	testdata/upstream/zstd-v0.7-22.testfile	application/zstd
+buffer	mime-type	testdata/upstream/zstd-v0.7-22.testfile	application/zstd
+file	mime-type	testdata/upstream/zstd-v0.8-01.testfile	application/zstd
+buffer	mime-type	testdata/upstream/zstd-v0.8-01.testfile	application/zstd
+file	mime-type	testdata/upstream/zstd-v0.8-02.testfile	application/zstd
+buffer	mime-type	testdata/upstream/zstd-v0.8-02.testfile	application/zstd
+file	mime-type	testdata/upstream/zstd-v0.8-03.testfile	application/zstd
+buffer	mime-type	testdata/upstream/zstd-v0.8-03.testfile	application/zstd
+file	mime-type	testdata/upstream/zstd-v0.8-16.testfile	application/zstd
+buffer	mime-type	testdata/upstream/zstd-v0.8-16.testfile	application/zstd
+file	mime-type	testdata/upstream/zstd-v0.8-20.testfile	application/zstd
+buffer	mime-type	testdata/upstream/zstd-v0.8-20.testfile	application/zstd
+file	mime-type	testdata/upstream/zstd-v0.8-21.testfile	application/zstd
+buffer	mime-type	testdata/upstream/zstd-v0.8-21.testfile	application/zstd
+file	mime-type	testdata/upstream/zstd-v0.8-22.testfile	application/zstd
+buffer	mime-type	testdata/upstream/zstd-v0.8-22.testfile	application/zstd
+file	mime-type	testdata/upstream/zstd-v0.8-23.testfile	application/zstd
+buffer	mime-type	testdata/upstream/zstd-v0.8-23.testfile	application/zstd
+file	mime-type	testdata/upstream/zstd-v0.8-F4.testfile	application/zstd
+buffer	mime-type	testdata/upstream/zstd-v0.8-F4.testfile	application/zstd
+file	mime-type	testdata/upstream/zstd-v0.8-FF.testfile	application/zstd
+buffer	mime-type	testdata/upstream/zstd-v0.8-FF.testfile	application/zstd
+file	mime-encoding	testdata/regress/csv.testfile	us-ascii
+buffer	mime-encoding	testdata/regress/csv.testfile	us-ascii
+file	mime-encoding	testdata/regress/html-mentions-pdf.testfile	us-ascii
+buffer	mime-encoding	testdata/regress/html-mentions-pdf.testfile	us-ascii
+file	mime-encoding	testdata/regress/json.testfile	us-ascii
+buffer	mime-encoding	testdata/regress/json.testfile	us-ascii
+file	mime-encoding	testdata/regress/mail.testfile	us-ascii
+buffer	mime-encoding	testdata/regress/mail.testfile	us-ascii
+file	mime-encoding	testdata/regress/pdf-binary.testfile	binary
+buffer	mime-encoding	testdata/regress/pdf-binary.testfile	binary
+file	mime-encoding	testdata/regress/shell-script.testfile	us-ascii
+buffer	mime-encoding	testdata/regress/shell-script.testfile	us-ascii
+file	mime-encoding	testdata/regress/svg.testfile	us-ascii
+buffer	mime-encoding	testdata/regress/svg.testfile	us-ascii
+file	mime-encoding	testdata/regress/text-mentions-pdf.testfile	us-ascii
+buffer	mime-encoding	testdata/regress/text-mentions-pdf.testfile	us-ascii
+file	mime-encoding	testdata/upstream/Animated_PNG_example_bouncing_beach_ball.testfile	binary
+buffer	mime-encoding	testdata/upstream/Animated_PNG_example_bouncing_beach_ball.testfile	binary
+file	mime-encoding	testdata/upstream/CVE-2014-1943.testfile	binary
+buffer	mime-encoding	testdata/upstream/CVE-2014-1943.testfile	binary
+file	mime-encoding	testdata/upstream/HWP2016.hwp.testfile	binary
+buffer	mime-encoding	testdata/upstream/HWP2016.hwp.testfile	binary
+file	mime-encoding	testdata/upstream/HWP2016.hwpx.zip.testfile	binary
+buffer	mime-encoding	testdata/upstream/HWP2016.hwpx.zip.testfile	binary
+file	mime-encoding	testdata/upstream/HWP97.hwp.testfile	binary
+buffer	mime-encoding	testdata/upstream/HWP97.hwp.testfile	binary
+file	mime-encoding	testdata/upstream/JW07022A.mp3.testfile	binary
+buffer	mime-encoding	testdata/upstream/JW07022A.mp3.testfile	binary
+file	mime-encoding	testdata/upstream/android-vdex-1.testfile	binary
+buffer	mime-encoding	testdata/upstream/android-vdex-1.testfile	binary
+file	mime-encoding	testdata/upstream/android-vdex-2.testfile	binary
+buffer	mime-encoding	testdata/upstream/android-vdex-2.testfile	binary
+file	mime-encoding	testdata/upstream/apng-ffmpeg.testfile	binary
+buffer	mime-encoding	testdata/upstream/apng-ffmpeg.testfile	binary
+file	mime-encoding	testdata/upstream/arj.testfile	binary
+buffer	mime-encoding	testdata/upstream/arj.testfile	binary
+file	mime-encoding	testdata/upstream/bcachefs.testfile	binary
+buffer	mime-encoding	testdata/upstream/bcachefs.testfile	binary
+file	mime-encoding	testdata/upstream/bcachefs2.testfile	binary
+buffer	mime-encoding	testdata/upstream/bcachefs2.testfile	binary
+file	mime-encoding	testdata/upstream/bgcode.testfile	binary
+buffer	mime-encoding	testdata/upstream/bgcode.testfile	binary
+file	mime-encoding	testdata/upstream/cl8m8ocofedso.testfile	binary
+buffer	mime-encoding	testdata/upstream/cl8m8ocofedso.testfile	binary
+file	mime-encoding	testdata/upstream/cmd1.testfile	us-ascii
+buffer	mime-encoding	testdata/upstream/cmd1.testfile	us-ascii
+file	mime-encoding	testdata/upstream/cmd2.testfile	us-ascii
+buffer	mime-encoding	testdata/upstream/cmd2.testfile	us-ascii
+file	mime-encoding	testdata/upstream/cmd3.testfile	binary
+buffer	mime-encoding	testdata/upstream/cmd3.testfile	binary
+file	mime-encoding	testdata/upstream/cmd4.testfile	binary
+buffer	mime-encoding	testdata/upstream/cmd4.testfile	binary
+file	mime-encoding	testdata/upstream/dsd64-dff.testfile	binary
+buffer	mime-encoding	testdata/upstream/dsd64-dff.testfile	binary
+file	mime-encoding	testdata/upstream/dsd64-dsf.testfile	binary
+buffer	mime-encoding	testdata/upstream/dsd64-dsf.testfile	binary
+file	mime-encoding	testdata/upstream/efi-signature-list-sha256.testfile	binary
+buffer	mime-encoding	testdata/upstream/efi-signature-list-sha256.testfile	binary
+file	mime-encoding	testdata/upstream/escapevel.testfile	binary
+buffer	mime-encoding	testdata/upstream/escapevel.testfile	binary
+file	mime-encoding	testdata/upstream/ext4.testfile	binary
+buffer	mime-encoding	testdata/upstream/ext4.testfile	binary
+file	mime-encoding	testdata/upstream/fit-map-data.testfile	binary
+buffer	mime-encoding	testdata/upstream/fit-map-data.testfile	binary
+file	mime-encoding	testdata/upstream/gedcom.testfile	us-ascii
+buffer	mime-encoding	testdata/upstream/gedcom.testfile	us-ascii
+file	mime-encoding	testdata/upstream/gpkg-1-zst.testfile	binary
+buffer	mime-encoding	testdata/upstream/gpkg-1-zst.testfile	binary
+file	mime-encoding	testdata/upstream/hddrawcopytool.testfile	binary
+buffer	mime-encoding	testdata/upstream/hddrawcopytool.testfile	binary
+file	mime-encoding	testdata/upstream/hello-racket_rkt.testfile	binary
+buffer	mime-encoding	testdata/upstream/hello-racket_rkt.testfile	binary
+file	mime-encoding	testdata/upstream/issue311docx.testfile	binary
+buffer	mime-encoding	testdata/upstream/issue311docx.testfile	binary
+file	mime-encoding	testdata/upstream/issue359xlsx.testfile	binary
+buffer	mime-encoding	testdata/upstream/issue359xlsx.testfile	binary
+file	mime-encoding	testdata/upstream/jpeg-text.testfile	us-ascii
+buffer	mime-encoding	testdata/upstream/jpeg-text.testfile	us-ascii
+file	mime-encoding	testdata/upstream/json1.testfile	us-ascii
+buffer	mime-encoding	testdata/upstream/json1.testfile	us-ascii
+file	mime-encoding	testdata/upstream/json2.testfile	us-ascii
+buffer	mime-encoding	testdata/upstream/json2.testfile	us-ascii
+file	mime-encoding	testdata/upstream/json3.testfile	us-ascii
+buffer	mime-encoding	testdata/upstream/json3.testfile	us-ascii
+file	mime-encoding	testdata/upstream/json4.testfile	us-ascii
+buffer	mime-encoding	testdata/upstream/json4.testfile	us-ascii
+file	mime-encoding	testdata/upstream/json5.testfile	us-ascii
+buffer	mime-encoding	testdata/upstream/json5.testfile	us-ascii
+file	mime-encoding	testdata/upstream/json6.testfile	us-ascii
+buffer	mime-encoding	testdata/upstream/json6.testfile	us-ascii
+file	mime-encoding	testdata/upstream/json7.testfile	us-ascii
+buffer	mime-encoding	testdata/upstream/json7.testfile	us-ascii
+file	mime-encoding	testdata/upstream/json8.testfile	us-ascii
+buffer	mime-encoding	testdata/upstream/json8.testfile	us-ascii
+file	mime-encoding	testdata/upstream/jsonlines1.testfile	us-ascii
+buffer	mime-encoding	testdata/upstream/jsonlines1.testfile	us-ascii
+file	mime-encoding	testdata/upstream/keyman-0.testfile	binary
+buffer	mime-encoding	testdata/upstream/keyman-0.testfile	binary
+file	mime-encoding	testdata/upstream/keyman-1.testfile	binary
+buffer	mime-encoding	testdata/upstream/keyman-1.testfile	binary
+file	mime-encoding	testdata/upstream/keyman-2.testfile	binary
+buffer	mime-encoding	testdata/upstream/keyman-2.testfile	binary
+file	mime-encoding	testdata/upstream/matilde.arm.testfile	binary
+buffer	mime-encoding	testdata/upstream/matilde.arm.testfile	binary
+file	mime-encoding	testdata/upstream/multiple.testfile	us-ascii
+buffer	mime-encoding	testdata/upstream/multiple.testfile	us-ascii
+file	mime-encoding	testdata/upstream/osm.testfile	us-ascii
+buffer	mime-encoding	testdata/upstream/osm.testfile	us-ascii
+file	mime-encoding	testdata/upstream/pcjr.testfile	binary
+buffer	mime-encoding	testdata/upstream/pcjr.testfile	binary
+file	mime-encoding	testdata/upstream/pgp-binary-key-v2-phil.testfile	binary
+buffer	mime-encoding	testdata/upstream/pgp-binary-key-v2-phil.testfile	binary
+file	mime-encoding	testdata/upstream/pgp-binary-key-v3-lutz.testfile	binary
+buffer	mime-encoding	testdata/upstream/pgp-binary-key-v3-lutz.testfile	binary
+file	mime-encoding	testdata/upstream/pgp-binary-key-v4-dsa.testfile	binary
+buffer	mime-encoding	testdata/upstream/pgp-binary-key-v4-dsa.testfile	binary
+file	mime-encoding	testdata/upstream/pgp-binary-key-v4-ecc-no-userid-secret.testfile	binary
+buffer	mime-encoding	testdata/upstream/pgp-binary-key-v4-ecc-no-userid-secret.testfile	binary
+file	mime-encoding	testdata/upstream/pgp-binary-key-v4-ecc-secret-key.testfile	binary
+buffer	mime-encoding	testdata/upstream/pgp-binary-key-v4-ecc-secret-key.testfile	binary
+file	mime-encoding	testdata/upstream/pgp-binary-key-v4-rsa-key.testfile	binary
+buffer	mime-encoding	testdata/upstream/pgp-binary-key-v4-rsa-key.testfile	binary
+file	mime-encoding	testdata/upstream/pgp-binary-key-v4-rsa-no-userid-secret.testfile	binary
+buffer	mime-encoding	testdata/upstream/pgp-binary-key-v4-rsa-no-userid-secret.testfile	binary
+file	mime-encoding	testdata/upstream/pgp-binary-key-v4-rsa-secret-key.testfile	binary
+buffer	mime-encoding	testdata/upstream/pgp-binary-key-v4-rsa-secret-key.testfile	binary
+file	mime-encoding	testdata/upstream/pnm1.testfile	us-ascii
+buffer	mime-encoding	testdata/upstream/pnm1.testfile	us-ascii
+file	mime-encoding	testdata/upstream/pnm2.testfile	binary
+buffer	mime-encoding	testdata/upstream/pnm2.testfile	binary
+file	mime-encoding	testdata/upstream/pnm3.testfile	us-ascii
+buffer	mime-encoding	testdata/upstream/pnm3.testfile	us-ascii
+file	mime-encoding	testdata/upstream/regex-eol.testfile	us-ascii
+buffer	mime-encoding	testdata/upstream/regex-eol.testfile	us-ascii
+file	mime-encoding	testdata/upstream/registry-pol.testfile	binary
+buffer	mime-encoding	testdata/upstream/registry-pol.testfile	binary
+file	mime-encoding	testdata/upstream/rpm-v3.0-bin-aarch64.testfile	binary
+buffer	mime-encoding	testdata/upstream/rpm-v3.0-bin-aarch64.testfile	binary
+file	mime-encoding	testdata/upstream/rpm-v3.0-bin-powerpc64.testfile	binary
+buffer	mime-encoding	testdata/upstream/rpm-v3.0-bin-powerpc64.testfile	binary
+file	mime-encoding	testdata/upstream/rpm-v3.0-bin-s390x.testfile	binary
+buffer	mime-encoding	testdata/upstream/rpm-v3.0-bin-s390x.testfile	binary
+file	mime-encoding	testdata/upstream/rpm-v3.0-bin-x86_64.testfile	binary
+buffer	mime-encoding	testdata/upstream/rpm-v3.0-bin-x86_64.testfile	binary
+file	mime-encoding	testdata/upstream/rpm-v3.0-src.testfile	binary
+buffer	mime-encoding	testdata/upstream/rpm-v3.0-src.testfile	binary
+file	mime-encoding	testdata/upstream/rtfd.testfile	binary
+buffer	mime-encoding	testdata/upstream/rtfd.testfile	binary
+file	mime-encoding	testdata/upstream/searchbug.testfile	us-ascii
+buffer	mime-encoding	testdata/upstream/searchbug.testfile	us-ascii
+file	mime-encoding	testdata/upstream/uf2.testfile	binary
+buffer	mime-encoding	testdata/upstream/uf2.testfile	binary
+file	mime-encoding	testdata/upstream/utf16xmlsvg.testfile	utf-16le
+buffer	mime-encoding	testdata/upstream/utf16xmlsvg.testfile	utf-16le
+file	mime-encoding	testdata/upstream/xclbin.testfile	binary
+buffer	mime-encoding	testdata/upstream/xclbin.testfile	binary
+file	mime-encoding	testdata/upstream/xilinx.testfile	binary
+buffer	mime-encoding	testdata/upstream/xilinx.testfile	binary
+file	mime-encoding	testdata/upstream/zstd-v0.2-FF.testfile	binary
+buffer	mime-encoding	testdata/upstream/zstd-v0.2-FF.testfile	binary
+file	mime-encoding	testdata/upstream/zstd-v0.3-FF.testfile	binary
+buffer	mime-encoding	testdata/upstream/zstd-v0.3-FF.testfile	binary
+file	mime-encoding	testdata/upstream/zstd-v0.4-FF.testfile	binary
+buffer	mime-encoding	testdata/upstream/zstd-v0.4-FF.testfile	binary
+file	mime-encoding	testdata/upstream/zstd-v0.5-FF.testfile	binary
+buffer	mime-encoding	testdata/upstream/zstd-v0.5-FF.testfile	binary
+file	mime-encoding	testdata/upstream/zstd-v0.6-FF.testfile	binary
+buffer	mime-encoding	testdata/upstream/zstd-v0.6-FF.testfile	binary
+file	mime-encoding	testdata/upstream/zstd-v0.7-21.testfile	binary
+buffer	mime-encoding	testdata/upstream/zstd-v0.7-21.testfile	binary
+file	mime-encoding	testdata/upstream/zstd-v0.7-22.testfile	binary
+buffer	mime-encoding	testdata/upstream/zstd-v0.7-22.testfile	binary
+file	mime-encoding	testdata/upstream/zstd-v0.8-01.testfile	binary
+buffer	mime-encoding	testdata/upstream/zstd-v0.8-01.testfile	binary
+file	mime-encoding	testdata/upstream/zstd-v0.8-02.testfile	binary
+buffer	mime-encoding	testdata/upstream/zstd-v0.8-02.testfile	binary
+file	mime-encoding	testdata/upstream/zstd-v0.8-03.testfile	binary
+buffer	mime-encoding	testdata/upstream/zstd-v0.8-03.testfile	binary
+file	mime-encoding	testdata/upstream/zstd-v0.8-16.testfile	binary
+buffer	mime-encoding	testdata/upstream/zstd-v0.8-16.testfile	binary
+file	mime-encoding	testdata/upstream/zstd-v0.8-20.testfile	binary
+buffer	mime-encoding	testdata/upstream/zstd-v0.8-20.testfile	binary
+file	mime-encoding	testdata/upstream/zstd-v0.8-21.testfile	binary
+buffer	mime-encoding	testdata/upstream/zstd-v0.8-21.testfile	binary
+file	mime-encoding	testdata/upstream/zstd-v0.8-22.testfile	binary
+buffer	mime-encoding	testdata/upstream/zstd-v0.8-22.testfile	binary
+file	mime-encoding	testdata/upstream/zstd-v0.8-23.testfile	binary
+buffer	mime-encoding	testdata/upstream/zstd-v0.8-23.testfile	binary
+file	mime-encoding	testdata/upstream/zstd-v0.8-F4.testfile	binary
+buffer	mime-encoding	testdata/upstream/zstd-v0.8-F4.testfile	binary
+file	mime-encoding	testdata/upstream/zstd-v0.8-FF.testfile	binary
+buffer	mime-encoding	testdata/upstream/zstd-v0.8-FF.testfile	binary
+file	extension	testdata/regress/csv.testfile	???
+buffer	extension	testdata/regress/csv.testfile	???
+file	extension	testdata/regress/html-mentions-pdf.testfile	pdf
+buffer	extension	testdata/regress/html-mentions-pdf.testfile	pdf
+file	extension	testdata/regress/json.testfile	???
+buffer	extension	testdata/regress/json.testfile	???
+file	extension	testdata/regress/mail.testfile	???
+buffer	extension	testdata/regress/mail.testfile	???
+file	extension	testdata/regress/pdf-binary.testfile	pdf
+buffer	extension	testdata/regress/pdf-binary.testfile	pdf
+file	extension	testdata/regress/shell-script.testfile	???
+buffer	extension	testdata/regress/shell-script.testfile	???
+file	extension	testdata/regress/svg.testfile	svg
+buffer	extension	testdata/regress/svg.testfile	svg
+file	extension	testdata/regress/text-mentions-pdf.testfile	pdf
+buffer	extension	testdata/regress/text-mentions-pdf.testfile	pdf
+file	extension	testdata/upstream/Animated_PNG_example_bouncing_beach_ball.testfile	apng/png
+buffer	extension	testdata/upstream/Animated_PNG_example_bouncing_beach_ball.testfile	apng/png
+file	extension	testdata/upstream/CVE-2014-1943.testfile	dmg/iso
+buffer	extension	testdata/upstream/CVE-2014-1943.testfile	dmg/iso
+file	extension	testdata/upstream/HWP2016.hwp.testfile	hwp
+buffer	extension	testdata/upstream/HWP2016.hwp.testfile	hwp
+file	extension	testdata/upstream/HWP2016.hwpx.zip.testfile	hwpx
+buffer	extension	testdata/upstream/HWP2016.hwpx.zip.testfile	hwpx
+file	extension	testdata/upstream/HWP97.hwp.testfile	hwp
+buffer	extension	testdata/upstream/HWP97.hwp.testfile	hwp
+file	extension	testdata/upstream/JW07022A.mp3.testfile	???
+buffer	extension	testdata/upstream/JW07022A.mp3.testfile	???
+file	extension	testdata/upstream/android-vdex-1.testfile	???
+buffer	extension	testdata/upstream/android-vdex-1.testfile	???
+file	extension	testdata/upstream/android-vdex-2.testfile	???
+buffer	extension	testdata/upstream/android-vdex-2.testfile	???
+file	extension	testdata/upstream/apng-ffmpeg.testfile	apng/png
+buffer	extension	testdata/upstream/apng-ffmpeg.testfile	apng/png
+file	extension	testdata/upstream/arj.testfile	arj
+buffer	extension	testdata/upstream/arj.testfile	arj
+file	extension	testdata/upstream/bcachefs.testfile	???
+buffer	extension	testdata/upstream/bcachefs.testfile	???
+file	extension	testdata/upstream/bcachefs2.testfile	???
+buffer	extension	testdata/upstream/bcachefs2.testfile	???
+file	extension	testdata/upstream/bgcode.testfile	bgcode,bgc
+buffer	extension	testdata/upstream/bgcode.testfile	bgcode,bgc
+file	extension	testdata/upstream/cl8m8ocofedso.testfile	???
+buffer	extension	testdata/upstream/cl8m8ocofedso.testfile	???
+file	extension	testdata/upstream/cmd1.testfile	???
+buffer	extension	testdata/upstream/cmd1.testfile	???
+file	extension	testdata/upstream/cmd2.testfile	???
+buffer	extension	testdata/upstream/cmd2.testfile	???
+file	extension	testdata/upstream/cmd3.testfile	???
+buffer	extension	testdata/upstream/cmd3.testfile	???
+file	extension	testdata/upstream/cmd4.testfile	???
+buffer	extension	testdata/upstream/cmd4.testfile	???
+file	extension	testdata/upstream/dsd64-dff.testfile	dff
+buffer	extension	testdata/upstream/dsd64-dff.testfile	dff
+file	extension	testdata/upstream/dsd64-dsf.testfile	dsf
+buffer	extension	testdata/upstream/dsd64-dsf.testfile	dsf
+file	extension	testdata/upstream/efi-signature-list-sha256.testfile	???
+buffer	extension	testdata/upstream/efi-signature-list-sha256.testfile	???
+file	extension	testdata/upstream/escapevel.testfile	???
+buffer	extension	testdata/upstream/escapevel.testfile	???
+file	extension	testdata/upstream/ext4.testfile	???
+buffer	extension	testdata/upstream/ext4.testfile	???
+file	extension	testdata/upstream/fit-map-data.testfile	???
+buffer	extension	testdata/upstream/fit-map-data.testfile	???
+file	extension	testdata/upstream/gedcom.testfile	ged
+buffer	extension	testdata/upstream/gedcom.testfile	ged
+file	extension	testdata/upstream/gpkg-1-zst.testfile	tar
+buffer	extension	testdata/upstream/gpkg-1-zst.testfile	tar
+file	extension	testdata/upstream/hddrawcopytool.testfile	imgc
+buffer	extension	testdata/upstream/hddrawcopytool.testfile	imgc
+file	extension	testdata/upstream/hello-racket_rkt.testfile	???
+buffer	extension	testdata/upstream/hello-racket_rkt.testfile	???
+file	extension	testdata/upstream/issue311docx.testfile	docx
+buffer	extension	testdata/upstream/issue311docx.testfile	docx
+file	extension	testdata/upstream/issue359xlsx.testfile	xlsx
+buffer	extension	testdata/upstream/issue359xlsx.testfile	xlsx
+file	extension	testdata/upstream/jpeg-text.testfile	???
+buffer	extension	testdata/upstream/jpeg-text.testfile	???
+file	extension	testdata/upstream/json1.testfile	???
+buffer	extension	testdata/upstream/json1.testfile	???
+file	extension	testdata/upstream/json2.testfile	???
+buffer	extension	testdata/upstream/json2.testfile	???
+file	extension	testdata/upstream/json3.testfile	???
+buffer	extension	testdata/upstream/json3.testfile	???
+file	extension	testdata/upstream/json4.testfile	???
+buffer	extension	testdata/upstream/json4.testfile	???
+file	extension	testdata/upstream/json5.testfile	???
+buffer	extension	testdata/upstream/json5.testfile	???
+file	extension	testdata/upstream/json6.testfile	???
+buffer	extension	testdata/upstream/json6.testfile	???
+file	extension	testdata/upstream/json7.testfile	???
+buffer	extension	testdata/upstream/json7.testfile	???
+file	extension	testdata/upstream/json8.testfile	???
+buffer	extension	testdata/upstream/json8.testfile	???
+file	extension	testdata/upstream/jsonlines1.testfile	???
+buffer	extension	testdata/upstream/jsonlines1.testfile	???
+file	extension	testdata/upstream/keyman-0.testfile	kmx
+buffer	extension	testdata/upstream/keyman-0.testfile	kmx
+file	extension	testdata/upstream/keyman-1.testfile	kmx
+buffer	extension	testdata/upstream/keyman-1.testfile	kmx
+file	extension	testdata/upstream/keyman-2.testfile	kmp
+buffer	extension	testdata/upstream/keyman-2.testfile	kmp
+file	extension	testdata/upstream/matilde.arm.testfile	amr
+buffer	extension	testdata/upstream/matilde.arm.testfile	amr
+file	extension	testdata/upstream/multiple.testfile	???
+buffer	extension	testdata/upstream/multiple.testfile	???
+file	extension	testdata/upstream/osm.testfile	???
+buffer	extension	testdata/upstream/osm.testfile	???
+file	extension	testdata/upstream/pcjr.testfile	???
+buffer	extension	testdata/upstream/pcjr.testfile	???
+file	extension	testdata/upstream/pgp-binary-key-v2-phil.testfile	pgp/gpg/pkr/asd
+buffer	extension	testdata/upstream/pgp-binary-key-v2-phil.testfile	pgp/gpg/pkr/asd
+file	extension	testdata/upstream/pgp-binary-key-v3-lutz.testfile	pgp/gpg/pkr/asd
+buffer	extension	testdata/upstream/pgp-binary-key-v3-lutz.testfile	pgp/gpg/pkr/asd
+file	extension	testdata/upstream/pgp-binary-key-v4-dsa.testfile	pgp/gpg/pkr/asd
+buffer	extension	testdata/upstream/pgp-binary-key-v4-dsa.testfile	pgp/gpg/pkr/asd
+file	extension	testdata/upstream/pgp-binary-key-v4-ecc-no-userid-secret.testfile	pgp/gpg/pkr/asd
+buffer	extension	testdata/upstream/pgp-binary-key-v4-ecc-no-userid-secret.testfile	pgp/gpg/pkr/asd
+file	extension	testdata/upstream/pgp-binary-key-v4-ecc-secret-key.testfile	pgp/gpg/pkr/asd
+buffer	extension	testdata/upstream/pgp-binary-key-v4-ecc-secret-key.testfile	pgp/gpg/pkr/asd
+file	extension	testdata/upstream/pgp-binary-key-v4-rsa-key.testfile	pgp/gpg/pkr/asd
+buffer	extension	testdata/upstream/pgp-binary-key-v4-rsa-key.testfile	pgp/gpg/pkr/asd
+file	extension	testdata/upstream/pgp-binary-key-v4-rsa-no-userid-secret.testfile	pgp/gpg/pkr/asd
+buffer	extension	testdata/upstream/pgp-binary-key-v4-rsa-no-userid-secret.testfile	pgp/gpg/pkr/asd
+file	extension	testdata/upstream/pgp-binary-key-v4-rsa-secret-key.testfile	pgp/gpg/pkr/asd
+buffer	extension	testdata/upstream/pgp-binary-key-v4-rsa-secret-key.testfile	pgp/gpg/pkr/asd
+file	extension	testdata/upstream/pnm1.testfile	pgm
+buffer	extension	testdata/upstream/pnm1.testfile	pgm
+file	extension	testdata/upstream/pnm2.testfile	pgm
+buffer	extension	testdata/upstream/pnm2.testfile	pgm
+file	extension	testdata/upstream/pnm3.testfile	ppm
+buffer	extension	testdata/upstream/pnm3.testfile	ppm
+file	extension	testdata/upstream/regex-eol.testfile	???
+buffer	extension	testdata/upstream/regex-eol.testfile	???
+file	extension	testdata/upstream/registry-pol.testfile	???
+buffer	extension	testdata/upstream/registry-pol.testfile	???
+file	extension	testdata/upstream/rpm-v3.0-bin-aarch64.testfile	???
+buffer	extension	testdata/upstream/rpm-v3.0-bin-aarch64.testfile	???
+file	extension	testdata/upstream/rpm-v3.0-bin-powerpc64.testfile	???
+buffer	extension	testdata/upstream/rpm-v3.0-bin-powerpc64.testfile	???
+file	extension	testdata/upstream/rpm-v3.0-bin-s390x.testfile	???
+buffer	extension	testdata/upstream/rpm-v3.0-bin-s390x.testfile	???
+file	extension	testdata/upstream/rpm-v3.0-bin-x86_64.testfile	???
+buffer	extension	testdata/upstream/rpm-v3.0-bin-x86_64.testfile	???
+file	extension	testdata/upstream/rpm-v3.0-src.testfile	???
+buffer	extension	testdata/upstream/rpm-v3.0-src.testfile	???
+file	extension	testdata/upstream/rtfd.testfile	rtfd
+buffer	extension	testdata/upstream/rtfd.testfile	rtfd
+file	extension	testdata/upstream/searchbug.testfile	???
+buffer	extension	testdata/upstream/searchbug.testfile	???
+file	extension	testdata/upstream/uf2.testfile	uf2
+buffer	extension	testdata/upstream/uf2.testfile	uf2
+file	extension	testdata/upstream/utf16xmlsvg.testfile	svg
+buffer	extension	testdata/upstream/utf16xmlsvg.testfile	svg
+file	extension	testdata/upstream/xclbin.testfile	???
+buffer	extension	testdata/upstream/xclbin.testfile	???
+file	extension	testdata/upstream/xilinx.testfile	???
+buffer	extension	testdata/upstream/xilinx.testfile	???
+file	extension	testdata/upstream/zstd-v0.2-FF.testfile	zst
+buffer	extension	testdata/upstream/zstd-v0.2-FF.testfile	zst
+file	extension	testdata/upstream/zstd-v0.3-FF.testfile	zst
+buffer	extension	testdata/upstream/zstd-v0.3-FF.testfile	zst
+file	extension	testdata/upstream/zstd-v0.4-FF.testfile	zst
+buffer	extension	testdata/upstream/zstd-v0.4-FF.testfile	zst
+file	extension	testdata/upstream/zstd-v0.5-FF.testfile	zst
+buffer	extension	testdata/upstream/zstd-v0.5-FF.testfile	zst
+file	extension	testdata/upstream/zstd-v0.6-FF.testfile	zst
+buffer	extension	testdata/upstream/zstd-v0.6-FF.testfile	zst
+file	extension	testdata/upstream/zstd-v0.7-21.testfile	zst
+buffer	extension	testdata/upstream/zstd-v0.7-21.testfile	zst
+file	extension	testdata/upstream/zstd-v0.7-22.testfile	zst
+buffer	extension	testdata/upstream/zstd-v0.7-22.testfile	zst
+file	extension	testdata/upstream/zstd-v0.8-01.testfile	zst
+buffer	extension	testdata/upstream/zstd-v0.8-01.testfile	zst
+file	extension	testdata/upstream/zstd-v0.8-02.testfile	zst
+buffer	extension	testdata/upstream/zstd-v0.8-02.testfile	zst
+file	extension	testdata/upstream/zstd-v0.8-03.testfile	zst
+buffer	extension	testdata/upstream/zstd-v0.8-03.testfile	zst
+file	extension	testdata/upstream/zstd-v0.8-16.testfile	zst
+buffer	extension	testdata/upstream/zstd-v0.8-16.testfile	zst
+file	extension	testdata/upstream/zstd-v0.8-20.testfile	zst
+buffer	extension	testdata/upstream/zstd-v0.8-20.testfile	zst
+file	extension	testdata/upstream/zstd-v0.8-21.testfile	zst
+buffer	extension	testdata/upstream/zstd-v0.8-21.testfile	zst
+file	extension	testdata/upstream/zstd-v0.8-22.testfile	zst
+buffer	extension	testdata/upstream/zstd-v0.8-22.testfile	zst
+file	extension	testdata/upstream/zstd-v0.8-23.testfile	zst
+buffer	extension	testdata/upstream/zstd-v0.8-23.testfile	zst
+file	extension	testdata/upstream/zstd-v0.8-F4.testfile	zst
+buffer	extension	testdata/upstream/zstd-v0.8-F4.testfile	zst
+file	extension	testdata/upstream/zstd-v0.8-FF.testfile	zst
+buffer	extension	testdata/upstream/zstd-v0.8-FF.testfile	zst
+file	apple	testdata/regress/csv.testfile	UNKNUNKN
+buffer	apple	testdata/regress/csv.testfile	UNKNUNKN
+file	apple	testdata/regress/html-mentions-pdf.testfile	UNKNUNKN
+buffer	apple	testdata/regress/html-mentions-pdf.testfile	UNKNUNKN
+file	apple	testdata/regress/json.testfile	UNKNUNKN
+buffer	apple	testdata/regress/json.testfile	UNKNUNKN
+file	apple	testdata/regress/mail.testfile	UNKNUNKN
+buffer	apple	testdata/regress/mail.testfile	UNKNUNKN
+file	apple	testdata/regress/pdf-binary.testfile	UNKNUNKN
+buffer	apple	testdata/regress/pdf-binary.testfile	UNKNUNKN
+file	apple	testdata/regress/shell-script.testfile	UNKNUNKN
+buffer	apple	testdata/regress/shell-script.testfile	UNKNUNKN
+file	apple	testdata/regress/svg.testfile	UNKNUNKN
+buffer	apple	testdata/regress/svg.testfile	UNKNUNKN
+file	apple	testdata/regress/text-mentions-pdf.testfile	UNKNUNKN
+buffer	apple	testdata/regress/text-mentions-pdf.testfile	UNKNUNKN
+file	apple	testdata/upstream/Animated_PNG_example_bouncing_beach_ball.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/Animated_PNG_example_bouncing_beach_ball.testfile	UNKNUNKN
+file	apple	testdata/upstream/CVE-2014-1943.testfile	????devr
+buffer	apple	testdata/upstream/CVE-2014-1943.testfile	????devr
+file	apple	testdata/upstream/HWP2016.hwp.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/HWP2016.hwp.testfile	UNKNUNKN
+file	apple	testdata/upstream/HWP2016.hwpx.zip.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/HWP2016.hwpx.zip.testfile	UNKNUNKN
+file	apple	testdata/upstream/HWP97.hwp.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/HWP97.hwp.testfile	UNKNUNKN
+file	apple	testdata/upstream/JW07022A.mp3.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/JW07022A.mp3.testfile	UNKNUNKN
+file	apple	testdata/upstream/android-vdex-1.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/android-vdex-1.testfile	UNKNUNKN
+file	apple	testdata/upstream/android-vdex-2.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/android-vdex-2.testfile	UNKNUNKN
+file	apple	testdata/upstream/apng-ffmpeg.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/apng-ffmpeg.testfile	UNKNUNKN
+file	apple	testdata/upstream/arj.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/arj.testfile	UNKNUNKN
+file	apple	testdata/upstream/bcachefs.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/bcachefs.testfile	UNKNUNKN
+file	apple	testdata/upstream/bcachefs2.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/bcachefs2.testfile	UNKNUNKN
+file	apple	testdata/upstream/bgcode.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/bgcode.testfile	UNKNUNKN
+file	apple	testdata/upstream/cl8m8ocofedso.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/cl8m8ocofedso.testfile	UNKNUNKN
+file	apple	testdata/upstream/cmd1.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/cmd1.testfile	UNKNUNKN
+file	apple	testdata/upstream/cmd2.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/cmd2.testfile	UNKNUNKN
+file	apple	testdata/upstream/cmd3.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/cmd3.testfile	UNKNUNKN
+file	apple	testdata/upstream/cmd4.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/cmd4.testfile	UNKNUNKN
+file	apple	testdata/upstream/dsd64-dff.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/dsd64-dff.testfile	UNKNUNKN
+file	apple	testdata/upstream/dsd64-dsf.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/dsd64-dsf.testfile	UNKNUNKN
+file	apple	testdata/upstream/efi-signature-list-sha256.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/efi-signature-list-sha256.testfile	UNKNUNKN
+file	apple	testdata/upstream/escapevel.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/escapevel.testfile	UNKNUNKN
+file	apple	testdata/upstream/ext4.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/ext4.testfile	UNKNUNKN
+file	apple	testdata/upstream/fit-map-data.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/fit-map-data.testfile	UNKNUNKN
+file	apple	testdata/upstream/gedcom.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/gedcom.testfile	UNKNUNKN
+file	apple	testdata/upstream/gpkg-1-zst.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/gpkg-1-zst.testfile	UNKNUNKN
+file	apple	testdata/upstream/hddrawcopytool.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/hddrawcopytool.testfile	UNKNUNKN
+file	apple	testdata/upstream/hello-racket_rkt.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/hello-racket_rkt.testfile	UNKNUNKN
+file	apple	testdata/upstream/issue311docx.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/issue311docx.testfile	UNKNUNKN
+file	apple	testdata/upstream/issue359xlsx.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/issue359xlsx.testfile	UNKNUNKN
+file	apple	testdata/upstream/jpeg-text.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/jpeg-text.testfile	UNKNUNKN
+file	apple	testdata/upstream/json1.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/json1.testfile	UNKNUNKN
+file	apple	testdata/upstream/json2.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/json2.testfile	UNKNUNKN
+file	apple	testdata/upstream/json3.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/json3.testfile	UNKNUNKN
+file	apple	testdata/upstream/json4.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/json4.testfile	UNKNUNKN
+file	apple	testdata/upstream/json5.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/json5.testfile	UNKNUNKN
+file	apple	testdata/upstream/json6.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/json6.testfile	UNKNUNKN
+file	apple	testdata/upstream/json7.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/json7.testfile	UNKNUNKN
+file	apple	testdata/upstream/json8.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/json8.testfile	UNKNUNKN
+file	apple	testdata/upstream/jsonlines1.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/jsonlines1.testfile	UNKNUNKN
+file	apple	testdata/upstream/keyman-0.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/keyman-0.testfile	UNKNUNKN
+file	apple	testdata/upstream/keyman-1.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/keyman-1.testfile	UNKNUNKN
+file	apple	testdata/upstream/keyman-2.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/keyman-2.testfile	UNKNUNKN
+file	apple	testdata/upstream/matilde.arm.testfile	????amr
+buffer	apple	testdata/upstream/matilde.arm.testfile	????amr
+file	apple	testdata/upstream/multiple.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/multiple.testfile	UNKNUNKN
+file	apple	testdata/upstream/osm.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/osm.testfile	UNKNUNKN
+file	apple	testdata/upstream/pcjr.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/pcjr.testfile	UNKNUNKN
+file	apple	testdata/upstream/pgp-binary-key-v2-phil.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/pgp-binary-key-v2-phil.testfile	UNKNUNKN
+file	apple	testdata/upstream/pgp-binary-key-v3-lutz.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/pgp-binary-key-v3-lutz.testfile	UNKNUNKN
+file	apple	testdata/upstream/pgp-binary-key-v4-dsa.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/pgp-binary-key-v4-dsa.testfile	UNKNUNKN
+file	apple	testdata/upstream/pgp-binary-key-v4-ecc-no-userid-secret.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/pgp-binary-key-v4-ecc-no-userid-secret.testfile	UNKNUNKN
+file	apple	testdata/upstream/pgp-binary-key-v4-ecc-secret-key.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/pgp-binary-key-v4-ecc-secret-key.testfile	UNKNUNKN
+file	apple	testdata/upstream/pgp-binary-key-v4-rsa-key.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/pgp-binary-key-v4-rsa-key.testfile	UNKNUNKN
+file	apple	testdata/upstream/pgp-binary-key-v4-rsa-no-userid-secret.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/pgp-binary-key-v4-rsa-no-userid-secret.testfile	UNKNUNKN
+file	apple	testdata/upstream/pgp-binary-key-v4-rsa-secret-key.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/pgp-binary-key-v4-rsa-secret-key.testfile	UNKNUNKN
+file	apple	testdata/upstream/pnm1.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/pnm1.testfile	UNKNUNKN
+file	apple	testdata/upstream/pnm2.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/pnm2.testfile	UNKNUNKN
+file	apple	testdata/upstream/pnm3.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/pnm3.testfile	UNKNUNKN
+file	apple	testdata/upstream/regex-eol.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/regex-eol.testfile	UNKNUNKN
+file	apple	testdata/upstream/registry-pol.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/registry-pol.testfile	UNKNUNKN
+file	apple	testdata/upstream/rpm-v3.0-bin-aarch64.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/rpm-v3.0-bin-aarch64.testfile	UNKNUNKN
+file	apple	testdata/upstream/rpm-v3.0-bin-powerpc64.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/rpm-v3.0-bin-powerpc64.testfile	UNKNUNKN
+file	apple	testdata/upstream/rpm-v3.0-bin-s390x.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/rpm-v3.0-bin-s390x.testfile	UNKNUNKN
+file	apple	testdata/upstream/rpm-v3.0-bin-x86_64.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/rpm-v3.0-bin-x86_64.testfile	UNKNUNKN
+file	apple	testdata/upstream/rpm-v3.0-src.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/rpm-v3.0-src.testfile	UNKNUNKN
+file	apple	testdata/upstream/rtfd.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/rtfd.testfile	UNKNUNKN
+file	apple	testdata/upstream/searchbug.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/searchbug.testfile	UNKNUNKN
+file	apple	testdata/upstream/uf2.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/uf2.testfile	UNKNUNKN
+file	apple	testdata/upstream/utf16xmlsvg.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/utf16xmlsvg.testfile	UNKNUNKN
+file	apple	testdata/upstream/xclbin.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/xclbin.testfile	UNKNUNKN
+file	apple	testdata/upstream/xilinx.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/xilinx.testfile	UNKNUNKN
+file	apple	testdata/upstream/zstd-v0.2-FF.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/zstd-v0.2-FF.testfile	UNKNUNKN
+file	apple	testdata/upstream/zstd-v0.3-FF.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/zstd-v0.3-FF.testfile	UNKNUNKN
+file	apple	testdata/upstream/zstd-v0.4-FF.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/zstd-v0.4-FF.testfile	UNKNUNKN
+file	apple	testdata/upstream/zstd-v0.5-FF.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/zstd-v0.5-FF.testfile	UNKNUNKN
+file	apple	testdata/upstream/zstd-v0.6-FF.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/zstd-v0.6-FF.testfile	UNKNUNKN
+file	apple	testdata/upstream/zstd-v0.7-21.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/zstd-v0.7-21.testfile	UNKNUNKN
+file	apple	testdata/upstream/zstd-v0.7-22.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/zstd-v0.7-22.testfile	UNKNUNKN
+file	apple	testdata/upstream/zstd-v0.8-01.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/zstd-v0.8-01.testfile	UNKNUNKN
+file	apple	testdata/upstream/zstd-v0.8-02.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/zstd-v0.8-02.testfile	UNKNUNKN
+file	apple	testdata/upstream/zstd-v0.8-03.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/zstd-v0.8-03.testfile	UNKNUNKN
+file	apple	testdata/upstream/zstd-v0.8-16.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/zstd-v0.8-16.testfile	UNKNUNKN
+file	apple	testdata/upstream/zstd-v0.8-20.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/zstd-v0.8-20.testfile	UNKNUNKN
+file	apple	testdata/upstream/zstd-v0.8-21.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/zstd-v0.8-21.testfile	UNKNUNKN
+file	apple	testdata/upstream/zstd-v0.8-22.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/zstd-v0.8-22.testfile	UNKNUNKN
+file	apple	testdata/upstream/zstd-v0.8-23.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/zstd-v0.8-23.testfile	UNKNUNKN
+file	apple	testdata/upstream/zstd-v0.8-F4.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/zstd-v0.8-F4.testfile	UNKNUNKN
+file	apple	testdata/upstream/zstd-v0.8-FF.testfile	UNKNUNKN
+buffer	apple	testdata/upstream/zstd-v0.8-FF.testfile	UNKNUNKN
+file	continue	testdata/regress/csv.testfile	CSV ASCII text\\012- , ASCII text
+buffer	continue	testdata/regress/csv.testfile	CSV ASCII text\\012- , ASCII text
+file	continue	testdata/regress/html-mentions-pdf.testfile	PDF document, version 1.3\\012- HTML document text\\012- HTML document text\\012- HTML document text\\012- HTML document, ASCII text
+buffer	continue	testdata/regress/html-mentions-pdf.testfile	PDF document, version 1.3\\012- HTML document text\\012- HTML document text\\012- HTML document text\\012- HTML document, ASCII text
+file	continue	testdata/regress/json.testfile	JSON text data\\012- , ASCII text
+buffer	continue	testdata/regress/json.testfile	JSON text data\\012- , ASCII text
+file	continue	testdata/regress/mail.testfile	news or mail, ASCII text
+buffer	continue	testdata/regress/mail.testfile	news or mail, ASCII text
+file	continue	testdata/regress/pdf-binary.testfile	PDF document, version 1.7\\012- data
+buffer	continue	testdata/regress/pdf-binary.testfile	PDF document, version 1.7\\012- data
+file	continue	testdata/regress/shell-script.testfile	POSIX shell script text executable\\012- a /bin/sh script, ASCII text executable
+buffer	continue	testdata/regress/shell-script.testfile	POSIX shell script text executable\\012- a /bin/sh script, ASCII text executable
+file	continue	testdata/regress/svg.testfile	SVG Scalable Vector Graphics image\\012- SVG Scalable Vector Graphics image\\012- XML 1.0 document text\\012- XML document, ASCII text
+buffer	continue	testdata/regress/svg.testfile	SVG Scalable Vector Graphics image\\012- SVG Scalable Vector Graphics image\\012- XML 1.0 document text\\012- XML document, ASCII text
+file	continue	testdata/regress/text-mentions-pdf.testfile	PDF document, version 1.4, ASCII text
+buffer	continue	testdata/regress/text-mentions-pdf.testfile	PDF document, version 1.4, ASCII text
+file	continue	testdata/upstream/Animated_PNG_example_bouncing_beach_ball.testfile	Animated PNG image data, 100 x 100, 8-bit/color RGBA, non-interlaced\\012- , 20 frames, play indefinitely\\012- data
+buffer	continue	testdata/upstream/Animated_PNG_example_bouncing_beach_ball.testfile	Animated PNG image data, 100 x 100, 8-bit/color RGBA, non-interlaced\\012- , 20 frames, play indefinitely\\012- data
+file	continue	testdata/upstream/CVE-2014-1943.testfile	Apple Driver Map, blocksize 0\\012- , ASCII text, with no line terminators
+buffer	continue	testdata/upstream/CVE-2014-1943.testfile	Apple Driver Map, blocksize 0\\012- , ASCII text, with no line terminators
+file	continue	testdata/upstream/HWP2016.hwp.testfile	Hancom HWP (Hangul Word Processor) file, version 5.0\\012- OLE 2 Compound Document, v3.62, SecID 0x2, Mini FAT start sector 0x6 : Hancom HWP (Hangul Word Processor) file, version 5.0\\012- data
+buffer	continue	testdata/upstream/HWP2016.hwp.testfile	Hancom HWP (Hangul Word Processor) file, version 5.0\\012- OLE 2 Compound Document, v3.62, SecID 0x2, Mini FAT start sector 0x6 : Hancom HWP (Hangul Word Processor) file, version 5.0\\012- data
+file	continue	testdata/upstream/HWP2016.hwpx.zip.testfile	Hancom HWP (Hangul Word Processor) file, HWPX\\012-  Zip archive data, made by v2.3\\012-  MVS\\012- , extract using at least v2.0\\012- , last modified Jan 01 1980 00:00:00, uncompressed size 19, method=store\\012-  Zip archive, with extra data prepended\\012- data
+buffer	continue	testdata/upstream/HWP2016.hwpx.zip.testfile	Hancom HWP (Hangul Word Processor) file, HWPX\\012-  Zip archive data, made by v2.3\\012-  MVS\\012- , extract using at least v2.0\\012- , last modified Jan 01 1980 00:00:00, uncompressed size 19, method=store\\012-  Zip archive, with extra data prepended\\012- data
+file	continue	testdata/upstream/HWP97.hwp.testfile	Hancom HWP (Hangul Word Processor) file, version 3.0\\012- data
+buffer	continue	testdata/upstream/HWP97.hwp.testfile	Hancom HWP (Hangul Word Processor) file, version 3.0\\012- data
+file	continue	testdata/upstream/JW07022A.mp3.testfile	Audio file with ID3 version 2.2.0, contains: MPEG ADTS, layer III, v1, 96 kbps, 44.1 kHz, Monaural\\012- \\012-  tar archive (old), type 'C' ID3\\002, mode 0 00000, uid D0 0000, gid 000 000, size 5223 0000000, seconds 0 000000D0 , linkname OM, comment: 0000000 00000000 00000000 00000000\\012- data
+buffer	continue	testdata/upstream/JW07022A.mp3.testfile	Audio file with ID3 version 2.2.0, contains: MPEG ADTS, layer III, v1, 96 kbps, 44.1 kHz, Monaural\\012- \\012-  tar archive (old), type 'C' ID3\\002, mode 0 00000, uid D0 0000, gid 000 000, size 5223 0000000, seconds 0 000000D0 , linkname OM, comment: 0000000 00000000 00000000 00000000\\012- data
+file	continue	testdata/upstream/android-vdex-1.testfile	Android vdex file, verifier deps version: 021, dex section version: 002, number of dex files: 4, verifier deps size: 106328\\012- data
+buffer	continue	testdata/upstream/android-vdex-1.testfile	Android vdex file, verifier deps version: 021, dex section version: 002, number of dex files: 4, verifier deps size: 106328\\012- data
+file	continue	testdata/upstream/android-vdex-2.testfile	Android vdex file, being processed by dex2oat, verifier deps version: 019, dex section version: 002, number of dex files: 1, verifier deps size: 1016\\012- data
+buffer	continue	testdata/upstream/android-vdex-2.testfile	Android vdex file, being processed by dex2oat, verifier deps version: 019, dex section version: 002, number of dex files: 1, verifier deps size: 1016\\012- data
+file	continue	testdata/upstream/apng-ffmpeg.testfile	Animated PNG image data, 640 x 480, 8-bit/color RGB, non-interlaced\\012- , 50 frames, play indefinitely\\012- data
+buffer	continue	testdata/upstream/apng-ffmpeg.testfile	Animated PNG image data, 640 x 480, 8-bit/color RGB, non-interlaced\\012- , 50 frames, play indefinitely\\012- data
+file	continue	testdata/upstream/arj.testfile	ARJ archive data, v11, slash-switched, created Jan 05 2028 07:31:08, modified Jan 05 2028 07:31:08, original name: example_m0.arj, os: Unix\\012- data
+buffer	continue	testdata/upstream/arj.testfile	ARJ archive data, v11, slash-switched, created Jan 05 2028 07:31:08, modified Jan 05 2028 07:31:08, original name: example_m0.arj, os: Unix\\012- data
+file	continue	testdata/upstream/bcachefs.testfile	bcachefs, UUID=46bd306f-80ad-4cd0-af4f-147e7d85f393\\012- , label "Label", version 13, min version 13, device 0/UUID=72a60ede-4cb6-4374-aa70-cb38a50af5ef\\012- , 1 devices\\012- data
+buffer	continue	testdata/upstream/bcachefs.testfile	bcachefs, UUID=46bd306f-80ad-4cd0-af4f-147e7d85f393\\012- , label "Label", version 13, min version 13, device 0/UUID=72a60ede-4cb6-4374-aa70-cb38a50af5ef\\012- , 1 devices\\012- data
+file	continue	testdata/upstream/bcachefs2.testfile	bcachefs, UUID=4fa11b1e-75e6-4210-9167-34e1769c0fe1\\012- , label "Label", version 26, min version 26, device 0/UUID=0a3643b7-c515-47f8-a0ea-91fc38d043d1\\012- , 1 devices (unclean)\\012- data
+buffer	continue	testdata/upstream/bcachefs2.testfile	bcachefs, UUID=4fa11b1e-75e6-4210-9167-34e1769c0fe1\\012- , label "Label", version 26, min version 26, device 0/UUID=0a3643b7-c515-47f8-a0ea-91fc38d043d1\\012- , 1 devices (unclean)\\012- data
+file	continue	testdata/upstream/bgcode.testfile	Binary G-code Version 1, CRC32 checksum\\012- data
+buffer	continue	testdata/upstream/bgcode.testfile	Binary G-code Version 1, CRC32 checksum\\012- data
+file	continue	testdata/upstream/cl8m8ocofedso.testfile	Audio file with ID3 version 2.4.0, contains: MPEG ADTS, layer III, v1, 192 kbps, 44.1 kHz, JntStereo\\012- \\012- data
+buffer	continue	testdata/upstream/cl8m8ocofedso.testfile	Audio file with ID3 version 2.4.0, contains: MPEG ADTS, layer III, v1, 192 kbps, 44.1 kHz, JntStereo\\012- \\012- data
+file	continue	testdata/upstream/cmd1.testfile	a /usr/bin/cmd1 script, ASCII text executable
+buffer	continue	testdata/upstream/cmd1.testfile	a /usr/bin/cmd1 script, ASCII text executable
+file	continue	testdata/upstream/cmd2.testfile	a /usr/bin/cmd2 script, ASCII text executable
+buffer	continue	testdata/upstream/cmd2.testfile	a /usr/bin/cmd2 script, ASCII text executable
+file	continue	testdata/upstream/cmd3.testfile	a /usr/bin/cmd3 script executable (binary data)\\012- data
+buffer	continue	testdata/upstream/cmd3.testfile	a /usr/bin/cmd3 script executable (binary data)\\012- data
+file	continue	testdata/upstream/cmd4.testfile	a /usr/bin/cmd4 script executable (binary data)\\012- data
+buffer	continue	testdata/upstream/cmd4.testfile	a /usr/bin/cmd4 script executable (binary data)\\012- data
+file	continue	testdata/upstream/dsd64-dff.testfile	DSDIFF audio bitstream data, 1 bit, mono, "DSD 64" 2822400 Hz, no compression, ID3 version 2.0.0\\012- data
+buffer	continue	testdata/upstream/dsd64-dff.testfile	DSDIFF audio bitstream data, 1 bit, mono, "DSD 64" 2822400 Hz, no compression, ID3 version 2.0.0\\012- data
+file	continue	testdata/upstream/dsd64-dsf.testfile	DSF audio bitstream data, 1 bit, mono, "DSD 64" 2822400 Hz, no compression, ID3 version 2.3.0\\012- data
+buffer	continue	testdata/upstream/dsd64-dsf.testfile	DSF audio bitstream data, 1 bit, mono, "DSD 64" 2822400 Hz, no compression, ID3 version 2.3.0\\012- data
+file	continue	testdata/upstream/efi-signature-list-sha256.testfile	EFI Signature List, SHA256\\012- , total size: 76 bytes\\012- data
+buffer	continue	testdata/upstream/efi-signature-list-sha256.testfile	EFI Signature List, SHA256\\012- , total size: 76 bytes\\012- data
+file	continue	testdata/upstream/escapevel.testfile	Zip data (MIME type "application/vnd.nz.gen.geek_central.ti5x"?)\\012-  Zip archive data, made by v2.0\\012-  UNIX\\012- , extract using at least v2.0\\012- , last modified Apr 14 2011 13:08:44, uncompressed size 40, method=store\\012-  Zip archive, with extra data prepended\\012- data
+buffer	continue	testdata/upstream/escapevel.testfile	Zip data (MIME type "application/vnd.nz.gen.geek_central.ti5x"?)\\012-  Zip archive data, made by v2.0\\012-  UNIX\\012- , extract using at least v2.0\\012- , last modified Apr 14 2011 13:08:44, uncompressed size 40, method=store\\012-  Zip archive, with extra data prepended\\012- data
+file	continue	testdata/upstream/ext4.testfile	Linux rev 1.0 ext4 filesystem data, UUID=d32bbb08-3a76-4510-a064-3045f887dbdf (extents) (64bit) (large files) (huge files)\\012- data
+buffer	continue	testdata/upstream/ext4.testfile	Linux rev 1.0 ext4 filesystem data, UUID=d32bbb08-3a76-4510-a064-3045f887dbdf (extents) (64bit) (large files) (huge files)\\012- data
+file	continue	testdata/upstream/fit-map-data.testfile	FIT Map data, unit id 65536, serial 3879446968, Sat May 31 10:00:34 2014, manufacturer 1 (garmin), product 1632, type 4 (Activity)\\012- data
+buffer	continue	testdata/upstream/fit-map-data.testfile	FIT Map data, unit id 65536, serial 3879446968, Sat May 31 10:00:34 2014, manufacturer 1 (garmin), product 1632, type 4 (Activity)\\012- data
+file	continue	testdata/upstream/gedcom.testfile	GEDCOM genealogy text version 5.5, ASCII text
+buffer	continue	testdata/upstream/gedcom.testfile	GEDCOM genealogy text version 5.5, ASCII text
+file	continue	testdata/upstream/gpkg-1-zst.testfile	Gentoo GLEP 78 (GPKG) binary package for "inkscape-1.2.1-r2-1" using zstd compression\\012-  POSIX tar archive, file inkscape-1.2.1-r2-1/gpkg-1, mode 0000644, uid 0000000, gid 0000000, size 00000000000, seconds 14304561172\\012- data
+buffer	continue	testdata/upstream/gpkg-1-zst.testfile	Gentoo GLEP 78 (GPKG) binary package for "inkscape-1.2.1-r2-1" using zstd compression\\012-  POSIX tar archive, file inkscape-1.2.1-r2-1/gpkg-1, mode 0000644, uid 0000000, gid 0000000, size 00000000000, seconds 14304561172\\012- data
+file	continue	testdata/upstream/hddrawcopytool.testfile	HDD Raw Copy Tool 1.10 - HD model: ST500DM0 02-1BD142 serial: 51D20233A7C0\\012- data
+buffer	continue	testdata/upstream/hddrawcopytool.testfile	HDD Raw Copy Tool 1.10 - HD model: ST500DM0 02-1BD142 serial: 51D20233A7C0\\012- data
+file	continue	testdata/upstream/hello-racket_rkt.testfile	Racket bytecode (version 8.5)\\012- data
+buffer	continue	testdata/upstream/hello-racket_rkt.testfile	Racket bytecode (version 8.5)\\012- data
+file	continue	testdata/upstream/issue311docx.testfile	Microsoft Word 2007+\\012-  Zip archive data, made by v2.0\\012- , extract using at least v2.0\\012- , last modified Sep 16 2013 14:48:14, uncompressed size 573, method=deflate\\012-  Zip archive, with extra data prepended\\012- data
+buffer	continue	testdata/upstream/issue311docx.testfile	Microsoft Word 2007+\\012-  Zip archive data, made by v2.0\\012- , extract using at least v2.0\\012- , last modified Sep 16 2013 14:48:14, uncompressed size 573, method=deflate\\012-  Zip archive, with extra data prepended\\012- data
+file	continue	testdata/upstream/issue359xlsx.testfile	Microsoft Excel 2007+\\012-  Zip archive data, made by v2.0\\012- , extract using at least v2.0\\012- , last modified Jun 05 2014 16:04:06, uncompressed size 571, method=deflate\\012-  Zip archive, with extra data prepended\\012- data
+buffer	continue	testdata/upstream/issue359xlsx.testfile	Microsoft Excel 2007+\\012-  Zip archive data, made by v2.0\\012- , extract using at least v2.0\\012- , last modified Jun 05 2014 16:04:06, uncompressed size 571, method=deflate\\012-  Zip archive, with extra data prepended\\012- data
+file	continue	testdata/upstream/jpeg-text.testfile	ASCII text, with no line terminators
+buffer	continue	testdata/upstream/jpeg-text.testfile	ASCII text, with no line terminators
+file	continue	testdata/upstream/json1.testfile	JSON text data\\012- , ASCII text
+buffer	continue	testdata/upstream/json1.testfile	JSON text data\\012- , ASCII text
+file	continue	testdata/upstream/json2.testfile	JSON text data\\012- , ASCII text
+buffer	continue	testdata/upstream/json2.testfile	JSON text data\\012- , ASCII text
+file	continue	testdata/upstream/json3.testfile	JSON text data\\012- , ASCII text
+buffer	continue	testdata/upstream/json3.testfile	JSON text data\\012- , ASCII text
+file	continue	testdata/upstream/json4.testfile	JSON text data\\012- , ASCII text
+buffer	continue	testdata/upstream/json4.testfile	JSON text data\\012- , ASCII text
+file	continue	testdata/upstream/json5.testfile	ASCII text
+buffer	continue	testdata/upstream/json5.testfile	ASCII text
+file	continue	testdata/upstream/json6.testfile	JSON text data\\012- , ASCII text
+buffer	continue	testdata/upstream/json6.testfile	JSON text data\\012- , ASCII text
+file	continue	testdata/upstream/json7.testfile	ASCII text
+buffer	continue	testdata/upstream/json7.testfile	ASCII text
+file	continue	testdata/upstream/json8.testfile	JSON text data\\012- , ASCII text
+buffer	continue	testdata/upstream/json8.testfile	JSON text data\\012- , ASCII text
+file	continue	testdata/upstream/jsonlines1.testfile	New Line Delimited JSON text data\\012- , ASCII text
+buffer	continue	testdata/upstream/jsonlines1.testfile	New Line Delimited JSON text data\\012- , ASCII text
+file	continue	testdata/upstream/keyman-0.testfile	Keyman Compiled Keyboard File version 0x1100 KMX+ Data\\012- data
+buffer	continue	testdata/upstream/keyman-0.testfile	Keyman Compiled Keyboard File version 0x1100 KMX+ Data\\012- data
+file	continue	testdata/upstream/keyman-1.testfile	Keyman Compiled Keyboard File version 0x600\\012- data
+buffer	continue	testdata/upstream/keyman-1.testfile	Keyman Compiled Keyboard File version 0x600\\012- data
+file	continue	testdata/upstream/keyman-2.testfile	Keyman Compiled Package File\\012-  Zip archive data, made by v2.0\\012- , extract using at least v1.0\\012- , last modified May 06 2024 14:38:48, uncompressed size 316, method=deflate\\012-  Zip archive data, made by v2.0\\012- , extract using at least v1.0\\012- , last modified May 06 2024 14:38:48, uncompressed size 316, method=deflate\\012-  Zip archive, with extra data prepended\\012- data
+buffer	continue	testdata/upstream/keyman-2.testfile	Keyman Compiled Package File\\012-  Zip archive data, made by v2.0\\012- , extract using at least v1.0\\012- , last modified May 06 2024 14:38:48, uncompressed size 316, method=deflate\\012-  Zip archive data, made by v2.0\\012- , extract using at least v1.0\\012- , last modified May 06 2024 14:38:48, uncompressed size 316, method=deflate\\012-  Zip archive, with extra data prepended\\012- data
+file	continue	testdata/upstream/matilde.arm.testfile	Adaptive Multi-Rate Codec (GSM telephony)\\012- a AMR script executable (binary data)\\012- data
+buffer	continue	testdata/upstream/matilde.arm.testfile	Adaptive Multi-Rate Codec (GSM telephony)\\012- a AMR script executable (binary data)\\012- data
+file	continue	testdata/upstream/multiple.testfile	ASCII text, with no line terminators
+buffer	continue	testdata/upstream/multiple.testfile	ASCII text, with no line terminators
+file	continue	testdata/upstream/osm.testfile	OpenStreetMap XML data\\012- XML 1.0 document text\\012- XML document, ASCII text
+buffer	continue	testdata/upstream/osm.testfile	OpenStreetMap XML data\\012- XML 1.0 document text\\012- XML document, ASCII text
+file	continue	testdata/upstream/pcjr.testfile	PCjr Cartridge image\\012- data
+buffer	continue	testdata/upstream/pcjr.testfile	PCjr Cartridge image\\012- data
+file	continue	testdata/upstream/pgp-binary-key-v2-phil.testfile	OpenPGP Public Key Version 2, Created Fri May 21 05:20:00 1993, RSA (Encrypt or Sign, 1024 bits)\\012- ; User ID; Signature; OpenPGP Certificate\\012- data
+buffer	continue	testdata/upstream/pgp-binary-key-v2-phil.testfile	OpenPGP Public Key Version 2, Created Fri May 21 05:20:00 1993, RSA (Encrypt or Sign, 1024 bits)\\012- ; User ID; Signature; OpenPGP Certificate\\012- data
+file	continue	testdata/upstream/pgp-binary-key-v3-lutz.testfile	OpenPGP Public Key Version 3, Created Mon Mar 17 11:14:30 1997, RSA (Encrypt or Sign, 1127 bits)\\012- ; User ID; Signature; OpenPGP Certificate\\012- data
+buffer	continue	testdata/upstream/pgp-binary-key-v3-lutz.testfile	OpenPGP Public Key Version 3, Created Mon Mar 17 11:14:30 1997, RSA (Encrypt or Sign, 1127 bits)\\012- ; User ID; Signature; OpenPGP Certificate\\012- data
+file	continue	testdata/upstream/pgp-binary-key-v4-dsa.testfile	OpenPGP Public Key Version 4, Created Mon Apr  7 22:23:01 1997, DSA (1024 bits)\\012- ; User ID; Signature; OpenPGP Certificate\\012- data
+buffer	continue	testdata/upstream/pgp-binary-key-v4-dsa.testfile	OpenPGP Public Key Version 4, Created Mon Apr  7 22:23:01 1997, DSA (1024 bits)\\012- ; User ID; Signature; OpenPGP Certificate\\012- data
+file	continue	testdata/upstream/pgp-binary-key-v4-ecc-no-userid-secret.testfile	OpenPGP Secret Key Version 4, Created Wed Aug 26 20:52:13 2020, EdDSA\\012- ; Signature; Secret Subkey; OpenPGP Certificate\\012- data
+buffer	continue	testdata/upstream/pgp-binary-key-v4-ecc-no-userid-secret.testfile	OpenPGP Secret Key Version 4, Created Wed Aug 26 20:52:13 2020, EdDSA\\012- ; Signature; Secret Subkey; OpenPGP Certificate\\012- data
+file	continue	testdata/upstream/pgp-binary-key-v4-ecc-secret-key.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 14:07:46 2020, EdDSA\\012- ; User ID; Signature; OpenPGP Certificate\\012- data
+buffer	continue	testdata/upstream/pgp-binary-key-v4-ecc-secret-key.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 14:07:46 2020, EdDSA\\012- ; User ID; Signature; OpenPGP Certificate\\012- data
+file	continue	testdata/upstream/pgp-binary-key-v4-rsa-key.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 14:05:57 2020, RSA (Encrypt or Sign, 3072 bits)\\012- ; User ID; Signature; OpenPGP Certificate\\012- data
+buffer	continue	testdata/upstream/pgp-binary-key-v4-rsa-key.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 14:05:57 2020, RSA (Encrypt or Sign, 3072 bits)\\012- ; User ID; Signature; OpenPGP Certificate\\012- data
+file	continue	testdata/upstream/pgp-binary-key-v4-rsa-no-userid-secret.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 20:13:52 2020, RSA (Encrypt or Sign, 3072 bits)\\012- ; Signature; Secret Subkey; OpenPGP Certificate\\012- data
+buffer	continue	testdata/upstream/pgp-binary-key-v4-rsa-no-userid-secret.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 20:13:52 2020, RSA (Encrypt or Sign, 3072 bits)\\012- ; Signature; Secret Subkey; OpenPGP Certificate\\012- data
+file	continue	testdata/upstream/pgp-binary-key-v4-rsa-secret-key.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 14:05:57 2020, RSA (Encrypt or Sign, 3072 bits)\\012- ; User ID; Signature; OpenPGP Certificate\\012- data
+buffer	continue	testdata/upstream/pgp-binary-key-v4-rsa-secret-key.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 14:05:57 2020, RSA (Encrypt or Sign, 3072 bits)\\012- ; User ID; Signature; OpenPGP Certificate\\012- data
+file	continue	testdata/upstream/pnm1.testfile	Netpbm image data, size = 2 x 2\\012- , greymap, ASCII text
+buffer	continue	testdata/upstream/pnm1.testfile	Netpbm image data, size = 2 x 2\\012- , greymap, ASCII text
+file	continue	testdata/upstream/pnm2.testfile	Netpbm image data, size = 2 x 2\\012- , rawbits, greymap\\012- , ASCII text
+buffer	continue	testdata/upstream/pnm2.testfile	Netpbm image data, size = 2 x 2\\012- , rawbits, greymap\\012- , ASCII text
+file	continue	testdata/upstream/pnm3.testfile	Netpbm image data, size = 10 x 20\\012- , pixmap, ASCII text
+buffer	continue	testdata/upstream/pnm3.testfile	Netpbm image data, size = 10 x 20\\012- , pixmap, ASCII text
+file	continue	testdata/upstream/regex-eol.testfile	Ansible Vault, version 1.1, encryption AES256\\012- , ASCII text
+buffer	continue	testdata/upstream/regex-eol.testfile	Ansible Vault, version 1.1, encryption AES256\\012- , ASCII text
+file	continue	testdata/upstream/registry-pol.testfile	Group Policy Registry Policy, Version=1\\012- data
+buffer	continue	testdata/upstream/registry-pol.testfile	Group Policy Registry Policy, Version=1\\012- data
+file	continue	testdata/upstream/rpm-v3.0-bin-aarch64.testfile	RPM v3.0 bin AArch64\\012- data
+buffer	continue	testdata/upstream/rpm-v3.0-bin-aarch64.testfile	RPM v3.0 bin AArch64\\012- data
+file	continue	testdata/upstream/rpm-v3.0-bin-powerpc64.testfile	RPM v3.0 bin PowerPC64\\012- data
+buffer	continue	testdata/upstream/rpm-v3.0-bin-powerpc64.testfile	RPM v3.0 bin PowerPC64\\012- data
+file	continue	testdata/upstream/rpm-v3.0-bin-s390x.testfile	RPM v3.0 bin S/390x\\012- data
+buffer	continue	testdata/upstream/rpm-v3.0-bin-s390x.testfile	RPM v3.0 bin S/390x\\012- data
+file	continue	testdata/upstream/rpm-v3.0-bin-x86_64.testfile	RPM v3.0 bin i386/x86_64\\012- data
+buffer	continue	testdata/upstream/rpm-v3.0-bin-x86_64.testfile	RPM v3.0 bin i386/x86_64\\012- data
+file	continue	testdata/upstream/rpm-v3.0-src.testfile	RPM v3.0 src\\012- data
+buffer	continue	testdata/upstream/rpm-v3.0-src.testfile	RPM v3.0 src\\012- data
+file	continue	testdata/upstream/rtfd.testfile	Rich Text Format Directory\\012- data
+buffer	continue	testdata/upstream/rtfd.testfile	Rich Text Format Directory\\012- data
+file	continue	testdata/upstream/searchbug.testfile	ASCII text, with no line terminators
+buffer	continue	testdata/upstream/searchbug.testfile	ASCII text, with no line terminators
+file	continue	testdata/upstream/uf2.testfile	UF2 firmware image, family ESP32-S2, base address 00000000, 4829 total blocks\\012- data
+buffer	continue	testdata/upstream/uf2.testfile	UF2 firmware image, family ESP32-S2, base address 00000000, 4829 total blocks\\012- data
+file	continue	testdata/upstream/utf16xmlsvg.testfile	SVG Scalable Vector Graphics image\\012- XML 1.0 document text\\012- XML document text\\012- HTML document text\\012- exported SGML document, Unicode text, UTF-16, little-endian text
+buffer	continue	testdata/upstream/utf16xmlsvg.testfile	SVG Scalable Vector Graphics image\\012- XML 1.0 document text\\012- XML document text\\012- HTML document text\\012- exported SGML document, Unicode text, UTF-16, little-endian text
+file	continue	testdata/upstream/xclbin.testfile	AMD/Xilinx accelerator AXLF (xclbin) file, 46226070 bytes, created Fri Mar 25 00:51:37 2022, shell "xilinx_u55c_gen3x16_xdma_3_202210_1", uuid e106e953-cf90-4024-e075-282d1a7d820b, 11 sections\\012- data
+buffer	continue	testdata/upstream/xclbin.testfile	AMD/Xilinx accelerator AXLF (xclbin) file, 46226070 bytes, created Fri Mar 25 00:51:37 2022, shell "xilinx_u55c_gen3x16_xdma_3_202210_1", uuid e106e953-cf90-4024-e075-282d1a7d820b, 11 sections\\012- data
+file	continue	testdata/upstream/xilinx.testfile	Xilinx BIT data - from top_radium;UserID=0XFFFFFFFF;Version=2024.1 - for 7z010clg400 - built 2025/03/27(11:56:23) - data length 0x1fcb9c\\012- data
+buffer	continue	testdata/upstream/xilinx.testfile	Xilinx BIT data - from top_radium;UserID=0XFFFFFFFF;Version=2024.1 - for 7z010clg400 - built 2025/03/27(11:56:23) - data length 0x1fcb9c\\012- data
+file	continue	testdata/upstream/zstd-v0.2-FF.testfile	Zstandard compressed data (v0.2)\\012- data
+buffer	continue	testdata/upstream/zstd-v0.2-FF.testfile	Zstandard compressed data (v0.2)\\012- data
+file	continue	testdata/upstream/zstd-v0.3-FF.testfile	Zstandard compressed data (v0.3)\\012- data
+buffer	continue	testdata/upstream/zstd-v0.3-FF.testfile	Zstandard compressed data (v0.3)\\012- data
+file	continue	testdata/upstream/zstd-v0.4-FF.testfile	Zstandard compressed data (v0.4)\\012- data
+buffer	continue	testdata/upstream/zstd-v0.4-FF.testfile	Zstandard compressed data (v0.4)\\012- data
+file	continue	testdata/upstream/zstd-v0.5-FF.testfile	Zstandard compressed data (v0.5)\\012- data
+buffer	continue	testdata/upstream/zstd-v0.5-FF.testfile	Zstandard compressed data (v0.5)\\012- data
+file	continue	testdata/upstream/zstd-v0.6-FF.testfile	Zstandard compressed data (v0.6)\\012- data
+buffer	continue	testdata/upstream/zstd-v0.6-FF.testfile	Zstandard compressed data (v0.6)\\012- data
+file	continue	testdata/upstream/zstd-v0.7-21.testfile	Zstandard compressed data (v0.7), Dictionary ID: 1\\012- data
+buffer	continue	testdata/upstream/zstd-v0.7-21.testfile	Zstandard compressed data (v0.7), Dictionary ID: 1\\012- data
+file	continue	testdata/upstream/zstd-v0.7-22.testfile	Zstandard compressed data (v0.7), Dictionary ID: 513\\012- data
+buffer	continue	testdata/upstream/zstd-v0.7-22.testfile	Zstandard compressed data (v0.7), Dictionary ID: 513\\012- data
+file	continue	testdata/upstream/zstd-v0.8-01.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 2\\012- data
+buffer	continue	testdata/upstream/zstd-v0.8-01.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 2\\012- data
+file	continue	testdata/upstream/zstd-v0.8-02.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 770\\012- data
+buffer	continue	testdata/upstream/zstd-v0.8-02.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 770\\012- data
+file	continue	testdata/upstream/zstd-v0.8-03.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 84148994\\012- data
+buffer	continue	testdata/upstream/zstd-v0.8-03.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 84148994\\012- data
+file	continue	testdata/upstream/zstd-v0.8-16.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 770\\012- data
+buffer	continue	testdata/upstream/zstd-v0.8-16.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 770\\012- data
+file	continue	testdata/upstream/zstd-v0.8-20.testfile	Zstandard compressed data (v0.8+), Dictionary ID: None\\012- data
+buffer	continue	testdata/upstream/zstd-v0.8-20.testfile	Zstandard compressed data (v0.8+), Dictionary ID: None\\012- data
+file	continue	testdata/upstream/zstd-v0.8-21.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 1\\012- data
+buffer	continue	testdata/upstream/zstd-v0.8-21.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 1\\012- data
+file	continue	testdata/upstream/zstd-v0.8-22.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 513\\012- data
+buffer	continue	testdata/upstream/zstd-v0.8-22.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 513\\012- data
+file	continue	testdata/upstream/zstd-v0.8-23.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 67305985\\012- data
+buffer	continue	testdata/upstream/zstd-v0.8-23.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 67305985\\012- data
+file	continue	testdata/upstream/zstd-v0.8-F4.testfile	Zstandard compressed data (v0.8+), Dictionary ID: None\\012- data
+buffer	continue	testdata/upstream/zstd-v0.8-F4.testfile	Zstandard compressed data (v0.8+), Dictionary ID: None\\012- data
+file	continue	testdata/upstream/zstd-v0.8-FF.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 67305985\\012- data
+buffer	continue	testdata/upstream/zstd-v0.8-FF.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 67305985\\012- data
+file	continue-mime	testdata/regress/csv.testfile	text/csv\\012- text/plain; charset=us-ascii
+buffer	continue-mime	testdata/regress/csv.testfile	text/csv\\012- text/plain; charset=us-ascii
+file	continue-mime	testdata/regress/html-mentions-pdf.testfile	application/pdf\\012- text/plain; charset=us-ascii
+buffer	continue-mime	testdata/regress/html-mentions-pdf.testfile	application/pdf\\012- text/plain; charset=us-ascii
+file	continue-mime	testdata/regress/json.testfile	application/json\\012- text/plain; charset=us-ascii
+buffer	continue-mime	testdata/regress/json.testfile	application/json\\012- text/plain; charset=us-ascii
+file	continue-mime	testdata/regress/mail.testfile	message/rfc822\\012- text/plain; charset=us-ascii
+buffer	continue-mime	testdata/regress/mail.testfile	message/rfc822\\012- text/plain; charset=us-ascii
+file	continue-mime	testdata/regress/pdf-binary.testfile	application/pdf\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/regress/pdf-binary.testfile	application/pdf\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/regress/shell-script.testfile	text/x-shellscript\\012- text/plain; charset=us-ascii
+buffer	continue-mime	testdata/regress/shell-script.testfile	text/x-shellscript\\012- text/plain; charset=us-ascii
+file	continue-mime	testdata/regress/svg.testfile	image/svg+xml\\012- image/svg+xml\\012- text/plain; charset=us-ascii
+buffer	continue-mime	testdata/regress/svg.testfile	image/svg+xml\\012- image/svg+xml\\012- text/plain; charset=us-ascii
+file	continue-mime	testdata/regress/text-mentions-pdf.testfile	application/pdf\\012- text/plain; charset=us-ascii
+buffer	continue-mime	testdata/regress/text-mentions-pdf.testfile	application/pdf\\012- text/plain; charset=us-ascii
+file	continue-mime	testdata/upstream/Animated_PNG_example_bouncing_beach_ball.testfile	image/apng\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/Animated_PNG_example_bouncing_beach_ball.testfile	image/apng\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/CVE-2014-1943.testfile	application/x-apple-diskimage\\012- text/plain; charset=binary
+buffer	continue-mime	testdata/upstream/CVE-2014-1943.testfile	application/x-apple-diskimage\\012- text/plain; charset=binary
+file	continue-mime	testdata/upstream/HWP2016.hwp.testfile	application/x-hwp\\012- application/hwp+zip\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/HWP2016.hwp.testfile	application/x-hwp\\012- application/hwp+zip\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/HWP2016.hwpx.zip.testfile	application/x-hwp+zip\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/HWP2016.hwpx.zip.testfile	application/x-hwp+zip\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/HWP97.hwp.testfile	application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/HWP97.hwp.testfile	application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/JW07022A.mp3.testfile	audio/mpeg\\012- application/x-tar\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/JW07022A.mp3.testfile	audio/mpeg\\012- application/x-tar\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/android-vdex-1.testfile	application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/android-vdex-1.testfile	application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/android-vdex-2.testfile	application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/android-vdex-2.testfile	application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/apng-ffmpeg.testfile	image/apng\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/apng-ffmpeg.testfile	image/apng\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/arj.testfile	application/x-arj\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/arj.testfile	application/x-arj\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/bcachefs.testfile	application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/bcachefs.testfile	application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/bcachefs2.testfile	application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/bcachefs2.testfile	application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/bgcode.testfile	application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/bgcode.testfile	application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/cl8m8ocofedso.testfile	audio/mpeg\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/cl8m8ocofedso.testfile	audio/mpeg\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/cmd1.testfile	text/plain; charset=us-ascii
+buffer	continue-mime	testdata/upstream/cmd1.testfile	text/plain; charset=us-ascii
+file	continue-mime	testdata/upstream/cmd2.testfile	text/plain; charset=us-ascii
+buffer	continue-mime	testdata/upstream/cmd2.testfile	text/plain; charset=us-ascii
+file	continue-mime	testdata/upstream/cmd3.testfile	application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/cmd3.testfile	application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/cmd4.testfile	application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/cmd4.testfile	application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/dsd64-dff.testfile	audio/x-dff\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/dsd64-dff.testfile	audio/x-dff\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/dsd64-dsf.testfile	audio/x-dsf\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/dsd64-dsf.testfile	audio/x-dsf\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/efi-signature-list-sha256.testfile	application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/efi-signature-list-sha256.testfile	application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/escapevel.testfile	application/zip\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/escapevel.testfile	application/zip\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/ext4.testfile	application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/ext4.testfile	application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/fit-map-data.testfile	application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/fit-map-data.testfile	application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/gedcom.testfile	text/vnd.familysearch.gedcom\\012- text/plain; charset=us-ascii
+buffer	continue-mime	testdata/upstream/gedcom.testfile	text/vnd.familysearch.gedcom\\012- text/plain; charset=us-ascii
+file	continue-mime	testdata/upstream/gpkg-1-zst.testfile	application/vnd.gentoo.gpkg\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/gpkg-1-zst.testfile	application/vnd.gentoo.gpkg\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/hddrawcopytool.testfile	application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/hddrawcopytool.testfile	application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/hello-racket_rkt.testfile	application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/hello-racket_rkt.testfile	application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/issue311docx.testfile	application/vnd.openxmlformats-officedocument.wordprocessingml.document\\012- application/zip\\012- application/zip\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/issue311docx.testfile	application/vnd.openxmlformats-officedocument.wordprocessingml.document\\012- application/zip\\012- application/zip\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/issue359xlsx.testfile	application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\\012- application/zip\\012- application/zip\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/issue359xlsx.testfile	application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\\012- application/zip\\012- application/zip\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/jpeg-text.testfile	text/plain; charset=us-ascii
+buffer	continue-mime	testdata/upstream/jpeg-text.testfile	text/plain; charset=us-ascii
+file	continue-mime	testdata/upstream/json1.testfile	application/json\\012- text/plain; charset=us-ascii
+buffer	continue-mime	testdata/upstream/json1.testfile	application/json\\012- text/plain; charset=us-ascii
+file	continue-mime	testdata/upstream/json2.testfile	application/json\\012- text/plain; charset=us-ascii
+buffer	continue-mime	testdata/upstream/json2.testfile	application/json\\012- text/plain; charset=us-ascii
+file	continue-mime	testdata/upstream/json3.testfile	application/json\\012- text/plain; charset=us-ascii
+buffer	continue-mime	testdata/upstream/json3.testfile	application/json\\012- text/plain; charset=us-ascii
+file	continue-mime	testdata/upstream/json4.testfile	application/json\\012- text/plain; charset=us-ascii
+buffer	continue-mime	testdata/upstream/json4.testfile	application/json\\012- text/plain; charset=us-ascii
+file	continue-mime	testdata/upstream/json5.testfile	text/plain; charset=us-ascii
+buffer	continue-mime	testdata/upstream/json5.testfile	text/plain; charset=us-ascii
+file	continue-mime	testdata/upstream/json6.testfile	application/json\\012- text/plain; charset=us-ascii
+buffer	continue-mime	testdata/upstream/json6.testfile	application/json\\012- text/plain; charset=us-ascii
+file	continue-mime	testdata/upstream/json7.testfile	text/plain; charset=us-ascii
+buffer	continue-mime	testdata/upstream/json7.testfile	text/plain; charset=us-ascii
+file	continue-mime	testdata/upstream/json8.testfile	application/json\\012- text/plain; charset=us-ascii
+buffer	continue-mime	testdata/upstream/json8.testfile	application/json\\012- text/plain; charset=us-ascii
+file	continue-mime	testdata/upstream/jsonlines1.testfile	application/x-ndjson\\012- text/plain; charset=us-ascii
+buffer	continue-mime	testdata/upstream/jsonlines1.testfile	application/x-ndjson\\012- text/plain; charset=us-ascii
+file	continue-mime	testdata/upstream/keyman-0.testfile	application/vnd.keyman.kmx\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/keyman-0.testfile	application/vnd.keyman.kmx\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/keyman-1.testfile	application/vnd.keyman.kmx\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/keyman-1.testfile	application/vnd.keyman.kmx\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/keyman-2.testfile	application/vnd.keyman.kmp+zip\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/keyman-2.testfile	application/vnd.keyman.kmp+zip\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/matilde.arm.testfile	audio/AMR\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/matilde.arm.testfile	audio/AMR\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/multiple.testfile	text/plain; charset=us-ascii
+buffer	continue-mime	testdata/upstream/multiple.testfile	text/plain; charset=us-ascii
+file	continue-mime	testdata/upstream/osm.testfile	\\012- text/xml\\012- text/plain; charset=us-ascii
+buffer	continue-mime	testdata/upstream/osm.testfile	\\012- text/xml\\012- text/plain; charset=us-ascii
+file	continue-mime	testdata/upstream/pcjr.testfile	application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/pcjr.testfile	application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/pgp-binary-key-v2-phil.testfile	\\012- application/pgp-keys\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/pgp-binary-key-v2-phil.testfile	\\012- application/pgp-keys\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/pgp-binary-key-v3-lutz.testfile	\\012- application/pgp-keys\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/pgp-binary-key-v3-lutz.testfile	\\012- application/pgp-keys\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/pgp-binary-key-v4-dsa.testfile	\\012- application/pgp-keys\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/pgp-binary-key-v4-dsa.testfile	\\012- application/pgp-keys\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/pgp-binary-key-v4-ecc-no-userid-secret.testfile	\\012- application/pgp-keys\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/pgp-binary-key-v4-ecc-no-userid-secret.testfile	\\012- application/pgp-keys\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/pgp-binary-key-v4-ecc-secret-key.testfile	\\012- application/pgp-keys\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/pgp-binary-key-v4-ecc-secret-key.testfile	\\012- application/pgp-keys\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/pgp-binary-key-v4-rsa-key.testfile	\\012- application/pgp-keys\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/pgp-binary-key-v4-rsa-key.testfile	\\012- application/pgp-keys\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/pgp-binary-key-v4-rsa-no-userid-secret.testfile	\\012- application/pgp-keys\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/pgp-binary-key-v4-rsa-no-userid-secret.testfile	\\012- application/pgp-keys\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/pgp-binary-key-v4-rsa-secret-key.testfile	\\012- application/pgp-keys\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/pgp-binary-key-v4-rsa-secret-key.testfile	\\012- application/pgp-keys\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/pnm1.testfile	\\012- image/x-portable-graymap\\012- text/plain; charset=us-ascii
+buffer	continue-mime	testdata/upstream/pnm1.testfile	\\012- image/x-portable-graymap\\012- text/plain; charset=us-ascii
+file	continue-mime	testdata/upstream/pnm2.testfile	\\012- image/x-portable-greymap\\012- text/plain; charset=binary
+buffer	continue-mime	testdata/upstream/pnm2.testfile	\\012- image/x-portable-greymap\\012- text/plain; charset=binary
+file	continue-mime	testdata/upstream/pnm3.testfile	\\012- image/x-portable-pixmap\\012- text/plain; charset=us-ascii
+buffer	continue-mime	testdata/upstream/pnm3.testfile	\\012- image/x-portable-pixmap\\012- text/plain; charset=us-ascii
+file	continue-mime	testdata/upstream/regex-eol.testfile	text/plain; charset=us-ascii
+buffer	continue-mime	testdata/upstream/regex-eol.testfile	text/plain; charset=us-ascii
+file	continue-mime	testdata/upstream/registry-pol.testfile	application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/registry-pol.testfile	application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/rpm-v3.0-bin-aarch64.testfile	application/x-rpm\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/rpm-v3.0-bin-aarch64.testfile	application/x-rpm\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/rpm-v3.0-bin-powerpc64.testfile	application/x-rpm\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/rpm-v3.0-bin-powerpc64.testfile	application/x-rpm\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/rpm-v3.0-bin-s390x.testfile	application/x-rpm\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/rpm-v3.0-bin-s390x.testfile	application/x-rpm\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/rpm-v3.0-bin-x86_64.testfile	application/x-rpm\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/rpm-v3.0-bin-x86_64.testfile	application/x-rpm\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/rpm-v3.0-src.testfile	application/x-rpm\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/rpm-v3.0-src.testfile	application/x-rpm\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/rtfd.testfile	application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/rtfd.testfile	application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/searchbug.testfile	text/plain; charset=us-ascii
+buffer	continue-mime	testdata/upstream/searchbug.testfile	text/plain; charset=us-ascii
+file	continue-mime	testdata/upstream/uf2.testfile	application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/uf2.testfile	application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/utf16xmlsvg.testfile	image/svg+xml\\012- text/plain; charset=utf-16le
+buffer	continue-mime	testdata/upstream/utf16xmlsvg.testfile	image/svg+xml\\012- text/plain; charset=utf-16le
+file	continue-mime	testdata/upstream/xclbin.testfile	application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/xclbin.testfile	application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/xilinx.testfile	application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/xilinx.testfile	application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/zstd-v0.2-FF.testfile	application/zstd\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/zstd-v0.2-FF.testfile	application/zstd\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/zstd-v0.3-FF.testfile	application/zstd\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/zstd-v0.3-FF.testfile	application/zstd\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/zstd-v0.4-FF.testfile	application/zstd\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/zstd-v0.4-FF.testfile	application/zstd\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/zstd-v0.5-FF.testfile	application/zstd\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/zstd-v0.5-FF.testfile	application/zstd\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/zstd-v0.6-FF.testfile	application/zstd\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/zstd-v0.6-FF.testfile	application/zstd\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/zstd-v0.7-21.testfile	application/zstd\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/zstd-v0.7-21.testfile	application/zstd\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/zstd-v0.7-22.testfile	application/zstd\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/zstd-v0.7-22.testfile	application/zstd\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/zstd-v0.8-01.testfile	application/zstd\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/zstd-v0.8-01.testfile	application/zstd\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/zstd-v0.8-02.testfile	application/zstd\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/zstd-v0.8-02.testfile	application/zstd\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/zstd-v0.8-03.testfile	application/zstd\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/zstd-v0.8-03.testfile	application/zstd\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/zstd-v0.8-16.testfile	application/zstd\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/zstd-v0.8-16.testfile	application/zstd\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/zstd-v0.8-20.testfile	application/zstd\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/zstd-v0.8-20.testfile	application/zstd\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/zstd-v0.8-21.testfile	application/zstd\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/zstd-v0.8-21.testfile	application/zstd\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/zstd-v0.8-22.testfile	application/zstd\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/zstd-v0.8-22.testfile	application/zstd\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/zstd-v0.8-23.testfile	application/zstd\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/zstd-v0.8-23.testfile	application/zstd\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/zstd-v0.8-F4.testfile	application/zstd\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/zstd-v0.8-F4.testfile	application/zstd\\012- application/octet-stream; charset=binary
+file	continue-mime	testdata/upstream/zstd-v0.8-FF.testfile	application/zstd\\012- application/octet-stream; charset=binary
+buffer	continue-mime	testdata/upstream/zstd-v0.8-FF.testfile	application/zstd\\012- application/octet-stream; charset=binary
+file	continue-extension	testdata/regress/csv.testfile	???
+buffer	continue-extension	testdata/regress/csv.testfile	???
+file	continue-extension	testdata/regress/html-mentions-pdf.testfile	pdf
+buffer	continue-extension	testdata/regress/html-mentions-pdf.testfile	pdf
+file	continue-extension	testdata/regress/json.testfile	???
+buffer	continue-extension	testdata/regress/json.testfile	???
+file	continue-extension	testdata/regress/mail.testfile	???
+buffer	continue-extension	testdata/regress/mail.testfile	???
+file	continue-extension	testdata/regress/pdf-binary.testfile	pdf\\012- ???
+buffer	continue-extension	testdata/regress/pdf-binary.testfile	pdf\\012- ???
+file	continue-extension	testdata/regress/shell-script.testfile	???
+buffer	continue-extension	testdata/regress/shell-script.testfile	???
+file	continue-extension	testdata/regress/svg.testfile	svg\\012- svg
+buffer	continue-extension	testdata/regress/svg.testfile	svg\\012- svg
+file	continue-extension	testdata/regress/text-mentions-pdf.testfile	pdf
+buffer	continue-extension	testdata/regress/text-mentions-pdf.testfile	pdf
+file	continue-extension	testdata/upstream/Animated_PNG_example_bouncing_beach_ball.testfile	apng/png\\012- ???
+buffer	continue-extension	testdata/upstream/Animated_PNG_example_bouncing_beach_ball.testfile	apng/png\\012- ???
+file	continue-extension	testdata/upstream/CVE-2014-1943.testfile	dmg/iso\\012- ???
+buffer	continue-extension	testdata/upstream/CVE-2014-1943.testfile	dmg/iso\\012- ???
+file	continue-extension	testdata/upstream/HWP2016.hwp.testfile	hwp\\012- ???
+buffer	continue-extension	testdata/upstream/HWP2016.hwp.testfile	hwp\\012- ???
+file	continue-extension	testdata/upstream/HWP2016.hwpx.zip.testfile	hwpx\\012- ???
+buffer	continue-extension	testdata/upstream/HWP2016.hwpx.zip.testfile	hwpx\\012- ???
+file	continue-extension	testdata/upstream/HWP97.hwp.testfile	hwp\\012- ???
+buffer	continue-extension	testdata/upstream/HWP97.hwp.testfile	hwp\\012- ???
+file	continue-extension	testdata/upstream/JW07022A.mp3.testfile	\\012- tar\\012- ???
+buffer	continue-extension	testdata/upstream/JW07022A.mp3.testfile	\\012- tar\\012- ???
+file	continue-extension	testdata/upstream/android-vdex-1.testfile	???
+buffer	continue-extension	testdata/upstream/android-vdex-1.testfile	???
+file	continue-extension	testdata/upstream/android-vdex-2.testfile	???
+buffer	continue-extension	testdata/upstream/android-vdex-2.testfile	???
+file	continue-extension	testdata/upstream/apng-ffmpeg.testfile	apng/png\\012- ???
+buffer	continue-extension	testdata/upstream/apng-ffmpeg.testfile	apng/png\\012- ???
+file	continue-extension	testdata/upstream/arj.testfile	arj\\012- ???
+buffer	continue-extension	testdata/upstream/arj.testfile	arj\\012- ???
+file	continue-extension	testdata/upstream/bcachefs.testfile	???
+buffer	continue-extension	testdata/upstream/bcachefs.testfile	???
+file	continue-extension	testdata/upstream/bcachefs2.testfile	???
+buffer	continue-extension	testdata/upstream/bcachefs2.testfile	???
+file	continue-extension	testdata/upstream/bgcode.testfile	bgcode,bgc\\012- ???
+buffer	continue-extension	testdata/upstream/bgcode.testfile	bgcode,bgc\\012- ???
+file	continue-extension	testdata/upstream/cl8m8ocofedso.testfile	???
+buffer	continue-extension	testdata/upstream/cl8m8ocofedso.testfile	???
+file	continue-extension	testdata/upstream/cmd1.testfile	???
+buffer	continue-extension	testdata/upstream/cmd1.testfile	???
+file	continue-extension	testdata/upstream/cmd2.testfile	???
+buffer	continue-extension	testdata/upstream/cmd2.testfile	???
+file	continue-extension	testdata/upstream/cmd3.testfile	???
+buffer	continue-extension	testdata/upstream/cmd3.testfile	???
+file	continue-extension	testdata/upstream/cmd4.testfile	???
+buffer	continue-extension	testdata/upstream/cmd4.testfile	???
+file	continue-extension	testdata/upstream/dsd64-dff.testfile	dff\\012- ???
+buffer	continue-extension	testdata/upstream/dsd64-dff.testfile	dff\\012- ???
+file	continue-extension	testdata/upstream/dsd64-dsf.testfile	dsf\\012- ???
+buffer	continue-extension	testdata/upstream/dsd64-dsf.testfile	dsf\\012- ???
+file	continue-extension	testdata/upstream/efi-signature-list-sha256.testfile	???
+buffer	continue-extension	testdata/upstream/efi-signature-list-sha256.testfile	???
+file	continue-extension	testdata/upstream/escapevel.testfile	\\012- zip/cbz\\012- ???
+buffer	continue-extension	testdata/upstream/escapevel.testfile	\\012- zip/cbz\\012- ???
+file	continue-extension	testdata/upstream/ext4.testfile	???
+buffer	continue-extension	testdata/upstream/ext4.testfile	???
+file	continue-extension	testdata/upstream/fit-map-data.testfile	???
+buffer	continue-extension	testdata/upstream/fit-map-data.testfile	???
+file	continue-extension	testdata/upstream/gedcom.testfile	ged
+buffer	continue-extension	testdata/upstream/gedcom.testfile	ged
+file	continue-extension	testdata/upstream/gpkg-1-zst.testfile	tar\\012- ???
+buffer	continue-extension	testdata/upstream/gpkg-1-zst.testfile	tar\\012- ???
+file	continue-extension	testdata/upstream/hddrawcopytool.testfile	imgc\\012- ???
+buffer	continue-extension	testdata/upstream/hddrawcopytool.testfile	imgc\\012- ???
+file	continue-extension	testdata/upstream/hello-racket_rkt.testfile	???
+buffer	continue-extension	testdata/upstream/hello-racket_rkt.testfile	???
+file	continue-extension	testdata/upstream/issue311docx.testfile	docx\\012- zip/cbz\\012- ???
+buffer	continue-extension	testdata/upstream/issue311docx.testfile	docx\\012- zip/cbz\\012- ???
+file	continue-extension	testdata/upstream/issue359xlsx.testfile	xlsx\\012- zip/cbz\\012- ???
+buffer	continue-extension	testdata/upstream/issue359xlsx.testfile	xlsx\\012- zip/cbz\\012- ???
+file	continue-extension	testdata/upstream/jpeg-text.testfile	???
+buffer	continue-extension	testdata/upstream/jpeg-text.testfile	???
+file	continue-extension	testdata/upstream/json1.testfile	???
+buffer	continue-extension	testdata/upstream/json1.testfile	???
+file	continue-extension	testdata/upstream/json2.testfile	???
+buffer	continue-extension	testdata/upstream/json2.testfile	???
+file	continue-extension	testdata/upstream/json3.testfile	???
+buffer	continue-extension	testdata/upstream/json3.testfile	???
+file	continue-extension	testdata/upstream/json4.testfile	???
+buffer	continue-extension	testdata/upstream/json4.testfile	???
+file	continue-extension	testdata/upstream/json5.testfile	???
+buffer	continue-extension	testdata/upstream/json5.testfile	???
+file	continue-extension	testdata/upstream/json6.testfile	???
+buffer	continue-extension	testdata/upstream/json6.testfile	???
+file	continue-extension	testdata/upstream/json7.testfile	???
+buffer	continue-extension	testdata/upstream/json7.testfile	???
+file	continue-extension	testdata/upstream/json8.testfile	???
+buffer	continue-extension	testdata/upstream/json8.testfile	???
+file	continue-extension	testdata/upstream/jsonlines1.testfile	???
+buffer	continue-extension	testdata/upstream/jsonlines1.testfile	???
+file	continue-extension	testdata/upstream/keyman-0.testfile	kmx\\012- ???
+buffer	continue-extension	testdata/upstream/keyman-0.testfile	kmx\\012- ???
+file	continue-extension	testdata/upstream/keyman-1.testfile	kmx\\012- ???
+buffer	continue-extension	testdata/upstream/keyman-1.testfile	kmx\\012- ???
+file	continue-extension	testdata/upstream/keyman-2.testfile	kmp\\012- ???
+buffer	continue-extension	testdata/upstream/keyman-2.testfile	kmp\\012- ???
+file	continue-extension	testdata/upstream/matilde.arm.testfile	amr\\012- ???
+buffer	continue-extension	testdata/upstream/matilde.arm.testfile	amr\\012- ???
+file	continue-extension	testdata/upstream/multiple.testfile	???
+buffer	continue-extension	testdata/upstream/multiple.testfile	???
+file	continue-extension	testdata/upstream/osm.testfile	???
+buffer	continue-extension	testdata/upstream/osm.testfile	???
+file	continue-extension	testdata/upstream/pcjr.testfile	???
+buffer	continue-extension	testdata/upstream/pcjr.testfile	???
+file	continue-extension	testdata/upstream/pgp-binary-key-v2-phil.testfile	\\012- pgp/gpg/pkr/asd\\012- ???
+buffer	continue-extension	testdata/upstream/pgp-binary-key-v2-phil.testfile	\\012- pgp/gpg/pkr/asd\\012- ???
+file	continue-extension	testdata/upstream/pgp-binary-key-v3-lutz.testfile	\\012- pgp/gpg/pkr/asd\\012- ???
+buffer	continue-extension	testdata/upstream/pgp-binary-key-v3-lutz.testfile	\\012- pgp/gpg/pkr/asd\\012- ???
+file	continue-extension	testdata/upstream/pgp-binary-key-v4-dsa.testfile	\\012- pgp/gpg/pkr/asd\\012- ???
+buffer	continue-extension	testdata/upstream/pgp-binary-key-v4-dsa.testfile	\\012- pgp/gpg/pkr/asd\\012- ???
+file	continue-extension	testdata/upstream/pgp-binary-key-v4-ecc-no-userid-secret.testfile	\\012- pgp/gpg/pkr/asd\\012- ???
+buffer	continue-extension	testdata/upstream/pgp-binary-key-v4-ecc-no-userid-secret.testfile	\\012- pgp/gpg/pkr/asd\\012- ???
+file	continue-extension	testdata/upstream/pgp-binary-key-v4-ecc-secret-key.testfile	\\012- pgp/gpg/pkr/asd\\012- ???
+buffer	continue-extension	testdata/upstream/pgp-binary-key-v4-ecc-secret-key.testfile	\\012- pgp/gpg/pkr/asd\\012- ???
+file	continue-extension	testdata/upstream/pgp-binary-key-v4-rsa-key.testfile	\\012- pgp/gpg/pkr/asd\\012- ???
+buffer	continue-extension	testdata/upstream/pgp-binary-key-v4-rsa-key.testfile	\\012- pgp/gpg/pkr/asd\\012- ???
+file	continue-extension	testdata/upstream/pgp-binary-key-v4-rsa-no-userid-secret.testfile	\\012- pgp/gpg/pkr/asd\\012- ???
+buffer	continue-extension	testdata/upstream/pgp-binary-key-v4-rsa-no-userid-secret.testfile	\\012- pgp/gpg/pkr/asd\\012- ???
+file	continue-extension	testdata/upstream/pgp-binary-key-v4-rsa-secret-key.testfile	\\012- pgp/gpg/pkr/asd\\012- ???
+buffer	continue-extension	testdata/upstream/pgp-binary-key-v4-rsa-secret-key.testfile	\\012- pgp/gpg/pkr/asd\\012- ???
+file	continue-extension	testdata/upstream/pnm1.testfile	\\012- pgm
+buffer	continue-extension	testdata/upstream/pnm1.testfile	\\012- pgm
+file	continue-extension	testdata/upstream/pnm2.testfile	\\012- pgm\\012- ???
+buffer	continue-extension	testdata/upstream/pnm2.testfile	\\012- pgm\\012- ???
+file	continue-extension	testdata/upstream/pnm3.testfile	\\012- ppm
+buffer	continue-extension	testdata/upstream/pnm3.testfile	\\012- ppm
+file	continue-extension	testdata/upstream/regex-eol.testfile	???
+buffer	continue-extension	testdata/upstream/regex-eol.testfile	???
+file	continue-extension	testdata/upstream/registry-pol.testfile	???
+buffer	continue-extension	testdata/upstream/registry-pol.testfile	???
+file	continue-extension	testdata/upstream/rpm-v3.0-bin-aarch64.testfile	???
+buffer	continue-extension	testdata/upstream/rpm-v3.0-bin-aarch64.testfile	???
+file	continue-extension	testdata/upstream/rpm-v3.0-bin-powerpc64.testfile	???
+buffer	continue-extension	testdata/upstream/rpm-v3.0-bin-powerpc64.testfile	???
+file	continue-extension	testdata/upstream/rpm-v3.0-bin-s390x.testfile	???
+buffer	continue-extension	testdata/upstream/rpm-v3.0-bin-s390x.testfile	???
+file	continue-extension	testdata/upstream/rpm-v3.0-bin-x86_64.testfile	???
+buffer	continue-extension	testdata/upstream/rpm-v3.0-bin-x86_64.testfile	???
+file	continue-extension	testdata/upstream/rpm-v3.0-src.testfile	???
+buffer	continue-extension	testdata/upstream/rpm-v3.0-src.testfile	???
+file	continue-extension	testdata/upstream/rtfd.testfile	rtfd\\012- ???
+buffer	continue-extension	testdata/upstream/rtfd.testfile	rtfd\\012- ???
+file	continue-extension	testdata/upstream/searchbug.testfile	???
+buffer	continue-extension	testdata/upstream/searchbug.testfile	???
+file	continue-extension	testdata/upstream/uf2.testfile	uf2\\012- ???
+buffer	continue-extension	testdata/upstream/uf2.testfile	uf2\\012- ???
+file	continue-extension	testdata/upstream/utf16xmlsvg.testfile	svg
+buffer	continue-extension	testdata/upstream/utf16xmlsvg.testfile	svg
+file	continue-extension	testdata/upstream/xclbin.testfile	???
+buffer	continue-extension	testdata/upstream/xclbin.testfile	???
+file	continue-extension	testdata/upstream/xilinx.testfile	???
+buffer	continue-extension	testdata/upstream/xilinx.testfile	???
+file	continue-extension	testdata/upstream/zstd-v0.2-FF.testfile	zst\\012- ???
+buffer	continue-extension	testdata/upstream/zstd-v0.2-FF.testfile	zst\\012- ???
+file	continue-extension	testdata/upstream/zstd-v0.3-FF.testfile	zst\\012- ???
+buffer	continue-extension	testdata/upstream/zstd-v0.3-FF.testfile	zst\\012- ???
+file	continue-extension	testdata/upstream/zstd-v0.4-FF.testfile	zst\\012- ???
+buffer	continue-extension	testdata/upstream/zstd-v0.4-FF.testfile	zst\\012- ???
+file	continue-extension	testdata/upstream/zstd-v0.5-FF.testfile	zst\\012- ???
+buffer	continue-extension	testdata/upstream/zstd-v0.5-FF.testfile	zst\\012- ???
+file	continue-extension	testdata/upstream/zstd-v0.6-FF.testfile	zst\\012- ???
+buffer	continue-extension	testdata/upstream/zstd-v0.6-FF.testfile	zst\\012- ???
+file	continue-extension	testdata/upstream/zstd-v0.7-21.testfile	zst\\012- ???
+buffer	continue-extension	testdata/upstream/zstd-v0.7-21.testfile	zst\\012- ???
+file	continue-extension	testdata/upstream/zstd-v0.7-22.testfile	zst\\012- ???
+buffer	continue-extension	testdata/upstream/zstd-v0.7-22.testfile	zst\\012- ???
+file	continue-extension	testdata/upstream/zstd-v0.8-01.testfile	zst\\012- ???
+buffer	continue-extension	testdata/upstream/zstd-v0.8-01.testfile	zst\\012- ???
+file	continue-extension	testdata/upstream/zstd-v0.8-02.testfile	zst\\012- ???
+buffer	continue-extension	testdata/upstream/zstd-v0.8-02.testfile	zst\\012- ???
+file	continue-extension	testdata/upstream/zstd-v0.8-03.testfile	zst\\012- ???
+buffer	continue-extension	testdata/upstream/zstd-v0.8-03.testfile	zst\\012- ???
+file	continue-extension	testdata/upstream/zstd-v0.8-16.testfile	zst\\012- ???
+buffer	continue-extension	testdata/upstream/zstd-v0.8-16.testfile	zst\\012- ???
+file	continue-extension	testdata/upstream/zstd-v0.8-20.testfile	zst\\012- ???
+buffer	continue-extension	testdata/upstream/zstd-v0.8-20.testfile	zst\\012- ???
+file	continue-extension	testdata/upstream/zstd-v0.8-21.testfile	zst\\012- ???
+buffer	continue-extension	testdata/upstream/zstd-v0.8-21.testfile	zst\\012- ???
+file	continue-extension	testdata/upstream/zstd-v0.8-22.testfile	zst\\012- ???
+buffer	continue-extension	testdata/upstream/zstd-v0.8-22.testfile	zst\\012- ???
+file	continue-extension	testdata/upstream/zstd-v0.8-23.testfile	zst\\012- ???
+buffer	continue-extension	testdata/upstream/zstd-v0.8-23.testfile	zst\\012- ???
+file	continue-extension	testdata/upstream/zstd-v0.8-F4.testfile	zst\\012- ???
+buffer	continue-extension	testdata/upstream/zstd-v0.8-F4.testfile	zst\\012- ???
+file	continue-extension	testdata/upstream/zstd-v0.8-FF.testfile	zst\\012- ???
+buffer	continue-extension	testdata/upstream/zstd-v0.8-FF.testfile	zst\\012- ???
+file	raw	testdata/regress/csv.testfile	CSV ASCII text
+buffer	raw	testdata/regress/csv.testfile	CSV ASCII text
+file	raw	testdata/regress/html-mentions-pdf.testfile	PDF document, version 1.3, ASCII text
+buffer	raw	testdata/regress/html-mentions-pdf.testfile	PDF document, version 1.3, ASCII text
+file	raw	testdata/regress/json.testfile	JSON text data
+buffer	raw	testdata/regress/json.testfile	JSON text data
+file	raw	testdata/regress/mail.testfile	news or mail, ASCII text
+buffer	raw	testdata/regress/mail.testfile	news or mail, ASCII text
+file	raw	testdata/regress/pdf-binary.testfile	PDF document, version 1.7
+buffer	raw	testdata/regress/pdf-binary.testfile	PDF document, version 1.7
+file	raw	testdata/regress/shell-script.testfile	POSIX shell script, ASCII text executable
+buffer	raw	testdata/regress/shell-script.testfile	POSIX shell script, ASCII text executable
+file	raw	testdata/regress/svg.testfile	SVG Scalable Vector Graphics image
+buffer	raw	testdata/regress/svg.testfile	SVG Scalable Vector Graphics image
+file	raw	testdata/regress/text-mentions-pdf.testfile	PDF document, version 1.4, ASCII text
+buffer	raw	testdata/regress/text-mentions-pdf.testfile	PDF document, version 1.4, ASCII text
+file	raw	testdata/upstream/Animated_PNG_example_bouncing_beach_ball.testfile	Animated PNG image data, 100 x 100, 8-bit/color RGBA, non-interlaced, 20 frames, play indefinitely
+buffer	raw	testdata/upstream/Animated_PNG_example_bouncing_beach_ball.testfile	Animated PNG image data, 100 x 100, 8-bit/color RGBA, non-interlaced, 20 frames, play indefinitely
+file	raw	testdata/upstream/CVE-2014-1943.testfile	Apple Driver Map, blocksize 0
+buffer	raw	testdata/upstream/CVE-2014-1943.testfile	Apple Driver Map, blocksize 0
+file	raw	testdata/upstream/HWP2016.hwp.testfile	Hancom HWP (Hangul Word Processor) file, version 5.0
+buffer	raw	testdata/upstream/HWP2016.hwp.testfile	Hancom HWP (Hangul Word Processor) file, version 5.0
+file	raw	testdata/upstream/HWP2016.hwpx.zip.testfile	Hancom HWP (Hangul Word Processor) file, HWPX
+buffer	raw	testdata/upstream/HWP2016.hwpx.zip.testfile	Hancom HWP (Hangul Word Processor) file, HWPX
+file	raw	testdata/upstream/HWP97.hwp.testfile	Hancom HWP (Hangul Word Processor) file, version 3.0
+buffer	raw	testdata/upstream/HWP97.hwp.testfile	Hancom HWP (Hangul Word Processor) file, version 3.0
+file	raw	testdata/upstream/JW07022A.mp3.testfile	Audio file with ID3 version 2.2.0, contains: MPEG ADTS, layer III, v1, 96 kbps, 44.1 kHz, Monaural
+buffer	raw	testdata/upstream/JW07022A.mp3.testfile	Audio file with ID3 version 2.2.0, contains: MPEG ADTS, layer III, v1, 96 kbps, 44.1 kHz, Monaural
+file	raw	testdata/upstream/android-vdex-1.testfile	Android vdex file, verifier deps version: 021, dex section version: 002, number of dex files: 4, verifier deps size: 106328
+buffer	raw	testdata/upstream/android-vdex-1.testfile	Android vdex file, verifier deps version: 021, dex section version: 002, number of dex files: 4, verifier deps size: 106328
+file	raw	testdata/upstream/android-vdex-2.testfile	Android vdex file, being processed by dex2oat, verifier deps version: 019, dex section version: 002, number of dex files: 1, verifier deps size: 1016
+buffer	raw	testdata/upstream/android-vdex-2.testfile	Android vdex file, being processed by dex2oat, verifier deps version: 019, dex section version: 002, number of dex files: 1, verifier deps size: 1016
+file	raw	testdata/upstream/apng-ffmpeg.testfile	Animated PNG image data, 640 x 480, 8-bit/color RGB, non-interlaced, 50 frames, play indefinitely
+buffer	raw	testdata/upstream/apng-ffmpeg.testfile	Animated PNG image data, 640 x 480, 8-bit/color RGB, non-interlaced, 50 frames, play indefinitely
+file	raw	testdata/upstream/arj.testfile	ARJ archive data, v11, slash-switched, created Jan 05 2028 07:31:08, modified Jan 05 2028 07:31:08, original name: example_m0.arj, os: Unix
+buffer	raw	testdata/upstream/arj.testfile	ARJ archive data, v11, slash-switched, created Jan 05 2028 07:31:08, modified Jan 05 2028 07:31:08, original name: example_m0.arj, os: Unix
+file	raw	testdata/upstream/bcachefs.testfile	bcachefs, UUID=46bd306f-80ad-4cd0-af4f-147e7d85f393, label "Label", version 13, min version 13, device 0/UUID=72a60ede-4cb6-4374-aa70-cb38a50af5ef, 1 devices
+buffer	raw	testdata/upstream/bcachefs.testfile	bcachefs, UUID=46bd306f-80ad-4cd0-af4f-147e7d85f393, label "Label", version 13, min version 13, device 0/UUID=72a60ede-4cb6-4374-aa70-cb38a50af5ef, 1 devices
+file	raw	testdata/upstream/bcachefs2.testfile	bcachefs, UUID=4fa11b1e-75e6-4210-9167-34e1769c0fe1, label "Label", version 26, min version 26, device 0/UUID=0a3643b7-c515-47f8-a0ea-91fc38d043d1, 1 devices (unclean)
+buffer	raw	testdata/upstream/bcachefs2.testfile	bcachefs, UUID=4fa11b1e-75e6-4210-9167-34e1769c0fe1, label "Label", version 26, min version 26, device 0/UUID=0a3643b7-c515-47f8-a0ea-91fc38d043d1, 1 devices (unclean)
+file	raw	testdata/upstream/bgcode.testfile	Binary G-code Version 1, CRC32 checksum
+buffer	raw	testdata/upstream/bgcode.testfile	Binary G-code Version 1, CRC32 checksum
+file	raw	testdata/upstream/cl8m8ocofedso.testfile	Audio file with ID3 version 2.4.0, contains: MPEG ADTS, layer III, v1, 192 kbps, 44.1 kHz, JntStereo
+buffer	raw	testdata/upstream/cl8m8ocofedso.testfile	Audio file with ID3 version 2.4.0, contains: MPEG ADTS, layer III, v1, 192 kbps, 44.1 kHz, JntStereo
+file	raw	testdata/upstream/cmd1.testfile	a /usr/bin/cmd1 script, ASCII text executable
+buffer	raw	testdata/upstream/cmd1.testfile	a /usr/bin/cmd1 script, ASCII text executable
+file	raw	testdata/upstream/cmd2.testfile	a /usr/bin/cmd2 script, ASCII text executable
+buffer	raw	testdata/upstream/cmd2.testfile	a /usr/bin/cmd2 script, ASCII text executable
+file	raw	testdata/upstream/cmd3.testfile	a /usr/bin/cmd3 script executable (binary data)
+buffer	raw	testdata/upstream/cmd3.testfile	a /usr/bin/cmd3 script executable (binary data)
+file	raw	testdata/upstream/cmd4.testfile	a /usr/bin/cmd4 script executable (binary data)
+buffer	raw	testdata/upstream/cmd4.testfile	a /usr/bin/cmd4 script executable (binary data)
+file	raw	testdata/upstream/dsd64-dff.testfile	DSDIFF audio bitstream data, 1 bit, mono, "DSD 64" 2822400 Hz, no compression, ID3 version 2.0.0
+buffer	raw	testdata/upstream/dsd64-dff.testfile	DSDIFF audio bitstream data, 1 bit, mono, "DSD 64" 2822400 Hz, no compression, ID3 version 2.0.0
+file	raw	testdata/upstream/dsd64-dsf.testfile	DSF audio bitstream data, 1 bit, mono, "DSD 64" 2822400 Hz, no compression, ID3 version 2.3.0
+buffer	raw	testdata/upstream/dsd64-dsf.testfile	DSF audio bitstream data, 1 bit, mono, "DSD 64" 2822400 Hz, no compression, ID3 version 2.3.0
+file	raw	testdata/upstream/efi-signature-list-sha256.testfile	EFI Signature List, SHA256, total size: 76 bytes
+buffer	raw	testdata/upstream/efi-signature-list-sha256.testfile	EFI Signature List, SHA256, total size: 76 bytes
+file	raw	testdata/upstream/escapevel.testfile	Zip data (MIME type "application/vnd.nz.gen.geek_central.ti5x"?)
+buffer	raw	testdata/upstream/escapevel.testfile	Zip data (MIME type "application/vnd.nz.gen.geek_central.ti5x"?)
+file	raw	testdata/upstream/ext4.testfile	Linux rev 1.0 ext4 filesystem data, UUID=d32bbb08-3a76-4510-a064-3045f887dbdf (extents) (64bit) (large files) (huge files)
+buffer	raw	testdata/upstream/ext4.testfile	Linux rev 1.0 ext4 filesystem data, UUID=d32bbb08-3a76-4510-a064-3045f887dbdf (extents) (64bit) (large files) (huge files)
+file	raw	testdata/upstream/fit-map-data.testfile	FIT Map data, unit id 65536, serial 3879446968, Sat May 31 10:00:34 2014, manufacturer 1 (garmin), product 1632, type 4 (Activity)
+buffer	raw	testdata/upstream/fit-map-data.testfile	FIT Map data, unit id 65536, serial 3879446968, Sat May 31 10:00:34 2014, manufacturer 1 (garmin), product 1632, type 4 (Activity)
+file	raw	testdata/upstream/gedcom.testfile	GEDCOM genealogy text version 5.5, ASCII text
+buffer	raw	testdata/upstream/gedcom.testfile	GEDCOM genealogy text version 5.5, ASCII text
+file	raw	testdata/upstream/gpkg-1-zst.testfile	Gentoo GLEP 78 (GPKG) binary package for "inkscape-1.2.1-r2-1" using zstd compression
+buffer	raw	testdata/upstream/gpkg-1-zst.testfile	Gentoo GLEP 78 (GPKG) binary package for "inkscape-1.2.1-r2-1" using zstd compression
+file	raw	testdata/upstream/hddrawcopytool.testfile	HDD Raw Copy Tool 1.10 - HD model: ST500DM0 02-1BD142 serial: 51D20233A7C0
+buffer	raw	testdata/upstream/hddrawcopytool.testfile	HDD Raw Copy Tool 1.10 - HD model: ST500DM0 02-1BD142 serial: 51D20233A7C0
+file	raw	testdata/upstream/hello-racket_rkt.testfile	Racket bytecode (version 8.5)
+buffer	raw	testdata/upstream/hello-racket_rkt.testfile	Racket bytecode (version 8.5)
+file	raw	testdata/upstream/issue311docx.testfile	Microsoft Word 2007+
+buffer	raw	testdata/upstream/issue311docx.testfile	Microsoft Word 2007+
+file	raw	testdata/upstream/issue359xlsx.testfile	Microsoft Excel 2007+
+buffer	raw	testdata/upstream/issue359xlsx.testfile	Microsoft Excel 2007+
+file	raw	testdata/upstream/jpeg-text.testfile	ASCII text, with no line terminators
+buffer	raw	testdata/upstream/jpeg-text.testfile	ASCII text, with no line terminators
+file	raw	testdata/upstream/json1.testfile	JSON text data
+buffer	raw	testdata/upstream/json1.testfile	JSON text data
+file	raw	testdata/upstream/json2.testfile	JSON text data
+buffer	raw	testdata/upstream/json2.testfile	JSON text data
+file	raw	testdata/upstream/json3.testfile	JSON text data
+buffer	raw	testdata/upstream/json3.testfile	JSON text data
+file	raw	testdata/upstream/json4.testfile	JSON text data
+buffer	raw	testdata/upstream/json4.testfile	JSON text data
+file	raw	testdata/upstream/json5.testfile	ASCII text
+buffer	raw	testdata/upstream/json5.testfile	ASCII text
+file	raw	testdata/upstream/json6.testfile	JSON text data
+buffer	raw	testdata/upstream/json6.testfile	JSON text data
+file	raw	testdata/upstream/json7.testfile	ASCII text
+buffer	raw	testdata/upstream/json7.testfile	ASCII text
+file	raw	testdata/upstream/json8.testfile	JSON text data
+buffer	raw	testdata/upstream/json8.testfile	JSON text data
+file	raw	testdata/upstream/jsonlines1.testfile	New Line Delimited JSON text data
+buffer	raw	testdata/upstream/jsonlines1.testfile	New Line Delimited JSON text data
+file	raw	testdata/upstream/keyman-0.testfile	Keyman Compiled Keyboard File version 0x1100 KMX+ Data
+buffer	raw	testdata/upstream/keyman-0.testfile	Keyman Compiled Keyboard File version 0x1100 KMX+ Data
+file	raw	testdata/upstream/keyman-1.testfile	Keyman Compiled Keyboard File version 0x600
+buffer	raw	testdata/upstream/keyman-1.testfile	Keyman Compiled Keyboard File version 0x600
+file	raw	testdata/upstream/keyman-2.testfile	Keyman Compiled Package File
+buffer	raw	testdata/upstream/keyman-2.testfile	Keyman Compiled Package File
+file	raw	testdata/upstream/matilde.arm.testfile	Adaptive Multi-Rate Codec (GSM telephony)
+buffer	raw	testdata/upstream/matilde.arm.testfile	Adaptive Multi-Rate Codec (GSM telephony)
+file	raw	testdata/upstream/multiple.testfile	ASCII text, with no line terminators
+buffer	raw	testdata/upstream/multiple.testfile	ASCII text, with no line terminators
+file	raw	testdata/upstream/osm.testfile	OpenStreetMap XML data, ASCII text
+buffer	raw	testdata/upstream/osm.testfile	OpenStreetMap XML data, ASCII text
+file	raw	testdata/upstream/pcjr.testfile	PCjr Cartridge image
+buffer	raw	testdata/upstream/pcjr.testfile	PCjr Cartridge image
+file	raw	testdata/upstream/pgp-binary-key-v2-phil.testfile	OpenPGP Public Key Version 2, Created Fri May 21 05:20:00 1993, RSA (Encrypt or Sign, 1024 bits); User ID; Signature; OpenPGP Certificate
+buffer	raw	testdata/upstream/pgp-binary-key-v2-phil.testfile	OpenPGP Public Key Version 2, Created Fri May 21 05:20:00 1993, RSA (Encrypt or Sign, 1024 bits); User ID; Signature; OpenPGP Certificate
+file	raw	testdata/upstream/pgp-binary-key-v3-lutz.testfile	OpenPGP Public Key Version 3, Created Mon Mar 17 11:14:30 1997, RSA (Encrypt or Sign, 1127 bits); User ID; Signature; OpenPGP Certificate
+buffer	raw	testdata/upstream/pgp-binary-key-v3-lutz.testfile	OpenPGP Public Key Version 3, Created Mon Mar 17 11:14:30 1997, RSA (Encrypt or Sign, 1127 bits); User ID; Signature; OpenPGP Certificate
+file	raw	testdata/upstream/pgp-binary-key-v4-dsa.testfile	OpenPGP Public Key Version 4, Created Mon Apr  7 22:23:01 1997, DSA (1024 bits); User ID; Signature; OpenPGP Certificate
+buffer	raw	testdata/upstream/pgp-binary-key-v4-dsa.testfile	OpenPGP Public Key Version 4, Created Mon Apr  7 22:23:01 1997, DSA (1024 bits); User ID; Signature; OpenPGP Certificate
+file	raw	testdata/upstream/pgp-binary-key-v4-ecc-no-userid-secret.testfile	OpenPGP Secret Key Version 4, Created Wed Aug 26 20:52:13 2020, EdDSA; Signature; Secret Subkey; OpenPGP Certificate
+buffer	raw	testdata/upstream/pgp-binary-key-v4-ecc-no-userid-secret.testfile	OpenPGP Secret Key Version 4, Created Wed Aug 26 20:52:13 2020, EdDSA; Signature; Secret Subkey; OpenPGP Certificate
+file	raw	testdata/upstream/pgp-binary-key-v4-ecc-secret-key.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 14:07:46 2020, EdDSA; User ID; Signature; OpenPGP Certificate
+buffer	raw	testdata/upstream/pgp-binary-key-v4-ecc-secret-key.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 14:07:46 2020, EdDSA; User ID; Signature; OpenPGP Certificate
+file	raw	testdata/upstream/pgp-binary-key-v4-rsa-key.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 14:05:57 2020, RSA (Encrypt or Sign, 3072 bits); User ID; Signature; OpenPGP Certificate
+buffer	raw	testdata/upstream/pgp-binary-key-v4-rsa-key.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 14:05:57 2020, RSA (Encrypt or Sign, 3072 bits); User ID; Signature; OpenPGP Certificate
+file	raw	testdata/upstream/pgp-binary-key-v4-rsa-no-userid-secret.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 20:13:52 2020, RSA (Encrypt or Sign, 3072 bits); Signature; Secret Subkey; OpenPGP Certificate
+buffer	raw	testdata/upstream/pgp-binary-key-v4-rsa-no-userid-secret.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 20:13:52 2020, RSA (Encrypt or Sign, 3072 bits); Signature; Secret Subkey; OpenPGP Certificate
+file	raw	testdata/upstream/pgp-binary-key-v4-rsa-secret-key.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 14:05:57 2020, RSA (Encrypt or Sign, 3072 bits); User ID; Signature; OpenPGP Certificate
+buffer	raw	testdata/upstream/pgp-binary-key-v4-rsa-secret-key.testfile	OpenPGP Secret Key Version 4, Created Sat Aug 22 14:05:57 2020, RSA (Encrypt or Sign, 3072 bits); User ID; Signature; OpenPGP Certificate
+file	raw	testdata/upstream/pnm1.testfile	Netpbm image data, size = 2 x 2, greymap, ASCII text
+buffer	raw	testdata/upstream/pnm1.testfile	Netpbm image data, size = 2 x 2, greymap, ASCII text
+file	raw	testdata/upstream/pnm2.testfile	Netpbm image data, size = 2 x 2, rawbits, greymap
+buffer	raw	testdata/upstream/pnm2.testfile	Netpbm image data, size = 2 x 2, rawbits, greymap
+file	raw	testdata/upstream/pnm3.testfile	Netpbm image data, size = 10 x 20, pixmap, ASCII text
+buffer	raw	testdata/upstream/pnm3.testfile	Netpbm image data, size = 10 x 20, pixmap, ASCII text
+file	raw	testdata/upstream/regex-eol.testfile	Ansible Vault, version 1.1, encryption AES256
+buffer	raw	testdata/upstream/regex-eol.testfile	Ansible Vault, version 1.1, encryption AES256
+file	raw	testdata/upstream/registry-pol.testfile	Group Policy Registry Policy, Version=1
+buffer	raw	testdata/upstream/registry-pol.testfile	Group Policy Registry Policy, Version=1
+file	raw	testdata/upstream/rpm-v3.0-bin-aarch64.testfile	RPM v3.0 bin AArch64
+buffer	raw	testdata/upstream/rpm-v3.0-bin-aarch64.testfile	RPM v3.0 bin AArch64
+file	raw	testdata/upstream/rpm-v3.0-bin-powerpc64.testfile	RPM v3.0 bin PowerPC64
+buffer	raw	testdata/upstream/rpm-v3.0-bin-powerpc64.testfile	RPM v3.0 bin PowerPC64
+file	raw	testdata/upstream/rpm-v3.0-bin-s390x.testfile	RPM v3.0 bin S/390x
+buffer	raw	testdata/upstream/rpm-v3.0-bin-s390x.testfile	RPM v3.0 bin S/390x
+file	raw	testdata/upstream/rpm-v3.0-bin-x86_64.testfile	RPM v3.0 bin i386/x86_64
+buffer	raw	testdata/upstream/rpm-v3.0-bin-x86_64.testfile	RPM v3.0 bin i386/x86_64
+file	raw	testdata/upstream/rpm-v3.0-src.testfile	RPM v3.0 src
+buffer	raw	testdata/upstream/rpm-v3.0-src.testfile	RPM v3.0 src
+file	raw	testdata/upstream/rtfd.testfile	Rich Text Format Directory
+buffer	raw	testdata/upstream/rtfd.testfile	Rich Text Format Directory
+file	raw	testdata/upstream/searchbug.testfile	ASCII text, with no line terminators
+buffer	raw	testdata/upstream/searchbug.testfile	ASCII text, with no line terminators
+file	raw	testdata/upstream/uf2.testfile	UF2 firmware image, family ESP32-S2, base address 00000000, 4829 total blocks
+buffer	raw	testdata/upstream/uf2.testfile	UF2 firmware image, family ESP32-S2, base address 00000000, 4829 total blocks
+file	raw	testdata/upstream/utf16xmlsvg.testfile	SVG Scalable Vector Graphics image, Unicode text, UTF-16, little-endian text
+buffer	raw	testdata/upstream/utf16xmlsvg.testfile	SVG Scalable Vector Graphics image, Unicode text, UTF-16, little-endian text
+file	raw	testdata/upstream/xclbin.testfile	AMD/Xilinx accelerator AXLF (xclbin) file, 46226070 bytes, created Fri Mar 25 00:51:37 2022, shell "xilinx_u55c_gen3x16_xdma_3_202210_1", uuid e106e953-cf90-4024-e075-282d1a7d820b, 11 sections
+buffer	raw	testdata/upstream/xclbin.testfile	AMD/Xilinx accelerator AXLF (xclbin) file, 46226070 bytes, created Fri Mar 25 00:51:37 2022, shell "xilinx_u55c_gen3x16_xdma_3_202210_1", uuid e106e953-cf90-4024-e075-282d1a7d820b, 11 sections
+file	raw	testdata/upstream/xilinx.testfile	Xilinx BIT data - from top_radium;UserID=0XFFFFFFFF;Version=2024.1 - for 7z010clg400 - built 2025/03/27(11:56:23) - data length 0x1fcb9c
+buffer	raw	testdata/upstream/xilinx.testfile	Xilinx BIT data - from top_radium;UserID=0XFFFFFFFF;Version=2024.1 - for 7z010clg400 - built 2025/03/27(11:56:23) - data length 0x1fcb9c
+file	raw	testdata/upstream/zstd-v0.2-FF.testfile	Zstandard compressed data (v0.2)
+buffer	raw	testdata/upstream/zstd-v0.2-FF.testfile	Zstandard compressed data (v0.2)
+file	raw	testdata/upstream/zstd-v0.3-FF.testfile	Zstandard compressed data (v0.3)
+buffer	raw	testdata/upstream/zstd-v0.3-FF.testfile	Zstandard compressed data (v0.3)
+file	raw	testdata/upstream/zstd-v0.4-FF.testfile	Zstandard compressed data (v0.4)
+buffer	raw	testdata/upstream/zstd-v0.4-FF.testfile	Zstandard compressed data (v0.4)
+file	raw	testdata/upstream/zstd-v0.5-FF.testfile	Zstandard compressed data (v0.5)
+buffer	raw	testdata/upstream/zstd-v0.5-FF.testfile	Zstandard compressed data (v0.5)
+file	raw	testdata/upstream/zstd-v0.6-FF.testfile	Zstandard compressed data (v0.6)
+buffer	raw	testdata/upstream/zstd-v0.6-FF.testfile	Zstandard compressed data (v0.6)
+file	raw	testdata/upstream/zstd-v0.7-21.testfile	Zstandard compressed data (v0.7), Dictionary ID: 1
+buffer	raw	testdata/upstream/zstd-v0.7-21.testfile	Zstandard compressed data (v0.7), Dictionary ID: 1
+file	raw	testdata/upstream/zstd-v0.7-22.testfile	Zstandard compressed data (v0.7), Dictionary ID: 513
+buffer	raw	testdata/upstream/zstd-v0.7-22.testfile	Zstandard compressed data (v0.7), Dictionary ID: 513
+file	raw	testdata/upstream/zstd-v0.8-01.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 2
+buffer	raw	testdata/upstream/zstd-v0.8-01.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 2
+file	raw	testdata/upstream/zstd-v0.8-02.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 770
+buffer	raw	testdata/upstream/zstd-v0.8-02.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 770
+file	raw	testdata/upstream/zstd-v0.8-03.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 84148994
+buffer	raw	testdata/upstream/zstd-v0.8-03.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 84148994
+file	raw	testdata/upstream/zstd-v0.8-16.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 770
+buffer	raw	testdata/upstream/zstd-v0.8-16.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 770
+file	raw	testdata/upstream/zstd-v0.8-20.testfile	Zstandard compressed data (v0.8+), Dictionary ID: None
+buffer	raw	testdata/upstream/zstd-v0.8-20.testfile	Zstandard compressed data (v0.8+), Dictionary ID: None
+file	raw	testdata/upstream/zstd-v0.8-21.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 1
+buffer	raw	testdata/upstream/zstd-v0.8-21.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 1
+file	raw	testdata/upstream/zstd-v0.8-22.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 513
+buffer	raw	testdata/upstream/zstd-v0.8-22.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 513
+file	raw	testdata/upstream/zstd-v0.8-23.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 67305985
+buffer	raw	testdata/upstream/zstd-v0.8-23.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 67305985
+file	raw	testdata/upstream/zstd-v0.8-F4.testfile	Zstandard compressed data (v0.8+), Dictionary ID: None
+buffer	raw	testdata/upstream/zstd-v0.8-F4.testfile	Zstandard compressed data (v0.8+), Dictionary ID: None
+file	raw	testdata/upstream/zstd-v0.8-FF.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 67305985
+buffer	raw	testdata/upstream/zstd-v0.8-FF.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 67305985
