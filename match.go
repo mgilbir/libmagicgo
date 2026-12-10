@@ -25,6 +25,9 @@ type buffer struct {
 	elen    int // -1: bad
 	filled  bool
 	mode    uint32
+	// truncated is set when fbuf is known not to hold all of the data:
+	// the source had more than the bytes limit.
+	truncated bool
 }
 
 const badSize = -1

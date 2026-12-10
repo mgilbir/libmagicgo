@@ -5,7 +5,6 @@ package magic
 
 import (
 	"bufio"
-	"bytes"
 	"fmt"
 	"io"
 	"math"
@@ -1373,11 +1372,4 @@ func checkFormatType(ptr string, typ uint8) (string, bool) {
 		return "not valid", false
 	}
 	return "not valid", false
-}
-
-// readAll is a helper for loading magic from an io.Reader.
-func readAll(r io.Reader) ([]byte, error) {
-	var b bytes.Buffer
-	_, err := b.ReadFrom(r)
-	return b.Bytes(), err
 }
