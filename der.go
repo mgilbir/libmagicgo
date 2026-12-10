@@ -66,13 +66,13 @@ func derGetLength(c []byte, p *int, l int) uint32 {
 	if oneByte {
 		return uint32(digits)
 	}
+	// The length accumulates in a 64-bit size_t upstream and is not
+	// checked while it does, so bytes shifted out at the top are lost.
+	// 64 bits are used on every platform to keep the result the same.
 	var n uint64
 	for i := 0; i < digits; i++ {
 		n = n<<8 | uint64(c[*p])
 		*p++
-		if n > 1<<40 {
-			return derBad
-		}
 	}
 	if n > uint64(^uint32(0))-uint64(*p) || uint64(*p)+n > uint64(l) {
 		return derBad

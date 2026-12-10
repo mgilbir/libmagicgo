@@ -300,9 +300,3 @@ func (m *entry) setStrRange(v uint32) {
 func (m *entry) setStrFlags(v uint32) {
 	m.u = m.u&0xffffffff | uint64(v)<<32
 }
-
-// set is a sorted list of entries: top-level entries each followed by their
-// continuations.
-type set struct {
-	entries []*entry
-}

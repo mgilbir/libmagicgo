@@ -8,7 +8,6 @@ import (
 	"encoding/binary"
 	"math"
 	"sort"
-	"unicode/utf8"
 )
 
 func nonmagic(str []byte) int {
@@ -242,5 +241,3 @@ func finalize(entries []*magicEntry) []*entry {
 	}
 	return out
 }
-
-var _ = utf8.RuneError

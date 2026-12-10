@@ -7,7 +7,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/binary"
-	"errors"
 	"fmt"
 	"math"
 	"strings"
@@ -127,8 +126,6 @@ func (ms *matchState) tick() bool {
 	ms.ticks++
 	return ms.ticks&0x3f == 0 && ms.cancelled()
 }
-
-var errHad = errors.New("magic: error")
 
 func (ms *matchState) printf(s string) {
 	if ms.outErr {
@@ -744,7 +741,8 @@ func (ms *matchState) moffset(m *entry, nbytes int, offset int, op *int32) int {
 	default:
 		o = 0
 	}
-	if uint64(uint32(o)) > uint64(nbytes) || o < 0 && uint64(uint32(o)) > uint64(nbytes) {
+	// CAST(size_t, o) > nbytes: a negative offset is out of range too.
+	if o < 0 || int64(o) > int64(nbytes) {
 		return -1
 	}
 	*op = o
@@ -961,7 +959,7 @@ func le64(p []byte) uint64 { return binary.LittleEndian.Uint64(p) }
 
 // mconvert converts the byte order of the value and applies the mask.
 func (ms *matchState) mconvert(m *entry, flip bool) bool {
-	ok := true
+	var ok bool
 	switch cvtFlip(m.typ, flip) {
 	case typeByte:
 		ok = ms.cvt8(m)

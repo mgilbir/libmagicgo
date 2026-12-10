@@ -85,7 +85,9 @@ func tarType(buf []byte) int {
 	name := hdr[tarNameOff : tarNameOff+tarNameLen]
 	for i, c := range name {
 		if c == 0 {
-			if i >= len(gpkgMatch) && string(name[i-len(gpkgMatch):i]) == gpkgMatch {
+			// sizeof(gpkg_match) counts the terminator, so the name
+			// has to be longer than the suffix alone.
+			if i > len(gpkgMatch) && string(name[i-len(gpkgMatch):i]) == gpkgMatch {
 				return 0
 			}
 			break

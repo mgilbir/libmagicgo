@@ -92,7 +92,6 @@ func (ms *matchState) ascmagicWithEncoding(b *buffer, ubuf []rune, code, ftype s
 	if nbytes <= 1 {
 		return 0
 	}
-	rv := -1
 	if len(ubuf) > 0 && ms.flags&NoCheckSoft == 0 {
 		u8, ok := encodeUTF8(ubuf)
 		if !ok {
@@ -100,7 +99,7 @@ func (ms *matchState) ascmagicWithEncoding(b *buffer, ubuf []rune, code, ftype s
 		}
 		bb := &buffer{fbuf: u8, hasFile: b.hasFile, regular: b.regular,
 			size: int64(len(u8)), mode: b.mode}
-		rv = ms.softmagic(bb, flagTextTest, text)
+		rv := ms.softmagic(bb, flagTextTest, text)
 		if rv == 0 {
 			rv = -1
 		} else {
