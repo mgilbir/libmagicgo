@@ -3,6 +3,12 @@
 Behaviour changes are marked **Changed**. Differences from libmagic are
 listed in [docs/compatibility.md](docs/compatibility.md).
 
+## Unreleased
+
+- Documentation split into a short README and pages under `docs/`; the
+  package reference says what a result and an error look like.
+- The diagrams and the links in the documentation are checked in CI.
+
 ## v0.1.0 — 2026-12-10
 
 First release. Magic database of file 5.48.

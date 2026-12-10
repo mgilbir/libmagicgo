@@ -82,6 +82,8 @@ jobs:
         run: go mod tidy -diff
       - name: diagrams
         run: python3 scripts/docs/diagrams.py --check
+      - name: links and paths in the documentation
+        run: python3 scripts/docs/links.py
       - name: no cgo
         run: CGO_ENABLED=0 go build ./...
       - name: vet other platforms
