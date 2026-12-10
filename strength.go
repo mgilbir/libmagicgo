@@ -161,9 +161,16 @@ func sortKey(m *entry) []byte {
 	return b
 }
 
-// setTestType marks the top-level entry mstart as a text and/or binary test
-// based on the entry m (mstart itself or one of its continuations).
-func setTestType(mstart, m *entry) {
+// setTestType marks the top-level entry m as a text and/or binary test
+// (set_test_type()).
+//
+// Only the top-level line decides. Upstream's set_text_binary() looks as if
+// it also visited continuation lines, but it walks top-level entries, so its
+// loop body runs exactly once per entry. Continuations must not take part:
+// a numeric continuation under a text search would turn the entry into a
+// binary test as well, and the entry would then match in both passes.
+func setTestType(m *entry) {
+	mstart := m
 	switch m.typ {
 	case typeByte, typeShort, typeLong, typeDate, typeBeshort, typeBelong,
 		typeBedate, typeLeshort, typeLelong, typeLedate, typeLdate, typeBeldate,
@@ -208,9 +215,7 @@ func looksUTF8Pattern(s []byte) bool {
 // finalize sorts the entries of a parsed set and flattens them.
 func finalize(entries []*magicEntry) []*entry {
 	for _, me := range entries {
-		for _, m := range me.mp {
-			setTestType(me.mp[0], m)
-		}
+		setTestType(me.mp[0])
 	}
 	type keyed struct {
 		me       *magicEntry

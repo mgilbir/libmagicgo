@@ -108,6 +108,18 @@ libzstd and lzlib, with GNU `gzip` and `lz4` installed.
 
 ### Comparing with upstream
 
+`TestGolden` compares the package with results recorded from the C libmagic
+for every file in `testdata/upstream` and `testdata/regress`, under ten flag
+sets, through both `File` and `Buffer`. The recorded results live in
+`testdata/golden/results.tsv`, so the test needs no C toolchain. To record
+them again (after `make update-magic`, or after adding a file to
+`testdata/regress`) you need a C compiler and a libmagic of the version in
+`magic/VERSION`:
+
+```
+LIBMAGIC_PREFIX="$(brew --prefix libmagic)" make golden
+```
+
 `TestUpstreamDiff` runs an upstream `file` binary and this package on a list
 of files and reports every difference. It is skipped unless configured:
 
