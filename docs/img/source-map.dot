@@ -1,0 +1,28 @@
+digraph G {
+  rankdir=TB;
+  graph [fontname="Helvetica", nodesep=0.3, ranksep=0.45];
+  node [fontname="Helvetica", fontsize=11, margin="0.12,0.06"];
+  edge [fontname="Helvetica", fontsize=10];
+  API [shape=box, label="magic.go\noptions, New, File / Buffer / Reader, the lookup"];
+  FS [shape=box, label="fsmagic.go, open_*.go, devnum_*.go\nfile system objects"];
+  SOFT [shape=box, label="match.go\ndatabase matching"];
+  LOAD [shape=box, label="parse.go, strength.go, types.go\nmagic(5) parser and ordering"];
+  ENC [shape=box, label="encoding.go, ascmagic.go\ntext and encodings"];
+  Z [shape=box, label="compress.go\ninflate.go, lzmadec.go, klauspost zstd"];
+  FMT [shape=box, label="tar.go, json.go, csv.go, simh.go"];
+  CDF [shape=box, label="cdf.go, readcdf.go"];
+  ELF [shape=box, label="elf.go"];
+  RX [shape=box, label="regex.go, der.go"];
+  PR [shape=box, label="print.go, cutil.go\nC printf and ctype emulation"];
+  API -> FS;
+  API -> SOFT;
+  API -> LOAD;
+  API -> ENC;
+  API -> Z;
+  API -> FMT;
+  API -> CDF;
+  API -> ELF;
+  SOFT -> RX;
+  SOFT -> PR;
+  LOAD -> RX;
+}

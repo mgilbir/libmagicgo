@@ -1,0 +1,38 @@
+digraph G {
+  rankdir=TB;
+  graph [fontname="Helvetica", nodesep=0.3, ranksep=0.45];
+  node [fontname="Helvetica", fontsize=11, margin="0.12,0.06"];
+  edge [fontname="Helvetica", fontsize=10];
+  N [shape=box, label="New(options...)"];
+  V [shape=diamond, label="options valid?"];
+  E0 [shape=box, label="error: magic: ... must be positive"];
+  S [shape=diamond, label="any magic source given?"];
+  EMB [shape=box, label="embedded database\nparsed once per process, about 20 ms"];
+  L [shape=box, label="for each source, in option order"];
+  K [shape=diamond, label="kind"];
+  P1 [shape=box, label="file, or every regular file\nof a directory, sorted by name"];
+  P2 [shape=box, label="bytes in memory"];
+  E1 [shape=box, label="error wrapping the OS error"];
+  PA [shape=box, label="parse magic(5) text"];
+  E3 [shape=box, label="LoadError listing each ParseError"];
+  DB [shape=box, label="one database per source,\nentries ordered by strength"];
+  DBS [shape=box, label="databases consulted in option order;\nnamed entries: first definition wins"];
+  M [shape=box, label="Magic: immutable, shareable"];
+  N -> V;
+  V -> E0 [label="no"];
+  V -> S [label="yes"];
+  S -> EMB [label="no"];
+  S -> L [label="yes"];
+  L -> K;
+  K -> EMB [label="WithDefaultMagic"];
+  K -> P1 [label="WithMagicFiles / WithMagicFS"];
+  K -> P2 [label="WithMagicData"];
+  P1 -> E1 [label="path missing or unreadable"];
+  P1 -> PA;
+  P2 -> PA;
+  PA -> E3 [label="invalid line, read error, or compiled .mgc"];
+  PA -> DB;
+  EMB -> DBS;
+  DB -> DBS;
+  DBS -> M;
+}

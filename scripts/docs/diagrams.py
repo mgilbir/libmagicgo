@@ -31,6 +31,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 # file -> names of its diagrams, in order.
 SOURCES = {
+    "docs/architecture.md": ["lookup", "file-access", "loading", "source-map"],
     "CONTRIBUTING.md": ["reference-workflow"],
 }
 
