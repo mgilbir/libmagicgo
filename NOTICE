@@ -1,0 +1,27 @@
+libmagicgo
+==========
+
+This product includes data and software derived from the file(1) project
+(https://github.com/file/file):
+
+  Copyright (c) Ian F. Darwin 1986, 1987, 1989, 1990, 1991, 1992, 1994, 1995.
+  Software written by Ian F. Darwin and others;
+  maintained 1994- Christos Zoulas.
+
+- magic/Magdir: the magic(5) database, copied verbatim.
+- testdata/upstream: the upstream test corpus, copied verbatim.
+- The Go sources implementing the magic engine follow the behaviour of
+  apprentice.c, softmagic.c, funcs.c, print.c, encoding.c, ascmagic.c and
+  fsmagic.c. Files that are direct ports (der.go, json.go, csv.go, tar.go,
+  simh.go, the CDF and ELF readers, compress.go) name their upstream source
+  in their header. inflate.go and lzmadec.go are new decoders written to
+  behave like zlib and liblzma/lzlib as upstream uses them.
+
+These parts are distributed under the upstream license, reproduced in
+magic/COPYING.
+
+Third-party Go modules have their own licenses:
+
+- github.com/klauspost/compress (zstd): BSD 3-Clause, Copyright (c) 2012
+  The Go Authors and (c) 2019 Klaus Post; zstd/internal/xxhash: MIT,
+  Copyright (c) 2016 Caleb Spare.
