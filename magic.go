@@ -727,7 +727,7 @@ func errText(err error) string {
 	if errors.As(err, &pe) {
 		err = pe.Err
 	}
-	s := err.Error()
+	s := osErrText(err)
 	if s == "" {
 		return s
 	}
