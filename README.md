@@ -151,6 +151,9 @@ it, not by numbers found inside it:
   hundred reads; a file built to need more is described up to the point
   where the allowance ran out, followed by `can't read elf section at N`.
   libmagic has no such allowance and keeps reading.
+- With `Compress`, decoding stops at `WithBytesMax` bytes of output, and
+  time and memory stay proportional to the input and that limit whatever
+  sizes the headers claim.
 - The description is at most 1 MiB.
 
 The context variants (`FileContext`, ...) put a time limit on top.

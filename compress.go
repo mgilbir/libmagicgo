@@ -63,14 +63,11 @@ type zInput struct {
 }
 
 // zComplete reports whether b holds all of the input, which is what the
-// emulated external programs would read. Data from a regular file is
-// incomplete when the file is larger than what was read; anything else is
-// taken to be complete.
-//
-// TODO(C13): Buffer and Reader can truncate their data to bytesMax; once
-// buffer records that, return false for it here too.
+// emulated external programs would read. It does not when a regular file
+// is larger than what was read of it, or when the source was cut at the
+// read limit (a Reader, a pipe, a device).
 func zComplete(b *buffer) bool {
-	return !(b.hasFile && b.regular && int64(len(b.fbuf)) < b.size)
+	return !b.truncated && !(b.hasFile && b.regular && int64(len(b.fbuf)) < b.size)
 }
 
 var zMethods []zMethod

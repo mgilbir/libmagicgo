@@ -1,15 +1,19 @@
 package magic
 
 import (
+	"archive/zip"
 	"bytes"
 	"compress/bzip2"
 	"compress/flate"
+	"compress/gzip"
 	"encoding/binary"
 	"encoding/hex"
 	"fmt"
 	"hash/crc32"
 	"io"
 	"math"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -495,6 +499,60 @@ func TestCompressWithFlags(t *testing.T) {
 			if got, err := m.Buffer(d.data); err != nil || got != d.want {
 				t.Errorf("flags %#x, %s:\n got: %q (%v)\nwant: %q", c.flags, d.name, got, err, d.want)
 			}
+		}
+	}
+}
+
+// Data cut at the read limit is incomplete whichever way it arrived: a
+// Reader gives the result File gives for the same bytes and the same
+// limit, not the error a complete but damaged stream would get.
+func TestCompressTruncatedReaderMatchesFile(t *testing.T) {
+	payload := bytes.Repeat([]byte("The quick brown fox jumps over the lazy dog.\n"), 4000)
+
+	var zipBuf bytes.Buffer
+	zw := zip.NewWriter(&zipBuf)
+	// CreateRaw writes the sizes in the local header, as gzip needs them.
+	w, err := zw.CreateRaw(&zip.FileHeader{
+		Name: "fox.txt", Method: zip.Store, CRC32: crc32.ChecksumIEEE(payload),
+		CompressedSize64: uint64(len(payload)), UncompressedSize64: uint64(len(payload)),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.Write(payload)
+	zw.Close()
+
+	var gzBuf bytes.Buffer
+	gw, _ := gzip.NewWriterLevel(&gzBuf, gzip.NoCompression)
+	gw.Write(payload)
+	gw.Close()
+
+	const limit = 16 << 10
+	m, err := New(WithFlags(Compress), WithBytesMax(limit))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, data := range map[string][]byte{"zip": zipBuf.Bytes(), "gzip": gzBuf.Bytes()} {
+		if len(data) <= limit {
+			t.Fatalf("%s: test data fits in the limit", name)
+		}
+		path := filepath.Join(t.TempDir(), name)
+		if err := os.WriteFile(path, data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		fromFile, err := m.File(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fromReader, err := m.Reader(bytes.NewReader(data))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if fromReader != fromFile {
+			t.Errorf("%s:\n reader: %q\n file:   %q", name, fromReader, fromFile)
+		}
+		if strings.Contains(fromReader, "ERROR") {
+			t.Errorf("%s: cut input reported as an error: %q", name, fromReader)
 		}
 	}
 }
