@@ -5,10 +5,12 @@ package magic
 
 import (
 	"bufio"
+	"bytes"
 	"fmt"
 	"io"
 	"math"
 	"path"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -21,8 +23,9 @@ type magicEntry struct {
 // ParseError describes a problem in a magic file.
 type ParseError struct {
 	File string
-	Line int
+	Line int // 0 if the problem is not tied to a line
 	Msg  string
+	Err  error // underlying error, if any (for example a read error)
 }
 
 func (e *ParseError) Error() string {
@@ -31,6 +34,9 @@ func (e *ParseError) Error() string {
 	}
 	return fmt.Sprintf("%s: %s", e.File, e.Msg)
 }
+
+// Unwrap returns the underlying error, if any.
+func (e *ParseError) Unwrap() error { return e.Err }
 
 // loader parses magic files into a database.
 type loader struct {
@@ -43,21 +49,43 @@ type loader struct {
 
 	lastContLevel uint32
 	lastCond      []uint8
+
+	// The most recent warning and its line, so that the error for a
+	// rejected line can say why it was rejected.
+	lastWarn     string
+	lastWarnLine int
 }
 
 func (l *loader) warn(format string, args ...any) {
-	l.warnings = append(l.warnings, &ParseError{File: l.file, Line: l.line, Msg: fmt.Sprintf(format, args...)})
+	msg := fmt.Sprintf(format, args...)
+	l.warnings = append(l.warnings, &ParseError{File: l.file, Line: l.line, Msg: msg})
+	l.lastWarn, l.lastWarnLine = msg, l.line
 }
 
 func (l *loader) error(format string, args ...any) {
 	l.errs = append(l.errs, &ParseError{File: l.file, Line: l.line, Msg: fmt.Sprintf(format, args...)})
 }
 
+// The first bytes of a compiled magic database (MAGICNO in file.h), in
+// either byte order.
+var mgcMagic = [2][]byte{{0x1c, 0x04, 0x1e, 0xf1}, {0xf1, 0x1e, 0x04, 0x1c}}
+
 // loadFile parses one magic file.
 func (l *loader) loadFile(name string, r io.Reader) {
 	l.file = name
-	base := path.Base(name)
+	l.line = 0
+	l.lastWarnLine = 0
+	base := path.Base(filepath.ToSlash(name))
 	br := bufio.NewReaderSize(r, 64*1024)
+
+	// A compiled database is what libmagic users pass around. Parsing it
+	// as text would produce one meaningless error per "line".
+	if head, _ := br.Peek(4); bytes.Equal(head, mgcMagic[0]) || bytes.Equal(head, mgcMagic[1]) {
+		l.errs = append(l.errs, &ParseError{File: name, Msg: "this is a compiled magic database (magic.mgc), " +
+			"which is not supported; use the magic source files it was compiled from"})
+		return
+	}
+
 	var me *magicEntry
 	add := func() {
 		if me != nil {
@@ -69,10 +97,16 @@ func (l *loader) loadFile(name string, r io.Reader) {
 		}
 		me = nil
 	}
-	l.line = 0
 	for {
 		raw, err := br.ReadString('\n')
-		if len(raw) == 0 && err != nil {
+		if err != nil && err != io.EOF {
+			// A database cut short by a read error must not load:
+			// the missing entries would silently never match.
+			l.errs = append(l.errs, &ParseError{File: name, Line: l.line + 1,
+				Msg: "read error: " + err.Error(), Err: err})
+			break
+		}
+		if len(raw) == 0 {
 			break
 		}
 		l.line++
@@ -100,7 +134,7 @@ func (l *loader) loadFile(name string, r io.Reader) {
 			goto again
 		default:
 		}
-		if err != nil {
+		if err == io.EOF {
 			break
 		}
 	}
@@ -663,7 +697,11 @@ func (l *loader) parse(me *magicEntry, nme **magicEntry, line, base string) int 
 // parsed line in place for continuation lines, and drops a new top-level
 // entry.
 func (l *loader) fail(me *magicEntry, nme **magicEntry, contLevel uint32) int {
-	l.error("invalid magic line")
+	if l.lastWarnLine == l.line && l.lastWarn != "" {
+		l.error("invalid magic line: %s", l.lastWarn)
+	} else {
+		l.error("invalid magic line")
+	}
 	if contLevel != 0 && me != nil {
 		me.mp = me.mp[:len(me.mp)-1]
 	} else {
