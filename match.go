@@ -5,6 +5,7 @@ package magic
 
 import (
 	"bytes"
+	"context"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -98,6 +99,33 @@ type matchState struct {
 	li []levelInfo
 
 	mode uint32
+
+	// done is closed when the lookup is cancelled (nil if it cannot be).
+	ctx   context.Context
+	done  <-chan struct{}
+	ticks uint
+}
+
+// cancelled reports whether the lookup has been cancelled, and records the
+// reason as the error of the lookup the first time it has.
+func (ms *matchState) cancelled() bool {
+	if ms.done == nil {
+		return false
+	}
+	select {
+	case <-ms.done:
+		ms.setErr(context.Cause(ms.ctx))
+		return true
+	default:
+		return false
+	}
+}
+
+// tick is called from loops whose length depends on the input or on the
+// size of the database. It checks for cancellation once in a while.
+func (ms *matchState) tick() bool {
+	ms.ticks++
+	return ms.ticks&0x3f == 0 && ms.cancelled()
 }
 
 var errHad = errors.New("magic: error")
@@ -201,6 +229,9 @@ func (ms *matchState) match(magic []*entry, b *buffer, offset int, mode uint16,
 
 	nmagic := len(magic)
 	for magindex := 0; magindex < nmagic; magindex++ {
+		if ms.tick() {
+			return -1
+		}
 		m := magic[magindex]
 		flush := false
 
@@ -1760,6 +1791,9 @@ func (ms *matchState) magiccheck(m *entry) int {
 			break
 		}
 		for idx := 0; m.strRange() == 0 || idx < int(m.strRange()); idx++ {
+			if ms.tick() {
+				return -1
+			}
 			if slen+idx > ms.search.sLen {
 				v = 1
 				break

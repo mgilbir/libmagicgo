@@ -12,6 +12,7 @@ import magic "github.com/mgilbir/libmagicgo"
 
 desc, err := magic.IdentifyFile("photo.jpg")   // "JPEG image data, JFIF standard 1.01, ..."
 mime, err := magic.MIMEType(data)              // "image/png"
+mime, err = magic.MIMETypeFile("photo.jpg")    // "image/jpeg"
 
 m, err := magic.New(magic.WithFlags(magic.Mime))
 s, err := m.File("notes.txt")                  // "text/plain; charset=us-ascii"
@@ -24,11 +25,24 @@ embedded database is parsed once on first use, which takes about 20 ms.
 
 | Option | Purpose |
 | --- | --- |
-| `WithFlags(f)` | `Continue` (`-k`), `MimeType`, `MimeEncoding`, `Mime`, `Extension`, `Apple`, `Raw`, `Symlink`, `Devices`, `Error`, `Compress` (`-z`), `CompressTransp` (`-Z`), `NoCheck*` |
-| `WithMagicFiles(paths...)` | use magic files or directories instead of the embedded database |
+| `WithFlags(f)` | `Continue` (`-k`), `MimeType`, `MimeEncoding`, `Mime`, `Extension`, `Apple`, `Raw`, `Symlink`, `Devices`, `Error`, `Compress` (`-z`), `CompressTransp` (`-Z`), `NoCheck*`. The values are libmagic's `MAGIC_*` values. |
+| `WithMagicFiles(paths...)` | use magic source files or directories instead of the embedded database |
 | `WithMagicFS(fsys, root)` / `WithMagicData(name, data)` | load magic from an `fs.FS` or from memory |
-| `WithBytesMax(n)` | how much of a file to examine (default 7 MiB, like libmagic) |
+| `WithDefaultMagic()` | use the embedded database together with your own magic; the order of the options is the order of precedence |
+| `WithBytesMax(n)` | how much of a file `File` and `Reader` read (default 7 MiB, like libmagic) |
+| `WithIndirectMax(n)`, `WithNameMax(n)`, `WithRegexMax(n)` | libmagic's `indir`, `name` and `regex` parameters |
 | `WithLocation(loc)` | time zone for local-time date types |
+
+Magic is loaded from source files in the magic(5) text format. Compiled
+databases (`magic.mgc`) are not supported and are rejected with an error
+that says so. A magic file with an invalid line fails to load, as in
+libmagic; the returned `*LoadError` lists each line with the reason.
+
+`FileContext`, `BufferContext` and `ReaderContext` take a
+`context.Context`. Cancellation is checked between the steps of a lookup
+and while the database is matched.
+
+The package is named `magic`; its import path ends in `libmagicgo`.
 
 ## Magic database
 
