@@ -129,6 +129,23 @@ libzstd and lzlib, with GNU `gzip` and `lz4` installed.
   descriptor for data beyond that point, so very large OLE2 files may be
   described less fully.
 
+### Untrusted files
+
+The work done for one file is bounded by the size of what is read from
+it, not by numbers found inside it:
+
+- `File` and `Reader` read at most `WithBytesMax` bytes.
+- CDF (OLE2) analysis allocates at most 24 times the bytes it is given
+  plus 64 KiB.
+- ELF analysis reads at most 8 MiB from the file in at most 131,072
+  reads, and allocates a fixed few KiB. A real binary needs a few
+  hundred reads; a file built to need more is described up to the point
+  where the allowance ran out, followed by `can't read elf section at N`.
+  libmagic has no such allowance and keeps reading.
+- The description is at most 1 MiB.
+
+The context variants (`FileContext`, ...) put a time limit on top.
+
 ### File, Buffer and Reader
 
 The three entry points follow `magic_file` and `magic_buffer`, including
