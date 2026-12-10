@@ -1,3 +1,5 @@
+file	default	testdata/regress/a2r-nonascii.testfile	Applesauce A2R 2.x Disk Image, 5.25\\342\\200\\263 SS 40trk, write protected, 
+buffer	default	testdata/regress/a2r-nonascii.testfile	Applesauce A2R 2.x Disk Image, 5.25\\342\\200\\263 SS 40trk, write protected, 
 file	default	testdata/regress/csv.testfile	CSV ASCII text
 buffer	default	testdata/regress/csv.testfile	CSV ASCII text
 file	default	testdata/regress/html-mentions-pdf.testfile	PDF document, version 1.3, ASCII text
@@ -190,6 +192,8 @@ file	default	testdata/upstream/zstd-v0.8-F4.testfile	Zstandard compressed data (
 buffer	default	testdata/upstream/zstd-v0.8-F4.testfile	Zstandard compressed data (v0.8+), Dictionary ID: None
 file	default	testdata/upstream/zstd-v0.8-FF.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 67305985
 buffer	default	testdata/upstream/zstd-v0.8-FF.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 67305985
+file	mime	testdata/regress/a2r-nonascii.testfile	application/octet-stream; charset=binary
+buffer	mime	testdata/regress/a2r-nonascii.testfile	application/octet-stream; charset=binary
 file	mime	testdata/regress/csv.testfile	text/csv; charset=us-ascii
 buffer	mime	testdata/regress/csv.testfile	text/csv; charset=us-ascii
 file	mime	testdata/regress/html-mentions-pdf.testfile	application/pdf; charset=us-ascii
@@ -382,6 +386,8 @@ file	mime	testdata/upstream/zstd-v0.8-F4.testfile	application/zstd; charset=bina
 buffer	mime	testdata/upstream/zstd-v0.8-F4.testfile	application/zstd; charset=binary
 file	mime	testdata/upstream/zstd-v0.8-FF.testfile	application/zstd; charset=binary
 buffer	mime	testdata/upstream/zstd-v0.8-FF.testfile	application/zstd; charset=binary
+file	mime-type	testdata/regress/a2r-nonascii.testfile	application/octet-stream
+buffer	mime-type	testdata/regress/a2r-nonascii.testfile	application/octet-stream
 file	mime-type	testdata/regress/csv.testfile	text/csv
 buffer	mime-type	testdata/regress/csv.testfile	text/csv
 file	mime-type	testdata/regress/html-mentions-pdf.testfile	application/pdf
@@ -574,6 +580,8 @@ file	mime-type	testdata/upstream/zstd-v0.8-F4.testfile	application/zstd
 buffer	mime-type	testdata/upstream/zstd-v0.8-F4.testfile	application/zstd
 file	mime-type	testdata/upstream/zstd-v0.8-FF.testfile	application/zstd
 buffer	mime-type	testdata/upstream/zstd-v0.8-FF.testfile	application/zstd
+file	mime-encoding	testdata/regress/a2r-nonascii.testfile	binary
+buffer	mime-encoding	testdata/regress/a2r-nonascii.testfile	binary
 file	mime-encoding	testdata/regress/csv.testfile	us-ascii
 buffer	mime-encoding	testdata/regress/csv.testfile	us-ascii
 file	mime-encoding	testdata/regress/html-mentions-pdf.testfile	us-ascii
@@ -766,6 +774,8 @@ file	mime-encoding	testdata/upstream/zstd-v0.8-F4.testfile	binary
 buffer	mime-encoding	testdata/upstream/zstd-v0.8-F4.testfile	binary
 file	mime-encoding	testdata/upstream/zstd-v0.8-FF.testfile	binary
 buffer	mime-encoding	testdata/upstream/zstd-v0.8-FF.testfile	binary
+file	extension	testdata/regress/a2r-nonascii.testfile	???
+buffer	extension	testdata/regress/a2r-nonascii.testfile	???
 file	extension	testdata/regress/csv.testfile	???
 buffer	extension	testdata/regress/csv.testfile	???
 file	extension	testdata/regress/html-mentions-pdf.testfile	pdf
@@ -958,6 +968,8 @@ file	extension	testdata/upstream/zstd-v0.8-F4.testfile	zst
 buffer	extension	testdata/upstream/zstd-v0.8-F4.testfile	zst
 file	extension	testdata/upstream/zstd-v0.8-FF.testfile	zst
 buffer	extension	testdata/upstream/zstd-v0.8-FF.testfile	zst
+file	apple	testdata/regress/a2r-nonascii.testfile	UNKNUNKN
+buffer	apple	testdata/regress/a2r-nonascii.testfile	UNKNUNKN
 file	apple	testdata/regress/csv.testfile	UNKNUNKN
 buffer	apple	testdata/regress/csv.testfile	UNKNUNKN
 file	apple	testdata/regress/html-mentions-pdf.testfile	UNKNUNKN
@@ -1150,6 +1162,8 @@ file	apple	testdata/upstream/zstd-v0.8-F4.testfile	UNKNUNKN
 buffer	apple	testdata/upstream/zstd-v0.8-F4.testfile	UNKNUNKN
 file	apple	testdata/upstream/zstd-v0.8-FF.testfile	UNKNUNKN
 buffer	apple	testdata/upstream/zstd-v0.8-FF.testfile	UNKNUNKN
+file	continue	testdata/regress/a2r-nonascii.testfile	Applesauce A2R 2.x Disk Image, 5.25\\342\\200\\263 SS 40trk, write protected, \\012- data
+buffer	continue	testdata/regress/a2r-nonascii.testfile	Applesauce A2R 2.x Disk Image, 5.25\\342\\200\\263 SS 40trk, write protected, \\012- data
 file	continue	testdata/regress/csv.testfile	CSV ASCII text\\012- , ASCII text
 buffer	continue	testdata/regress/csv.testfile	CSV ASCII text\\012- , ASCII text
 file	continue	testdata/regress/html-mentions-pdf.testfile	PDF document, version 1.3\\012- HTML document text\\012- HTML document text\\012- HTML document text\\012- HTML document, ASCII text
@@ -1342,6 +1356,8 @@ file	continue	testdata/upstream/zstd-v0.8-F4.testfile	Zstandard compressed data 
 buffer	continue	testdata/upstream/zstd-v0.8-F4.testfile	Zstandard compressed data (v0.8+), Dictionary ID: None\\012- data
 file	continue	testdata/upstream/zstd-v0.8-FF.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 67305985\\012- data
 buffer	continue	testdata/upstream/zstd-v0.8-FF.testfile	Zstandard compressed data (v0.8+), Dictionary ID: 67305985\\012- data
+file	continue-mime	testdata/regress/a2r-nonascii.testfile	application/octet-stream; charset=binary
+buffer	continue-mime	testdata/regress/a2r-nonascii.testfile	application/octet-stream; charset=binary
 file	continue-mime	testdata/regress/csv.testfile	text/csv\\012- text/plain; charset=us-ascii
 buffer	continue-mime	testdata/regress/csv.testfile	text/csv\\012- text/plain; charset=us-ascii
 file	continue-mime	testdata/regress/html-mentions-pdf.testfile	application/pdf\\012- text/plain; charset=us-ascii
@@ -1534,6 +1550,8 @@ file	continue-mime	testdata/upstream/zstd-v0.8-F4.testfile	application/zstd\\012
 buffer	continue-mime	testdata/upstream/zstd-v0.8-F4.testfile	application/zstd\\012- application/octet-stream; charset=binary
 file	continue-mime	testdata/upstream/zstd-v0.8-FF.testfile	application/zstd\\012- application/octet-stream; charset=binary
 buffer	continue-mime	testdata/upstream/zstd-v0.8-FF.testfile	application/zstd\\012- application/octet-stream; charset=binary
+file	continue-extension	testdata/regress/a2r-nonascii.testfile	???
+buffer	continue-extension	testdata/regress/a2r-nonascii.testfile	???
 file	continue-extension	testdata/regress/csv.testfile	???
 buffer	continue-extension	testdata/regress/csv.testfile	???
 file	continue-extension	testdata/regress/html-mentions-pdf.testfile	pdf
@@ -1726,6 +1744,8 @@ file	continue-extension	testdata/upstream/zstd-v0.8-F4.testfile	zst\\012- ???
 buffer	continue-extension	testdata/upstream/zstd-v0.8-F4.testfile	zst\\012- ???
 file	continue-extension	testdata/upstream/zstd-v0.8-FF.testfile	zst\\012- ???
 buffer	continue-extension	testdata/upstream/zstd-v0.8-FF.testfile	zst\\012- ???
+file	raw	testdata/regress/a2r-nonascii.testfile	Applesauce A2R 2.x Disk Image, 5.25″ SS 40trk, write protected, 
+buffer	raw	testdata/regress/a2r-nonascii.testfile	Applesauce A2R 2.x Disk Image, 5.25″ SS 40trk, write protected, 
 file	raw	testdata/regress/csv.testfile	CSV ASCII text
 buffer	raw	testdata/regress/csv.testfile	CSV ASCII text
 file	raw	testdata/regress/html-mentions-pdf.testfile	PDF document, version 1.3, ASCII text

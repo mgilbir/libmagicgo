@@ -139,6 +139,12 @@ func (ms *matchState) printf(s string) {
 		ms.setErr(fmt.Errorf("output buffer space exceeded"))
 		return
 	}
+	// The output is a C string built one piece at a time, so a NUL ends
+	// the piece it is in and the pieces after it still follow. The limits
+	// above apply to the piece as formatted, as they do in file_vprintf().
+	if i := strings.IndexByte(s, 0); i >= 0 {
+		s = s[:i]
+	}
 	ms.out = append(ms.out, s...)
 }
 
