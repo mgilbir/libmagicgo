@@ -418,7 +418,11 @@ func readHead(r io.Reader, hint int64, limit int, how int) (data []byte, truncat
 	c = min(c, maxTrust, limit)
 	data = make([]byte, 0, c)
 	for len(data) < limit {
-		if len(data) == cap(data) {
+		// A pipe is always asked for at least PIPE_BUF bytes (or for
+		// what the limit leaves), so that a smaller answer means the
+		// pipe had no more, not that the buffer was small.
+		room := cap(data) - len(data)
+		if room == 0 || how == headPipe && room < pipeBuf && cap(data) < limit {
 			nc := limit
 			if cap(data) <= limit/2 {
 				nc = 2 * cap(data)
@@ -436,7 +440,7 @@ func readHead(r io.Reader, hint int64, limit int, how int) (data []byte, truncat
 			}
 			return data, false, rerr
 		}
-		if how == headPipe && n < pipeBuf || how == headOnce && n < want {
+		if how == headPipe && n < min(want, pipeBuf) || how == headOnce && n < want {
 			return data, false, nil
 		}
 	}

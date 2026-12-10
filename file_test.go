@@ -90,6 +90,25 @@ func TestReadHeadPipeAndDevice(t *testing.T) {
 	if err != nil || truncated || len(got) != 2*pipeBuf+4 {
 		t.Errorf("pipe: %d bytes, truncated=%v, err=%v", len(got), truncated, err)
 	}
+	// The answer does not depend on PIPE_BUF being as small as the first
+	// buffer: reads of exactly 512 and of exactly 4096 bytes are both
+	// followed, whichever of the two PIPE_BUF is here.
+	for _, size := range []int{512, 4096, 65536} {
+		blk := bytes.Repeat([]byte{'y'}, size)
+		got, truncated, err = readHead(&chunkReader{[][]byte{blk, blk, []byte("tail"), []byte("not read")}}, 0, 1<<20, headPipe)
+		want := 2*size + 4
+		if size < pipeBuf {
+			want = size // a read shorter than PIPE_BUF drains the pipe
+		}
+		if err != nil || truncated || len(got) != want {
+			t.Errorf("pipe, %d-byte writes: %d bytes, truncated=%v, err=%v; want %d", size, len(got), truncated, err, want)
+		}
+	}
+	// A limit below PIPE_BUF is reached, not mistaken for a drained pipe.
+	got, truncated, err = readHead(&chunkReader{[][]byte{full, full}}, 0, 100, headPipe)
+	if err != nil || !truncated || len(got) != 100 {
+		t.Errorf("pipe, small limit: %d bytes, truncated=%v, err=%v", len(got), truncated, err)
+	}
 	// A device is read until a read returns less than was asked for.
 	got, truncated, err = readHead(&chunkReader{[][]byte{[]byte("a line\n"), []byte("not read")}}, 0, 1<<20, headOnce)
 	if err != nil || truncated || string(got) != "a line\n" {
