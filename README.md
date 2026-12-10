@@ -103,8 +103,30 @@ libzstd and lzlib, with GNU `gzip` and `lz4` installed.
 - CDF (OLE2) analysis only uses the bytes read into the buffer
   (`WithBytesMax`, 7 MiB by default). Upstream can go back to the file
   descriptor for data beyond that point, so very large OLE2 files may be
-  described less fully. ELF analysis reads regular files directly, as
-  upstream does, and uses the buffer only for pipes and `Buffer`/`Reader`.
+  described less fully.
+
+### File, Buffer and Reader
+
+The three entry points follow `magic_file` and `magic_buffer`, including
+where those two differ:
+
+- `File` reads at most `WithBytesMax` bytes. `Buffer` examines everything
+  it is given. `Reader` reads at most `WithBytesMax` bytes.
+- ELF analysis (interpreter, build ID, "stripped", ...) reads the file and
+  is only done by `File`. `Buffer` and `Reader` describe an ELF binary from
+  the magic database alone, so the description is shorter.
+- Offsets relative to the end of the file need the whole file: `File` reads
+  the tail of a large file for them, `Reader` cannot.
+
+`Magic.File` also follows libmagic when a file cannot be examined: the
+problem is described in the result (``cannot open `x' (No such file or
+directory)``, `regular file, no read permission`) and the error is nil.
+Set the `Error` flag to get Go errors for these instead. `IdentifyFile`
+always returns them as errors.
+
+`File` does not block on FIFOs and devices. They are opened without
+blocking, and a FIFO or (with `Devices`) a device gets 600 ms to deliver
+data. A symbolic link is described as a link unless `Symlink` is set.
 
 ### Comparing with upstream
 

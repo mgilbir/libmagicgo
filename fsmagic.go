@@ -4,12 +4,13 @@
 package magic
 
 import (
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
-	"path/filepath"
-	"strings"
 )
+
+var errEmptyLink = errors.New("empty link target")
 
 // fsmagic reports file system object types that are not regular files
 // (file_fsmagic()). It returns true when it produced the result.
@@ -88,27 +89,30 @@ func (ms *matchState) fsmagic(name string) (bool, error) {
 		maj, min := deviceNumbers(st)
 		report("blockdevice", fmt.Sprintf("block special (%d/%d)", maj, min))
 	case mode&fs.ModeNamedPipe != 0:
-		if ms.flags&Devices != 0 {
-			break
-		}
+		// Upstream reports nothing at all for a FIFO when MAGIC_DEVICES
+		// is set (magic_file() returns NULL without an error). An empty
+		// result helps nobody, so a FIFO is described the same way with
+		// and without Devices.
 		report("fifo", "fifo (named pipe)")
 	case mode&fs.ModeSymlink != 0:
 		target, err := os.Readlink(name)
-		if err != nil || target == "" {
+		if err == nil && target == "" {
+			// Some file systems allow empty links; readlink(2)
+			// returns 0 for them, which upstream treats as a failure.
+			err = errEmptyLink
+		}
+		if err != nil {
 			if ms.flags&Error != 0 {
 				return false, fmt.Errorf("unreadable symlink `%s': %w", name, err)
 			}
 			report("symlink", fmt.Sprintf("unreadable symlink `%s' (%s)", name, errText(err)))
 			break
 		}
+		// Let the kernel follow the link. Resolving the target against
+		// the directory of name by hand is wrong when that directory is
+		// itself reached through a link, and for targets that are not
+		// paths at all (/proc/<pid>/fd/N -> "pipe:[123]").
 		if _, err := os.Stat(name); err != nil {
-			return ms.badLink(err, target)
-		}
-		resolved := target
-		if !strings.HasPrefix(target, "/") {
-			resolved = filepath.Join(filepath.Dir(name), target)
-		}
-		if _, err := os.Stat(resolved); err != nil {
 			return ms.badLink(err, target)
 		}
 		report("symlink", "symbolic link to "+target)

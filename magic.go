@@ -55,8 +55,11 @@ const (
 	Symlink
 	// Devices looks inside block and character devices.
 	Devices
-	// Error treats OS errors while opening files as real errors instead of
-	// reporting them in the result.
+	// Error returns operating system errors met while examining a file
+	// (stat, open, read, reading or following a symbolic link) as Go
+	// errors instead of describing them in the result. libmagic's
+	// MAGIC_ERROR still describes a file that exists but cannot be opened
+	// ("no read permission"); with Error that is an error as well.
 	Error
 	// Compress looks inside compressed files (file -z) and describes the
 	// contents, followed by the compression format in parentheses.
@@ -349,24 +352,144 @@ func (e *LoadError) Error() string {
 }
 
 // Buffer identifies the contents of a byte slice.
+//
+// All of data is examined, like magic_buffer() does: the bytes limit
+// (WithBytesMax) applies to what File and Reader read, not to data the
+// caller already holds.
+//
+// Buffer does not do the ELF analysis that File does on a file (libmagic
+// has the same difference between magic_buffer and magic_file), so the
+// description of an ELF binary is shorter.
 func (m *Magic) Buffer(data []byte) (string, error) {
-	if len(data) > m.bytesMax {
-		data = data[:m.bytesMax]
-	}
-	b := &buffer{fbuf: data}
-	return m.identify(b)
+	return m.identify(&buffer{fbuf: data})
 }
 
-// Reader identifies the data read from r (up to the bytes limit).
+// Reader identifies the data read from r. It reads up to the bytes limit
+// (WithBytesMax) and one more byte, to know whether the data was cut short.
+// Like Buffer, it does no ELF analysis.
 func (m *Magic) Reader(r io.Reader) (string, error) {
-	data, err := io.ReadAll(io.LimitReader(r, int64(m.bytesMax)))
+	data, truncated, err := readHead(r, 0, m.bytesMax, headAll)
 	if err != nil {
 		return "", err
 	}
-	return m.Buffer(data)
+	return m.identify(&buffer{fbuf: data, truncated: truncated})
+}
+
+// How a source is read by readHead.
+const (
+	// headAll reads until the limit or the end of the data.
+	headAll = iota
+	// headPipe reads what a pipe has to offer: it stops at the first
+	// read that returns less than PIPE_BUF bytes.
+	headPipe
+	// headOnce stops at the first read that returns less than it asked
+	// for, like the single read(2) upstream does on a device.
+	headOnce
+)
+
+// readHead reads at most limit bytes from r and reports whether more
+// data was available. hint is the expected amount of data (0 if unknown).
+//
+// The memory used follows the data actually read rather than limit, so
+// that a small file does not cost a buffer of limit bytes and a very large
+// limit is harmless.
+func readHead(r io.Reader, hint int64, limit int, how int) (data []byte, truncated bool, err error) {
+	const (
+		minCap   = 512
+		maxChunk = 1 << 20
+		// maxTrust is the largest buffer allocated on the word of
+		// the hint alone; beyond it the buffer grows with the data.
+		maxTrust = 64 << 20
+	)
+	// One byte more than the hint lets the read that finds the end of
+	// the data happen without growing the buffer.
+	c := limit
+	if hint < int64(limit) {
+		c = int(hint) + 1
+	}
+	if c < minCap {
+		c = minCap
+	}
+	if how != headAll && c > maxChunk {
+		// Nothing is known about how much a pipe or device will
+		// deliver.
+		c = maxChunk
+	}
+	c = min(c, maxTrust, limit)
+	data = make([]byte, 0, c)
+	for len(data) < limit {
+		// A pipe is always asked for at least PIPE_BUF bytes (or for
+		// what the limit leaves), so that a smaller answer means the
+		// pipe had no more, not that the buffer was small.
+		room := cap(data) - len(data)
+		if room == 0 || how == headPipe && room < pipeBuf && cap(data) < limit {
+			nc := limit
+			if cap(data) <= limit/2 {
+				nc = 2 * cap(data)
+			}
+			grown := make([]byte, len(data), nc)
+			copy(grown, data)
+			data = grown
+		}
+		want := cap(data) - len(data)
+		n, rerr := r.Read(data[len(data):cap(data)])
+		data = data[:len(data)+n]
+		if rerr != nil {
+			if rerr == io.EOF {
+				return data, false, nil
+			}
+			return data, false, rerr
+		}
+		if how == headPipe && n < min(want, pipeBuf) || how == headOnce && n < want {
+			return data, false, nil
+		}
+	}
+	if how != headAll {
+		// Asking a pipe or device for one more byte could block or
+		// consume data; a full buffer is taken as cut short.
+		return data, true, nil
+	}
+	var one [1]byte
+	for {
+		n, rerr := r.Read(one[:])
+		if n > 0 {
+			return data, true, nil
+		}
+		if rerr != nil {
+			if rerr == io.EOF {
+				return data, false, nil
+			}
+			return data, false, rerr
+		}
+	}
+}
+
+// nonRegularWait is how long File waits for a FIFO or device to deliver
+// data. Upstream waits up to 6 x 100 ms in sread() before giving up on a
+// pipe.
+const nonRegularWait = 600 * time.Millisecond
+
+// deadlineReader bounds each Read of a FIFO or device, so that a source
+// that never delivers cannot hold File forever.
+type deadlineReader struct{ f *os.File }
+
+func (d deadlineReader) Read(p []byte) (int, error) {
+	// SetReadDeadline fails for files the runtime cannot poll. Those
+	// are opened with O_NONBLOCK and return EAGAIN instead of blocking.
+	_ = d.f.SetReadDeadline(time.Now().Add(nonRegularWait))
+	return d.f.Read(p)
 }
 
 // File identifies the named file.
+//
+// Without the Error flag, File follows libmagic: a file that cannot be
+// examined is not an error. The description says what went wrong
+// ("cannot open `x' (No such file or directory)", "regular file, no read
+// permission") and the returned error is nil. Set the Error flag to get a
+// Go error for every operating system failure instead; IdentifyFile does.
+//
+// File never blocks on a FIFO or a device: they are opened without
+// blocking and given a short time to deliver data.
 func (m *Magic) File(name string) (string, error) {
 	ms := m.newState()
 	if done, err := ms.fsmagic(name); done || err != nil {
@@ -375,53 +498,75 @@ func (m *Magic) File(name string) (string, error) {
 		}
 		return ms.result()
 	}
-	f, err := os.Open(name)
+	f, err := openForRead(name)
 	if err != nil {
+		if m.flags&Error != 0 {
+			return "", fmt.Errorf("cannot open `%s': %w", name, err)
+		}
 		// Like upstream file_or_fd: if the file can be stat'ed but not
 		// opened, describe it instead of failing (unreadable_info).
 		if st, serr := os.Stat(name); serr == nil {
-			if accessible(name, 2) {
-				ms.printf("writable, ")
-			}
-			if accessible(name, 1) {
-				ms.printf("executable, ")
-			}
-			if st.Mode().IsRegular() {
-				ms.printf("regular file, ")
-			}
-			ms.printf("no read permission")
+			ms.unreadableInfo(name, st.Mode())
 			return ms.result()
-		}
-		if m.flags&Error != 0 {
-			return "", err
 		}
 		ms.printf(fmt.Sprintf("cannot open `%s' (%s)", name, errText(err)))
 		return ms.result()
 	}
 	defer f.Close()
+	// The type is taken from the opened file, not from the earlier
+	// lstat: the path may name something else by now.
 	st, err := f.Stat()
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("cannot stat `%s': %w", name, err)
 	}
-	data := make([]byte, m.bytesMax)
-	n, err := io.ReadFull(f, data)
-	if err != nil && err != io.ErrUnexpectedEOF && err != io.EOF {
+	var data []byte
+	var truncated bool
+	switch mode := st.Mode(); {
+	case mode.IsRegular():
+		data, truncated, err = readHead(f, st.Size(), m.bytesMax, headAll)
+	case mode&fs.ModeNamedPipe != 0:
+		// A pipe that delivers nothing in time, or fails, is described
+		// as unreadable (upstream ignores the read error as well).
+		data, truncated, _ = readHead(deadlineReader{f}, 0, m.bytesMax, headPipe)
+		if len(data) == 0 {
+			ms.unreadableInfo(name, mode)
+			return ms.result()
+		}
+	default:
+		data, truncated, err = readHead(deadlineReader{f}, 0, m.bytesMax, headOnce)
+	}
+	if err != nil {
 		return "", fmt.Errorf("cannot read `%s': %w", name, err)
 	}
-	data = data[:n]
 	b := &buffer{
-		fbuf:    data,
-		hasFile: true,
-		regular: st.Mode().IsRegular(),
-		size:    st.Size(),
-		readAt:  f.ReadAt,
-		mode:    unixMode(st.Mode()),
+		fbuf:      data,
+		hasFile:   true,
+		regular:   st.Mode().IsRegular(),
+		size:      st.Size(),
+		readAt:    f.ReadAt,
+		mode:      unixMode(st.Mode()),
+		truncated: truncated,
 	}
 	ms.mode = b.mode
 	if err := ms.fileBuffer(b); err != nil {
 		return "", err
 	}
 	return ms.result()
+}
+
+// unreadableInfo describes a file that exists but cannot be read
+// (unreadable_info()).
+func (ms *matchState) unreadableInfo(name string, mode fs.FileMode) {
+	if accessible(name, 2) {
+		ms.printf("writable, ")
+	}
+	if accessible(name, 1) {
+		ms.printf("executable, ")
+	}
+	if mode.IsRegular() {
+		ms.printf("regular file, ")
+	}
+	ms.printf("no read permission")
 }
 
 func errText(err error) string {
@@ -645,12 +790,21 @@ func IdentifyBuffer(data []byte) (string, error) {
 }
 
 // IdentifyFile describes the named file using the embedded database.
+//
+// A file that cannot be examined (it does not exist, cannot be opened or
+// read, or is a broken symbolic link) is reported as an error that wraps
+// the operating system error, so errors.Is(err, fs.ErrNotExist) works.
+// Use New and Magic.File for libmagic's behaviour of describing the
+// failure in the result.
+//
+// A symbolic link is described as a link; use New(WithFlags(Symlink)) to
+// describe what it points to.
 func IdentifyFile(name string) (string, error) {
 	m, err := getDefault()
 	if err != nil {
 		return "", err
 	}
-	return m.File(name)
+	return m.WithFlags(Error).File(name)
 }
 
 // MIMEType returns the MIME type of data using the embedded database.
