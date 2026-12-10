@@ -87,13 +87,22 @@ in-process and reproduces what upstream reports, including its error
 messages. The reference is upstream built with zlib, bzlib, liblzma,
 libzstd and lzlib, with GNU `gzip` and `lz4` installed.
 
-- gzip, zlib, bzip2, xz, lzma and lzip match upstream, including on
-  truncated and corrupt data. The deflate and LZMA/LZMA2 decoders are
-  written for this purpose so that partial output and error messages match
-  zlib, liblzma and lzlib exactly.
-- zstd uses `github.com/klauspost/compress/zstd`. Valid data matches. For
-  corrupt or truncated data, how much is recovered and which zstd error
-  code is reported can differ from libzstd.
+- gzip, zlib, xz, lzma and lzip match upstream, including on truncated and
+  corrupt data. The deflate and LZMA/LZMA2 decoders are written for this
+  purpose so that partial output and error messages match zlib, liblzma
+  and lzlib exactly.
+- bzip2 uses `compress/bzip2`. Like upstream, only the first stream is
+  decoded. Valid and truncated data match. Some corrupt data differs:
+  libbzip2 accepts some invalid Huffman tables that Go rejects, and Go
+  accepts some damaged blocks that libbzip2 rejects.
+- zstd uses `github.com/klauspost/compress/zstd`. Like upstream, only the
+  first frame is decoded. Valid data matches. For corrupt or truncated
+  data, how much is recovered and which zstd error code is reported can
+  differ from libzstd.
+- Decoding stops after the configured output limit, and time and memory
+  stay proportional to the input and that limit, whatever sizes the
+  headers claim. For zstd the window allocation is capped at the output
+  limit plus 256 KiB.
 - For the formats upstream sends to external programs, error text depends
   on the program version and its output buffering, so it is approximate.
   Like upstream, compress(1) data is reported twice (once for `gzip`, once
@@ -142,6 +151,9 @@ it, not by numbers found inside it:
   hundred reads; a file built to need more is described up to the point
   where the allowance ran out, followed by `can't read elf section at N`.
   libmagic has no such allowance and keeps reading.
+- With `Compress`, decoding stops at `WithBytesMax` bytes of output, and
+  time and memory stay proportional to the input and that limit whatever
+  sizes the headers claim.
 - The description is at most 1 MiB.
 
 The context variants (`FileContext`, ...) put a time limit on top.

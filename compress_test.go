@@ -2,9 +2,14 @@ package magic
 
 import (
 	"bytes"
+	"compress/bzip2"
 	"compress/flate"
+	"compress/gzip"
+	"compress/zlib"
 	"encoding/hex"
+	"io"
 	"math/rand"
+	"runtime/metrics"
 	"testing"
 	"time"
 )
@@ -116,16 +121,18 @@ func TestInflateMatchesFlate(t *testing.T) {
 		w.Write(src)
 		w.Close()
 		comp := buf.Bytes()
-		out, used, err := zlibInflate(comp, len(src)+1, false)
+		f := &inflater{in: comp, max: len(src) + 1}
+		err := f.run(false)
+		out, used := f.out, f.consumed()
 		if err != nil || !bytes.Equal(out, src) || used != len(comp) {
 			t.Fatalf("case %d: err %v, len %d/%d, used %d/%d", i, err, len(out), len(src), used, len(comp))
 		}
 		limit := rnd.Intn(len(src) + 1)
-		out, _, err = zlibInflate(comp, limit, false)
+		out, err = zlibInflate(comp, limit, false)
 		if err != nil || !bytes.Equal(out, src[:limit]) {
 			t.Fatalf("case %d: limited output wrong (%v)", i, err)
 		}
-		out, _, err = zlibInflate(comp[:rnd.Intn(len(comp)+1)], len(src)+1, false)
+		out, err = zlibInflate(comp[:rnd.Intn(len(comp)+1)], len(src)+1, false)
 		if err != nil || !bytes.Equal(out, src[:len(out)]) {
 			t.Fatalf("case %d: truncated input gave wrong prefix (%v)", i, err)
 		}
@@ -166,20 +173,127 @@ func TestTruncatedStreamsYieldPrefix(t *testing.T) {
 	}
 }
 
+// FuzzDecompressors runs every decompressor on the input. The output must
+// stay within the limit, the allocation within a budget proportional to
+// input and limit, and where the standard library has a decoder for the
+// same format, the result must agree with it on the inputs it accepts.
+// (compress/lzw implements the GIF/TIFF variant of LZW, whose code width
+// changes one code earlier and which has no block-mode CLEAR handling,
+// so it is no oracle for compress(1) data.)
 func FuzzDecompressors(f *testing.F) {
 	for _, s := range zSamples {
 		b, _ := hex.DecodeString(s.hex)
 		f.Add(b)
 	}
+	for _, b := range fuzzSeeds(f) {
+		f.Add(b)
+	}
 	f.Fuzz(func(t *testing.T, data []byte) {
+		const max = 1 << 16
+		budget := uint64(16<<20 + 16*len(data) + 16*max)
 		for _, zm := range zMethods {
 			if zm.check != nil && len(data) < zm.minLen {
 				continue
 			}
-			out, _ := zm.decode(nil, &zInput{buf: data, max: 1 << 16, complete: true})
-			if len(out) > 1<<16 {
-				t.Fatalf("%s: output %d exceeds limit", zm.name, len(out))
+			before := heapAllocated()
+			out, _ := zm.decode(nil, &zInput{buf: data, max: max, complete: true})
+			if alloc := heapAllocated() - before; alloc > budget {
+				t.Fatalf("%s: allocated %d bytes for %d input bytes, budget %d", zm.prog, alloc, len(data), budget)
+			}
+			if len(out) > max {
+				t.Fatalf("%s: output %d exceeds limit", zm.prog, len(out))
 			}
 		}
+		fuzzOracles(t, data, max)
 	})
+}
+
+// heapAllocated is the number of bytes allocated on the heap so far.
+func heapAllocated() uint64 {
+	m := []metrics.Sample{{Name: "/gc/heap/allocs:bytes"}}
+	metrics.Read(m)
+	return m[0].Value.Uint64()
+}
+
+// fuzzSeeds are inputs that reach the less common paths: zip entries,
+// several members, frames, streams and blocks, declared sizes, resets.
+func fuzzSeeds(t testing.TB) [][]byte {
+	text := []byte(helloText)
+	def := rawDeflate(t, text)
+	lz4s, zst, lzip := zSample(t, "lz4"), zSample(t, "zstd"), zSample(t, "lzip")
+	known := zSample(t, "lzma")
+	known = bytes.Clone(known)
+	known[5] = byte(len(text))
+	for i := 6; i < 13; i++ {
+		known[i] = 0
+	}
+	return [][]byte{
+		zipLocal(0, 0, 0x4e4e0e51, 25, 25, "t", "", text),
+		zipLocal(8, 0, 0x4e4e0e51, uint32(len(def)), 25, "t", "", def),
+		zipLocal(8, 8, 0, 0, 0, "t", "", zcat(def, []byte("PK\x07\x08Q\x0eNN"), []byte{byte(len(def)), 0, 0, 0, 25, 0, 0, 0})),
+		zcat(lz4s, []byte{0x50, 0x2a, 0x4d, 0x18, 1, 0, 0, 0, 0}, lz4s),
+		zcat(zst, zst),
+		zcat(lzip, lzip),
+		zcat(zSample(t, "bzip2"), zSample(t, "bzip2")),
+		xzMultiBlock,
+		known,
+		wcLZMA2Resets(200, 0xa0),
+		wcLZMA2MatchResets(200),
+		wcGzip(wcTinyDynamicBlocks(100)),
+		wcLZWClears(60),
+		wcBzip2Blocks(200),
+		wcLzipMembers(100),
+		wcZstdWindow,
+	}
+}
+
+// fuzzOracles compares the decoders with the standard library's on the
+// inputs the standard library decodes without error.
+func fuzzOracles(t *testing.T, data []byte, max int) {
+	readAll := func(r io.Reader) ([]byte, error) {
+		return io.ReadAll(io.LimitReader(r, int64(max)+1))
+	}
+	clip := func(b []byte) []byte { return b[:min(len(b), max)] }
+
+	// Raw deflate: zlib's inflate and compress/flate accept the same
+	// streams (both reject incomplete and over-subscribed codes).
+	if want, err := readAll(flate.NewReader(bytes.NewReader(data))); err == nil {
+		got, gerr := zlibInflate(data, max, false)
+		if gerr != nil || !bytes.Equal(got, clip(want)) {
+			t.Fatalf("raw deflate: %d bytes (%v), compress/flate: %d bytes", len(got), gerr, len(want))
+		}
+	}
+	// zlib, with the Adler-32 check.
+	if zr, err := zlib.NewReader(bytes.NewReader(data)); err == nil {
+		if want, err := readAll(zr); err == nil {
+			got, gerr := zlibInflate(data, max, true)
+			if gerr != nil || !bytes.Equal(got, clip(want)) {
+				t.Fatalf("zlib: %d bytes (%v), compress/zlib: %d bytes", len(got), gerr, len(want))
+			}
+		}
+	}
+	// gzip, one member: upstream does not check the trailer, so only
+	// the inputs compress/gzip accepts are compared.
+	if gr, err := gzip.NewReader(bytes.NewReader(data)); err == nil {
+		gr.Multistream(false)
+		if want, err := readAll(gr); err == nil {
+			got, st := zGzip(nil, &zInput{buf: data, max: max, complete: true})
+			if st != zOK || !bytes.Equal(got, clip(want)) {
+				t.Fatalf("gzip: %q (%d), compress/gzip: %d bytes", clip(got), st, len(want))
+			}
+		}
+	}
+	// bzip2: compress/bzip2 reads all concatenated streams; upstream
+	// stops after the first.
+	if len(data) >= 4 && bytes.HasPrefix(data, []byte("BZh")) {
+		if want, err := readAll(bzip2.NewReader(bytes.NewReader(data))); err == nil {
+			got, st := zBzip2(nil, &zInput{buf: data, max: max, complete: true})
+			if st != zOK || !bytes.HasPrefix(clip(want), got) {
+				t.Fatalf("bzip2: %d bytes (%d), compress/bzip2: %d bytes", len(got), st, len(want))
+			}
+			if end := bzip2StreamEnd(data); end == len(data) && !bytes.Equal(got, clip(want)) {
+				t.Fatalf("bzip2, one stream: %d bytes, compress/bzip2: %d bytes", len(got), len(want))
+			}
+		}
+	}
 }

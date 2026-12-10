@@ -143,19 +143,6 @@ type lzmaLenDecoder struct {
 	high            [1 << lzmaLenHigh]uint16
 }
 
-func (l *lzmaLenDecoder) init() {
-	l.choice, l.choice2 = lzmaProbInit, lzmaProbInit
-	for i := range l.low {
-		for j := range l.low[i] {
-			l.low[i][j] = lzmaProbInit
-			l.mid[i][j] = lzmaProbInit
-		}
-	}
-	for i := range l.high {
-		l.high[i] = lzmaProbInit
-	}
-}
-
 func (l *lzmaLenDecoder) decode(rc *lzmaRC, posState uint32) (uint32, error) {
 	b, err := rc.bit(&l.choice)
 	if err != nil {
@@ -176,9 +163,31 @@ func (l *lzmaLenDecoder) decode(rc *lzmaRC, posState uint32) (uint32, error) {
 	return v + 1<<lzmaLenLow + 1<<lzmaLenMid, err
 }
 
+// lzmaLitMax is the size of the largest literal table: lc+lp <= 4 in
+// every format decoded here (lzip and .lzma use lc=3, lp=0; LZMA2 checks).
+const lzmaLitMax = 0x300 << 4
+
+// Groups of probabilities, by the kind of symbol that updates them. A
+// state reset only rewrites the groups used since the previous reset, and
+// of the literal tables only the paths of the literals decoded since then,
+// so that its cost is bounded by the work done since the previous reset
+// instead of being a fixed ~15k writes. (An LZMA2 chunk of 11 bytes can
+// reset the state.)
+const (
+	lzmaDirtyIsMatch = 1 << iota // any symbol
+	lzmaDirtyRep                 // any match (isRep..isRep0L)
+	lzmaDirtyMatch               // a new match: length and distance
+	lzmaDirtyRepLen              // a repeated match: length
+)
+
+// lzmaLitLogMax bounds the literal log; past it a reset rewrites the
+// whole literal table, which then costs about as much as replaying it.
+const lzmaLitLogMax = 512
+
 // lzmaDecoder holds the LZMA state. The output slice doubles as the
 // dictionary; dictStart is where the current dictionary began (LZMA2
-// dictionary resets).
+// dictionary resets, xz blocks, lzip members). One decoder is reused for
+// all the blocks or members of an input.
 type lzmaDecoder struct {
 	lc, lp, pb uint
 	dictSize   uint32
@@ -187,7 +196,8 @@ type lzmaDecoder struct {
 	out   []byte
 	limit int
 
-	literal []uint16
+	literal []uint16 // litAll[:0x300<<(lc+lp)]
+	litAll  [lzmaLitMax]uint16
 	posSlot [lzmaNumLenToPosSt][1 << 6]uint16
 	posDec  [1 + lzmaNumFullDists - lzmaEndPosModel]uint16
 	align   [1 << lzmaNumAlignBits]uint16
@@ -202,31 +212,23 @@ type lzmaDecoder struct {
 	state   uint32
 	rep     [4]uint32
 	eosLen  uint32 // length field of the end marker
+
+	dirty   uint8    // lzmaDirty* groups written since the last reset
+	litLog  []uint16 // literals since the last reset: table<<9 | matched<<8 | byte
+	litFull bool     // the literal log overflowed, or a literal was cut short
 }
 
-func (d *lzmaDecoder) setProps(lc, lp, pb uint) {
-	d.lc, d.lp, d.pb = lc, lp, pb
-	n := 0x300 << (lc + lp)
-	if cap(d.literal) >= n {
-		d.literal = d.literal[:n]
-	} else {
-		d.literal = make([]uint16, n)
-	}
-}
-
-func (d *lzmaDecoder) resetState() {
-	for i := range d.literal {
-		d.literal[i] = lzmaProbInit
-	}
-	for i := range d.posSlot {
-		for j := range d.posSlot[i] {
-			d.posSlot[i][j] = lzmaProbInit
-		}
-	}
+// lzmaPristine is a decoder whose probabilities are all initialised.
+var lzmaPristine = func() *lzmaDecoder {
+	d := &lzmaDecoder{}
 	fill := func(p []uint16) {
 		for i := range p {
 			p[i] = lzmaProbInit
 		}
+	}
+	fill(d.litAll[:])
+	for i := range d.posSlot {
+		fill(d.posSlot[i][:])
 	}
 	fill(d.posDec[:])
 	fill(d.align[:])
@@ -236,8 +238,82 @@ func (d *lzmaDecoder) resetState() {
 	fill(d.isRepG1[:])
 	fill(d.isRepG2[:])
 	fill(d.isRep0L[:])
-	d.lenDec.init()
-	d.repLen.init()
+	for _, l := range []*lzmaLenDecoder{&d.lenDec, &d.repLen} {
+		l.choice, l.choice2 = lzmaProbInit, lzmaProbInit
+		for i := range l.low {
+			fill(l.low[i][:])
+			fill(l.mid[i][:])
+		}
+		fill(l.high[:])
+	}
+	return d
+}()
+
+// newLZMADecoder returns a decoder in the reset state.
+func newLZMADecoder() *lzmaDecoder {
+	d := new(lzmaDecoder)
+	*d = *lzmaPristine
+	d.litLog = make([]uint16, 0, lzmaLitLogMax)
+	d.setProps(3, 0, 2)
+	return d
+}
+
+// start begins a new stream (an xz block or an lzip/.lzma member)
+// appended to out.
+func (d *lzmaDecoder) start(dict uint32, out []byte, limit int) {
+	d.dictSize = lzmaDictSize(dict)
+	d.out = out
+	d.dictStart = len(out)
+	d.limit = limit
+}
+
+func (d *lzmaDecoder) setProps(lc, lp, pb uint) {
+	d.lc, d.lp, d.pb = lc, lp, pb
+	d.literal = d.litAll[:0x300<<(lc+lp)]
+}
+
+// resetState is the LZMA state reset. Its cost is proportional to what was
+// decoded since the previous reset (see lzmaDirty*).
+func (d *lzmaDecoder) resetState() {
+	p := lzmaPristine
+	if d.dirty&lzmaDirtyIsMatch != 0 {
+		d.isMatch = p.isMatch
+	}
+	if d.dirty&lzmaDirtyRep != 0 {
+		d.isRep, d.isRepG0, d.isRepG1, d.isRepG2 = p.isRep, p.isRepG0, p.isRepG1, p.isRepG2
+		d.isRep0L = p.isRep0L
+	}
+	if d.dirty&lzmaDirtyMatch != 0 {
+		d.lenDec = p.lenDec
+		d.posSlot, d.posDec, d.align = p.posSlot, p.posDec, p.align
+	}
+	if d.dirty&lzmaDirtyRepLen != 0 {
+		d.repLen = p.repLen
+	}
+	if d.litFull {
+		d.litAll = p.litAll
+	} else {
+		// Reset every probability on the path of each logged literal,
+		// in both the plain and the matched parts of its table (a
+		// superset of what decoding the literal touched).
+		for _, e := range d.litLog {
+			probs := d.litAll[0x300*int(e>>9):]
+			b := uint32(e & 0xff)
+			matched := e&0x100 != 0
+			sym := uint32(1)
+			for i := 7; i >= 0; i-- {
+				probs[sym] = lzmaProbInit
+				if matched {
+					probs[0x100+sym] = lzmaProbInit
+					probs[0x200+sym] = lzmaProbInit
+				}
+				sym = sym<<1 | b>>uint(i)&1
+			}
+		}
+	}
+	d.litLog = d.litLog[:0]
+	d.litFull = false
+	d.dirty = 0
 	d.state = 0
 	d.rep = [4]uint32{}
 }
@@ -254,6 +330,35 @@ func (d *lzmaDecoder) dictLen() uint32 {
 var errLZMAEnd = errors.New("lzma: end marker")
 var errLZMALimit = errors.New("lzma: output limit")
 
+// decodeLiteral decodes a literal with the table at lit.
+func (d *lzmaDecoder) decodeLiteral(rc *lzmaRC, lit uint32, matched bool) (byte, error) {
+	probs := d.literal[0x300*lit:]
+	sym := uint32(1)
+	if matched {
+		match := uint32(d.out[len(d.out)-int(d.rep[0])-1])
+		for sym < 0x100 {
+			mb := match >> 7 & 1
+			match <<= 1
+			b, err := rc.bit(&probs[(1+mb)<<8+sym])
+			if err != nil {
+				return 0, err
+			}
+			sym = sym<<1 | b
+			if mb != b {
+				break
+			}
+		}
+	}
+	for sym < 0x100 {
+		b, err := rc.bit(&probs[sym])
+		if err != nil {
+			return 0, err
+		}
+		sym = sym<<1 | b
+	}
+	return byte(sym), nil
+}
+
 // symbol decodes one LZMA symbol (a literal, a match or the end marker).
 // Output is only appended once the whole symbol is decoded.
 func (d *lzmaDecoder) symbol(rc *lzmaRC) error {
@@ -265,6 +370,7 @@ func (d *lzmaDecoder) symbol(rc *lzmaRC) error {
 	}
 	posState := uint32(len(d.out)-d.dictStart) & (1<<d.pb - 1)
 	st := d.state
+	d.dirty |= lzmaDirtyIsMatch
 	b, err := rc.bit(&d.isMatch[st<<lzmaPosBitsMax+posState])
 	if err != nil {
 		return err
@@ -275,31 +381,23 @@ func (d *lzmaDecoder) symbol(rc *lzmaRC) error {
 			prev = uint32(d.out[len(d.out)-1])
 		}
 		lit := (uint32(len(d.out)-d.dictStart)&(1<<d.lp-1))<<d.lc + prev>>(8-d.lc)
-		probs := d.literal[0x300*lit:]
-		sym := uint32(1)
-		if st >= 7 {
-			match := uint32(d.out[len(d.out)-int(d.rep[0])-1])
-			for sym < 0x100 {
-				mb := match >> 7 & 1
-				match <<= 1
-				b, err := rc.bit(&probs[(1+mb)<<8+sym])
-				if err != nil {
-					return err
+		c, err := d.decodeLiteral(rc, lit, st >= 7)
+		if err != nil {
+			d.litFull = true // the path is not known
+			return err
+		}
+		if !d.litFull {
+			if len(d.litLog) < lzmaLitLogMax {
+				e := uint16(lit)<<9 | uint16(c)
+				if st >= 7 {
+					e |= 0x100
 				}
-				sym = sym<<1 | b
-				if mb != b {
-					break
-				}
+				d.litLog = append(d.litLog, e)
+			} else {
+				d.litFull = true
 			}
 		}
-		for sym < 0x100 {
-			b, err := rc.bit(&probs[sym])
-			if err != nil {
-				return err
-			}
-			sym = sym<<1 | b
-		}
-		d.out = append(d.out, byte(sym))
+		d.out = append(d.out, c)
 		switch {
 		case st < 4:
 			d.state = 0
@@ -313,6 +411,7 @@ func (d *lzmaDecoder) symbol(rc *lzmaRC) error {
 	var length uint32
 	rep := d.rep
 	nextState := st
+	d.dirty |= lzmaDirtyRep
 	b, err = rc.bit(&d.isRep[st])
 	if err != nil {
 		return err
@@ -364,6 +463,7 @@ func (d *lzmaDecoder) symbol(rc *lzmaRC) error {
 			rep[1] = rep[0]
 			rep[0] = dist
 		}
+		d.dirty |= lzmaDirtyRepLen
 		length, err = d.repLen.decode(rc, posState)
 		if err != nil {
 			return err
@@ -374,6 +474,7 @@ func (d *lzmaDecoder) symbol(rc *lzmaRC) error {
 			nextState = 11
 		}
 	} else {
+		d.dirty |= lzmaDirtyMatch
 		rep[3], rep[2], rep[1] = rep[2], rep[1], rep[0]
 		length, err = d.lenDec.decode(rc, posState)
 		if err != nil {
@@ -421,6 +522,9 @@ func (d *lzmaDecoder) symbol(rc *lzmaRC) error {
 		}
 	}
 	length += lzmaMatchMinLen
+	// rep[0] < dictLen() <= len(d.out): the conversions to int below
+	// cannot overflow. (A short rep's rep[0] was checked when it was set,
+	// and the dictionary only grows until the next state reset.)
 	if rep[0] >= d.dictLen() {
 		return errLZMAData
 	}
@@ -445,68 +549,116 @@ func lzmaDictSize(n uint32) uint32 {
 	return (n + 15) &^ 15
 }
 
-// decodeLZMA1 decodes a raw LZMA stream (as in .lzma and lzip files).
-// size is the uncompressed size, or -1 if unknown (end marker needed).
-// It returns the number of input bytes the stream took when it ended,
-// whether it ended, and errLZMAData for corrupt data. With lzip set it
-// behaves like lzlib: it stops when fewer than lzipMargin input bytes are
-// left, and only accepts end markers with a zero length field.
-func decodeLZMA1(in []byte, lc, lp, pb uint, dict uint32, size int64, limit int, lzip bool) (out []byte, used int, ended bool, err error) {
-	d := &lzmaDecoder{dictSize: lzmaDictSize(dict), limit: limit}
+// clip cuts the output at limit: the last match may run past it.
+func (d *lzmaDecoder) clip(limit int) []byte {
+	if len(d.out) > limit {
+		return d.out[:limit]
+	}
+	return d.out
+}
+
+// decodeLZMA1 decodes a raw LZMA stream (as in .lzma and lzip files),
+// appending to out; the result never grows beyond limit. size is the
+// uncompressed size, or -1 if unknown (end marker needed). It returns the
+// number of input bytes the stream took when it ended, whether it ended,
+// and errLZMAData for corrupt data. With lzip set it behaves like lzlib:
+// it stops when fewer than lzipMargin input bytes are left, and only
+// accepts end markers with a zero length field.
+func (d *lzmaDecoder) decodeLZMA1(in []byte, lc, lp, pb uint, dict uint32, size int64, out []byte, limit int, lzip bool) (_ []byte, used int, ended bool, err error) {
+	d.start(dict, out, limit)
 	d.setProps(lc, lp, pb)
 	d.resetState()
+	start := len(out)
 	rc := &lzmaRC{in: in}
 	if err := rc.init(); err != nil {
 		if err == errLZMAInput {
-			return nil, 0, false, nil
+			return d.out, 0, false, nil
 		}
-		return nil, 0, false, err
+		return d.out, 0, false, err
 	}
 	if lzip {
 		rc.margin = lzipMargin
 	}
 	for {
-		if size >= 0 && int64(len(d.out)) >= size {
-			d.out = d.out[:size]
-			return d.out, rc.pos, true, nil
+		// size is compared as an int64 before it is converted.
+		if size >= 0 && int64(len(d.out)-start) >= size {
+			if int64(len(d.out)-start) > size {
+				// A match ran past the declared size: liblzma
+				// reports it, unless its output buffer filled first.
+				if int64(limit-start) >= size {
+					return d.out[:start+int(size)], rc.pos, false, errLZMAData
+				}
+				return d.clip(limit), rc.pos, false, nil
+			}
+			if lzip || rc.code == 0 || len(d.out) >= limit {
+				return d.clip(limit), rc.pos, true, nil
+			}
+			// The range decoder is not finished: liblzma then expects
+			// an end marker after the declared size, and anything else
+			// is corrupt.
+			d.limit = len(d.out) + 1
+			switch err := d.symbol(rc); err {
+			case errLZMAEnd:
+				if err := rc.normalize(); err != nil {
+					return d.out, rc.pos, false, nil
+				}
+				if rc.code != 0 {
+					return d.out, rc.pos, false, errLZMAData
+				}
+				return d.out, rc.pos, true, nil
+			case errLZMAInput:
+				return d.out, rc.pos, false, nil
+			case nil:
+				return d.out[:start+int(size)], rc.pos, false, errLZMAData
+			default:
+				return d.out, rc.pos, false, err
+			}
 		}
 		err := d.symbol(rc)
 		switch err {
 		case nil:
 		case errLZMAEnd:
 			if err := rc.normalize(); err != nil {
-				return d.out, rc.pos, false, nil
+				return d.clip(limit), rc.pos, false, nil
 			}
 			if lzip {
 				if d.eosLen != 0 {
-					return d.out, rc.pos, false, errLZMAData
+					return d.clip(limit), rc.pos, false, errLZMAData
 				}
-				return d.out, rc.pos, true, nil
+				return d.clip(limit), rc.pos, true, nil
 			}
-			if rc.code != 0 || (size >= 0 && int64(len(d.out)) != size) {
-				return d.out, rc.pos, false, errLZMAData
+			if rc.code != 0 || (size >= 0 && int64(len(d.out)-start) != size) {
+				return d.clip(limit), rc.pos, false, errLZMAData
 			}
-			return d.out, rc.pos, true, nil
+			return d.clip(limit), rc.pos, true, nil
 		case errLZMAInput, errLZMALimit:
-			return d.out[:min(len(d.out), limit)], rc.pos, false, nil
+			return d.clip(limit), rc.pos, false, nil
 		default:
-			return d.out, rc.pos, false, err
-		}
-		if size >= 0 && int64(len(d.out)) > size {
-			d.out = d.out[:size]
+			return d.clip(limit), rc.pos, false, err
 		}
 	}
 }
 
-// decodeLZMA2 decodes an LZMA2 stream as in an xz block, like liblzma's
-// lzma2 decoder. used is the number of bytes consumed when it ended.
-func decodeLZMA2(in []byte, dict uint32, out []byte, limit int) (_ []byte, used int, ended bool, err error) {
-	d := &lzmaDecoder{dictSize: lzmaDictSize(dict), limit: limit, out: out, dictStart: len(out)}
+// decodeLZMA2 decodes an LZMA2 stream (the data of an xz block) appending
+// to out, like liblzma's lzma2 decoder behind its block decoder. The
+// output never grows beyond limit, and reaching limit is not an error
+// (upstream's output buffer is full). usize, when not negative, is the
+// block's declared uncompressed size: having to write beyond it is a data
+// error, as in liblzma. used is the number of bytes consumed when the
+// stream ended; ended is false when the input ran out first.
+func (d *lzmaDecoder) decodeLZMA2(in []byte, dict uint32, out []byte, limit int, usize int64) (_ []byte, used int, ended bool, err error) {
+	d.start(dict, out, limit)
+	// ulimit is where the block's output must end when that is before
+	// limit; usize is compared as an int64 before it is converted.
+	ulimit, bounded := limit, false
+	if usize >= 0 && int64(limit-len(out)) > usize {
+		ulimit, bounded = len(out)+int(usize), true
+	}
 	pos := 0
 	needDictReset, needProps := true, true
 	for {
 		if len(d.out) >= limit {
-			return d.out[:limit], pos, false, nil
+			return d.clip(limit), pos, false, nil
 		}
 		if pos >= len(in) {
 			return d.out, pos, false, nil
@@ -536,7 +688,10 @@ func decodeLZMA2(in []byte, dict uint32, out []byte, limit int) (_ []byte, used 
 					return d.out, pos, false, nil
 				}
 				if len(d.out) >= limit {
-					return d.out[:limit], pos, false, nil
+					return d.clip(limit), pos, false, nil
+				}
+				if bounded && len(d.out) >= ulimit {
+					return d.out, pos, false, errLZMAData
 				}
 				d.out = append(d.out, in[pos])
 				pos++
@@ -580,12 +735,15 @@ func decodeLZMA2(in []byte, dict uint32, out []byte, limit int) (_ []byte, used 
 		end := pos + packed
 		rc := &lzmaRC{in: in[pos:min(end, len(in))]}
 		if err := rc.init(); err != nil {
-			if err == errLZMAInput {
+			if err == errLZMAInput && end > len(in) {
 				return d.out, pos, false, nil
 			}
-			return d.out, pos, false, err
+			// The first byte is not zero, or the chunk is complete but
+			// too short for the range decoder.
+			return d.out, pos, false, errLZMAData
 		}
 		target := len(d.out) + unpacked
+		d.limit = min(limit, ulimit)
 		for len(d.out) < target {
 			err := d.symbol(rc)
 			switch err {
@@ -597,13 +755,27 @@ func decodeLZMA2(in []byte, dict uint32, out []byte, limit int) (_ []byte, used 
 				}
 				return d.out, pos + rc.pos, false, nil
 			case errLZMALimit:
-				return d.out[:limit], pos + rc.pos, false, nil
+				if len(d.out) >= limit {
+					return d.clip(limit), pos + rc.pos, false, nil
+				}
+				// The block's declared size is reached inside a
+				// chunk: an error unless the input ends here.
+				if pos+rc.pos < len(in) {
+					return d.out, pos + rc.pos, false, errLZMAData
+				}
+				return d.out, pos + rc.pos, false, nil
 			default:
 				// End markers are not allowed in LZMA2.
-				return d.out, pos + rc.pos, false, errLZMAData
+				return d.clip(limit), pos + rc.pos, false, errLZMAData
 			}
 		}
 		if len(d.out) > target {
+			return d.clip(limit), pos + rc.pos, false, errLZMAData
+		}
+		if len(d.out) >= limit {
+			return d.clip(limit), pos + rc.pos, false, nil
+		}
+		if bounded && len(d.out) > ulimit {
 			return d.out, pos + rc.pos, false, errLZMAData
 		}
 		if end > len(in) {

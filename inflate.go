@@ -35,17 +35,27 @@ type inflater struct {
 	bits uint
 	out  []byte
 	max  int
+
+	// Tables of the current dynamic block, reused from block to block so
+	// that a run of tiny blocks costs no allocation.
+	clcode, lencode, distcode huffman
 }
 
 // need ensures n bits are available, like NEEDBITS().
+// It fills the bit buffer with as many whole bytes as fit, which only
+// changes how far ahead the input is read: it fails exactly when fewer
+// than n bits are left, and consumed() gives back the unused bytes.
 func (f *inflater) need(n uint) error {
-	for f.bits < n {
-		if f.pos >= len(f.in) {
-			return errInflateInput
-		}
+	if f.bits >= n {
+		return nil
+	}
+	for f.bits <= 56 && f.pos < len(f.in) {
 		f.hold |= uint64(f.in[f.pos]) << f.bits
 		f.pos++
 		f.bits += 8
+	}
+	if f.bits < n {
+		return errInflateInput
 	}
 	return nil
 }
@@ -58,9 +68,14 @@ func (f *inflater) getBits(n uint) (uint32, error) {
 		return 0, err
 	}
 	v := uint32(f.hold & (1<<n - 1))
+	f.dropBits(n)
+	return v, nil
+}
+
+// dropBits discards n bits that need() made available (DROPBITS()).
+func (f *inflater) dropBits(n uint) {
 	f.hold >>= n
 	f.bits -= n
-	return v, nil
 }
 
 // byteAlign discards bits up to a byte boundary (BYTEBITS()).
@@ -88,7 +103,7 @@ func (f *inflater) emit(c byte) error {
 // an "invalid code" after one bit, as zlib's tables do.
 type huffman struct {
 	count  [16]int
-	symbol []int
+	symbol [288]uint16 // symbols by code; 288 is the largest alphabet
 	max    int
 	empty  bool
 }
@@ -99,12 +114,15 @@ const (
 	tblDists
 )
 
-// buildHuffman mirrors inflate_table()'s checks; ok is false where zlib
-// returns an error.
-func buildHuffman(lengths []uint8, typ int) (*huffman, bool) {
-	h := &huffman{}
+// buildHuffman builds h from code lengths (at most 288), mirroring
+// inflate_table()'s checks; it returns false where zlib returns an error.
+func buildHuffman(h *huffman, lengths []uint8, typ int) bool {
+	h.count = [16]int{}
+	h.empty = false
 	for _, l := range lengths {
-		h.count[l]++
+		if l != 0 { // count[0] is not used
+			h.count[l]++
+		}
 	}
 	max := 15
 	for max >= 1 && h.count[max] == 0 {
@@ -113,31 +131,30 @@ func buildHuffman(lengths []uint8, typ int) (*huffman, bool) {
 	h.max = max
 	if max == 0 {
 		h.empty = true
-		return h, true
+		return true
 	}
 	left := 1
 	for l := 1; l <= 15; l++ {
 		left <<= 1
 		left -= h.count[l]
 		if left < 0 {
-			return nil, false // over-subscribed
+			return false // over-subscribed
 		}
 	}
 	if left > 0 && (typ == tblCodes || max != 1) {
-		return nil, false // incomplete
+		return false // incomplete
 	}
 	var offs [16]int
 	for l := 1; l < 15; l++ {
 		offs[l+1] = offs[l] + h.count[l]
 	}
-	h.symbol = make([]int, len(lengths))
 	for s, l := range lengths {
 		if l != 0 {
-			h.symbol[offs[l]] = s
+			h.symbol[offs[l]] = uint16(s)
 			offs[l]++
 		}
 	}
-	return h, true
+	return true
 }
 
 // decode returns the next symbol, or -1 for zlib's invalid-code marker.
@@ -146,8 +163,7 @@ func (f *inflater) decode(h *huffman) (int, error) {
 		if err := f.need(1); err != nil {
 			return 0, err
 		}
-		f.hold >>= 1
-		f.bits--
+		f.dropBits(1)
 		return -1, nil
 	}
 	// Peek enough bits for the longest code (as zlib does via its table
@@ -160,9 +176,8 @@ func (f *inflater) decode(h *huffman) (int, error) {
 		code |= int(f.hold>>(l-1)) & 1
 		count := h.count[l]
 		if code-count < first {
-			f.hold >>= uint(l)
-			f.bits -= uint(l)
-			return h.symbol[index+(code-first)], nil
+			f.dropBits(uint(l))
+			return int(h.symbol[index+(code-first)]), nil
 		}
 		index += count
 		first += count
@@ -170,8 +185,7 @@ func (f *inflater) decode(h *huffman) (int, error) {
 		code <<= 1
 	}
 	// Incomplete single-bit code: the unused entry is invalid.
-	f.hold >>= 1
-	f.bits--
+	f.dropBits(1)
 	return -1, nil
 }
 
@@ -182,7 +196,7 @@ var (
 	distExtr = [...]uint{0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13}
 	clOrder  = [...]int{16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15}
 
-	fixedLen, fixedDist *huffman
+	fixedLen, fixedDist huffman
 )
 
 func init() {
@@ -199,12 +213,12 @@ func init() {
 			l[i] = 8
 		}
 	}
-	fixedLen, _ = buildHuffman(l[:], tblLens)
+	buildHuffman(&fixedLen, l[:], tblLens)
 	var d [32]uint8
 	for i := range d {
 		d[i] = 5
 	}
-	fixedDist, _ = buildHuffman(d[:], tblDists)
+	buildHuffman(&fixedDist, d[:], tblDists)
 }
 
 // codes decodes one compressed block's data.
@@ -264,8 +278,10 @@ func (f *inflater) stored() error {
 		return inflateError("invalid stored block lengths")
 	}
 	n := int(v & 0xffff)
-	// The bit buffer is empty here: need(32) after byteAlign() never
-	// pulls more than the four length bytes.
+	// The bit buffer holds whole bytes here: give them back to the input
+	// and copy from there.
+	f.pos -= int(f.bits / 8)
+	f.hold, f.bits = 0, 0
 	for ; n > 0; n-- {
 		if f.pos >= len(f.in) {
 			return errInflateInput
@@ -297,8 +313,7 @@ func (f *inflater) dynamic() error {
 		}
 		lens[clOrder[i]] = uint8(b)
 	}
-	clcode, ok := buildHuffman(lens[:19], tblCodes)
-	if !ok {
+	if !buildHuffman(&f.clcode, lens[:19], tblCodes) {
 		return inflateError("invalid code lengths set")
 	}
 	for i := range lens[:19] {
@@ -306,17 +321,14 @@ func (f *inflater) dynamic() error {
 	}
 	have := 0
 	for have < nlen+ndist {
-		var sym int
-		if clcode.empty {
-			// zlib reads one bit and takes the marker's value (0).
-			if err := f.need(1); err != nil {
-				return err
-			}
-			f.hold >>= 1
-			f.bits--
-			sym = 0
-		} else if sym, err = f.decode(clcode); err != nil {
+		sym, err := f.decode(&f.clcode)
+		if err != nil {
 			return err
+		}
+		if sym < 0 {
+			// An empty code-lengths code: zlib reads one bit and takes
+			// the invalid-code marker's value, 0.
+			sym = 0
 		}
 		if sym < 16 {
 			lens[have] = uint8(sym)
@@ -352,6 +364,11 @@ func (f *inflater) dynamic() error {
 		if have+n > nlen+ndist {
 			return inflateError("invalid bit length repeat")
 		}
+		if l == 0 {
+			// lens[19:] is still zero and lens[:19] was cleared.
+			have += n
+			continue
+		}
 		for ; n > 0; n-- {
 			lens[have] = l
 			have++
@@ -360,15 +377,13 @@ func (f *inflater) dynamic() error {
 	if lens[256] == 0 {
 		return inflateError("invalid code -- missing end-of-block")
 	}
-	lencode, ok := buildHuffman(lens[:nlen], tblLens)
-	if !ok {
+	if !buildHuffman(&f.lencode, lens[:nlen], tblLens) {
 		return inflateError("invalid literal/lengths set")
 	}
-	distcode, ok := buildHuffman(lens[nlen:nlen+ndist], tblDists)
-	if !ok {
+	if !buildHuffman(&f.distcode, lens[nlen:nlen+ndist], tblDists) {
 		return inflateError("invalid distances set")
 	}
-	return f.codes(lencode, distcode)
+	return f.codes(&f.lencode, &f.distcode)
 }
 
 // blocks decodes deflate blocks until the final one.
@@ -383,7 +398,7 @@ func (f *inflater) blocks() error {
 		case 0:
 			err = f.stored()
 		case 1:
-			err = f.codes(fixedLen, fixedDist)
+			err = f.codes(&fixedLen, &fixedDist)
 		case 2:
 			err = f.dynamic()
 		default:
@@ -402,13 +417,13 @@ func (f *inflater) blocks() error {
 // zlibHeader it expects a zlib (RFC 1950) wrapper, otherwise raw deflate.
 // The returned error is nil when zlib would return Z_OK or Z_STREAM_END,
 // an inflateError for data errors (strm->msg) or errNeedDict.
-func zlibInflate(in []byte, max int, zlibHeader bool) (out []byte, consumed int, err error) {
+func zlibInflate(in []byte, max int, zlibHeader bool) ([]byte, error) {
 	f := &inflater{in: in, max: max}
-	err = f.run(zlibHeader)
+	err := f.run(zlibHeader)
 	if err == errInflateInput || err == errInflateOutput {
 		err = nil
 	}
-	return f.out, f.consumed(), err
+	return f.out, err
 }
 
 // errNeedDict is Z_NEED_DICT; zError() describes it as "need dictionary".

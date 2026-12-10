@@ -45,7 +45,10 @@ type zMethod struct {
 	magic  string
 	check  func([]byte) bool // used instead of magic when set
 	minLen int
-	name   string // methodname()
+	// prog is methodname(): the name upstream puts in "ERROR:[prog: ...]".
+	// It is the program (or library) upstream would use, which for the
+	// rows it hands to gzip is "gzip" even when the data is not gzip.
+	prog   string
 	decode func(ms *matchState, z *zInput) ([]byte, int)
 }
 
@@ -59,25 +62,33 @@ type zInput struct {
 	complete bool
 }
 
+// zComplete reports whether b holds all of the input, which is what the
+// emulated external programs would read. It does not when a regular file
+// is larger than what was read of it, or when the source was cut at the
+// read limit (a Reader, a pipe, a device).
+func zComplete(b *buffer) bool {
+	return !b.truncated && !(b.hasFile && b.regular && int64(len(b.fbuf)) < b.size)
+}
+
 var zMethods []zMethod
 
 func init() {
 	zMethods = []zMethod{
-		{magic: "\037\235", name: "gzip", decode: zLZW("gzip")},             // 0, compressed
-		{magic: "\037\235", name: "uncompress", decode: zLZW("uncompress")}, // 1, compressed
-		{magic: "\037\213", name: "zlib", decode: zGzip},                    // 2, gzipped
-		{magic: "\037\236", name: "gzip", decode: zFrozen},                  // 3, frozen
-		{magic: "\037\240", name: "gzip", decode: zNone},                    // 4, SCO LZH
-		{magic: "\037\036", name: "gzip", decode: zNone},                    // 5, packed
-		{magic: "PK\003\004", name: "gzip", decode: zPKZip},                 // 6, pkzipped
-		{magic: "BZh", name: "bzlib", decode: zBzip2},                       // 7, bzip2
-		{magic: "LZIP", name: "lzlib", decode: zLzip},                       // 8, lzip
-		{magic: "\3757zXZ\000", name: "xzlib", decode: zXZ},                 // 9, xz
-		{magic: "LRZI", name: "lrzip", decode: zNone},                       // 10, lrzip
-		{magic: "\004\"M\030", name: "lz4", decode: zLZ4},                   // 11, lz4
-		{magic: "\x28\xB5\x2F\xFD", name: "zstd", decode: zZstd},            // 12, zstd
-		{check: lzmaCmp, minLen: 13, name: "xzlib", decode: zLzma},          // 13, lzma
-		{check: zlibCmp, minLen: 2, name: "zlib", decode: zZlib},            // 14, zlib
+		{magic: "\037\235", prog: "gzip", decode: zLZW("gzip")},             // 0, compressed
+		{magic: "\037\235", prog: "uncompress", decode: zLZW("uncompress")}, // 1, compressed
+		{magic: "\037\213", prog: "zlib", decode: zGzip},                    // 2, gzipped
+		{magic: "\037\236", prog: "gzip", decode: zFrozen},                  // 3, frozen
+		{magic: "\037\240", prog: "gzip", decode: zNone},                    // 4, SCO LZH
+		{magic: "\037\036", prog: "gzip", decode: zNone},                    // 5, packed
+		{magic: "PK\003\004", prog: "gzip", decode: zPKZip},                 // 6, pkzipped
+		{magic: "BZh", prog: "bzlib", decode: zBzip2},                       // 7, bzip2
+		{magic: "LZIP", prog: "lzlib", decode: zLzip},                       // 8, lzip
+		{magic: "\3757zXZ\000", prog: "xzlib", decode: zXZ},                 // 9, xz
+		{magic: "LRZI", prog: "lrzip", decode: zNone},                       // 10, lrzip
+		{magic: "\004\"M\030", prog: "lz4", decode: zLZ4},                   // 11, lz4
+		{magic: "\x28\xB5\x2F\xFD", prog: "zstd", decode: zZstd},            // 12, zstd
+		{check: lzmaCmp, minLen: 13, prog: "xzlib", decode: zLzma},          // 13, lzma
+		{check: zlibCmp, minLen: 2, prog: "zlib", decode: zZlib},            // 14, zlib
 	}
 }
 
@@ -104,10 +115,7 @@ func (ms *matchState) zmagic(b *buffer) int {
 		return 0
 	}
 	buf := b.fbuf
-	in := &zInput{max: ms.m.bytesMax, complete: true}
-	if b.hasFile && b.regular && int64(len(buf)) < b.size {
-		in.complete = false
-	}
+	in := &zInput{max: ms.m.bytesMax, complete: zComplete(b)}
 	mime := ms.flags & Mime
 	rv := 0
 	defer func() { ms.flags |= zflags }()
@@ -128,7 +136,7 @@ func (ms *matchState) zmagic(b *buffer) int {
 		// entries for compress(1) data match), but without recursion.
 		ms.flags &^= Compress | CompressTransp
 		if st == zErr {
-			ms.decompressionError(zm.name, out)
+			ms.decompressionError(zm.prog, out)
 		} else {
 			ms.fileBuffer(&buffer{fbuf: out})
 		}
@@ -178,6 +186,14 @@ func zNone(*matchState, *zInput) ([]byte, int) { return nil, zNoData }
 // zErrorf is makeerror().
 func zErrorf(msg string) ([]byte, int) { return []byte(msg), zErr }
 
+// zAvail reports whether n bytes are available at off in buf. Lengths,
+// sizes and offsets read from the input are checked with it, as uint64,
+// before they are converted to int or added to an index: the conversion
+// is then exact even where int has 32 bits, and off+int(n) <= len(buf).
+func zAvail(buf []byte, off int, n uint64) bool {
+	return off >= 0 && off <= len(buf) && n <= uint64(len(buf)-off)
+}
+
 // --- built-in decompressors -------------------------------------------
 
 const (
@@ -200,7 +216,12 @@ func zGzip(_ *matchState, z *zInput) ([]byte, int) {
 		if start+1 >= n {
 			return zErrorf("File too short")
 		}
-		start += 2 + int(old[start]) + int(old[start+1])*256
+		xlen := uint64(old[start]) | uint64(old[start+1])<<8
+		start += 2
+		if !zAvail(old, start, xlen) {
+			return zErrorf("File too short")
+		}
+		start += int(xlen)
 	}
 	if flg&gzFNAME != 0 {
 		for start < n && old[start] != 0 {
@@ -229,7 +250,7 @@ func zZlib(_ *matchState, z *zInput) ([]byte, int) {
 }
 
 func zInflate(in []byte, max int, hdr bool) ([]byte, int) {
-	out, _, err := zlibInflate(in, max, hdr)
+	out, err := zlibInflate(in, max, hdr)
 	if err != nil {
 		return zErrorf(err.Error())
 	}
@@ -238,20 +259,24 @@ func zInflate(in []byte, max int, hdr bool) ([]byte, int) {
 
 // readLimited reads up to max bytes from r. Running out of input is not an
 // error: the libraries upstream uses return what they decoded so far.
-func readLimited(r io.Reader, max int) ([]byte, error) {
-	out := make([]byte, 0, min(max, 64*1024))
+// short reports that r ended with io.ErrUnexpectedEOF.
+func readLimited(r io.Reader, max int) (out []byte, short bool, err error) {
+	out = make([]byte, 0, min(max, 64*1024))
 	buf := make([]byte, 32*1024)
 	for len(out) < max {
 		n, err := r.Read(buf[:min(len(buf), max-len(out))])
 		out = append(out, buf[:n]...)
-		if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
-			return out, nil
+		if errors.Is(err, io.ErrUnexpectedEOF) {
+			return out, true, nil
+		}
+		if errors.Is(err, io.EOF) {
+			return out, false, nil
 		}
 		if err != nil {
-			return out, err
+			return out, false, err
 		}
 	}
-	return out, nil
+	return out, false, nil
 }
 
 // zBzip2 is uncompressbzlib().
@@ -266,11 +291,212 @@ func zBzip2(_ *matchState, z *zInput) ([]byte, int) {
 	if z.buf[3] < '1' || z.buf[3] > '9' {
 		return zErrorf("bunzip error " + strconv.Itoa(bzDataErrorMagic))
 	}
-	out, err := readLimited(bzip2.NewReader(bytes.NewReader(z.buf)), z.max)
+	// Upstream makes a single BZ2_bzDecompress() call, which stops at
+	// the end of the first stream (BZ_STREAM_END) and ignores whatever
+	// follows. compress/bzip2 goes on to read concatenated streams, so it
+	// is given the first stream only.
+	in := z.buf
+	if n := bzip2StreamEnd(in); n > 0 {
+		in = in[:n]
+	}
+	out, _, err := readLimited(bzip2.NewReader(bytes.NewReader(in)), z.max)
 	if err != nil {
 		return zErrorf("bunzip error " + strconv.Itoa(bzDataError))
 	}
 	return out, zOK
+}
+
+// bzip2StreamEnd returns the length of the bzip2 stream at the start of b:
+// the offset of the byte after its end-of-stream marker, its CRC and the
+// padding to a byte boundary. It returns -1 when the stream does not end
+// within b or when its structure cannot be followed (the decoder then
+// reports what is wrong). Finding the end means walking every block:
+// blocks are not byte aligned and carry no length, so each block's
+// Huffman-coded symbols are read up to the end-of-block symbol. Nothing
+// else is checked here (no CRCs, BWT or run lengths); the decoder does
+// that on the stream this delimits. The work is linear in the input.
+func bzip2StreamEnd(b []byte) int {
+	const (
+		blockMagic = 0x314159265359
+		endMagic   = 0x177245385090
+		maxGroups  = 6
+		maxLen     = 20
+		groupSize  = 50
+	)
+	if len(b) < 4 {
+		return -1
+	}
+	pos := 32 // bit position, past "BZh" and the level digit
+	nbits := uint64(len(b)) * 8
+	bits := func(n uint) (uint64, bool) {
+		if uint64(pos)+uint64(n) > nbits {
+			return 0, false
+		}
+		var v uint64
+		for i := uint(0); i < n; i++ {
+			v = v<<1 | uint64(b[pos>>3]>>(7-pos&7)&1)
+			pos++
+		}
+		return v, true
+	}
+	type table struct {
+		count  [maxLen + 1]int
+		symbol []int
+	}
+	var tables [maxGroups]table
+	for {
+		magic, ok := bits(48)
+		if !ok {
+			return -1
+		}
+		if magic == endMagic {
+			if _, ok := bits(32); !ok {
+				return -1
+			}
+			return (pos + 7) / 8
+		}
+		if magic != blockMagic {
+			return -1
+		}
+		// CRC, randomised flag, origPtr.
+		if _, ok := bits(32 + 1 + 24); !ok {
+			return -1
+		}
+		used, ok := bits(16)
+		if !ok {
+			return -1
+		}
+		nInUse := 0
+		for i := 0; i < 16; i++ {
+			if used&(0x8000>>i) == 0 {
+				continue
+			}
+			m, ok := bits(16)
+			if !ok {
+				return -1
+			}
+			for ; m != 0; m &= m - 1 {
+				nInUse++
+			}
+		}
+		if nInUse == 0 {
+			return -1
+		}
+		alphaSize := nInUse + 2
+		v, ok := bits(3)
+		nGroups := int(v)
+		if !ok || nGroups < 2 || nGroups > maxGroups {
+			return -1
+		}
+		v, ok = bits(15)
+		nSelectors := int(v)
+		if !ok || nSelectors < 1 {
+			return -1
+		}
+		// Selectors are move-to-front coded in unary.
+		mtf := [maxGroups]byte{0, 1, 2, 3, 4, 5}
+		selectors := make([]byte, nSelectors)
+		for i := range selectors {
+			j := 0
+			for {
+				c, ok := bits(1)
+				if !ok {
+					return -1
+				}
+				if c == 0 {
+					break
+				}
+				if j++; j >= nGroups {
+					return -1
+				}
+			}
+			s := mtf[j]
+			copy(mtf[1:j+1], mtf[:j])
+			mtf[0] = s
+			selectors[i] = s
+		}
+		// Code lengths, delta coded, then canonical codes.
+		lens := make([]int, alphaSize)
+		for t := 0; t < nGroups; t++ {
+			v, ok := bits(5)
+			if !ok {
+				return -1
+			}
+			l := int(v)
+			for i := range lens {
+				for {
+					if l < 1 || l > maxLen {
+						return -1
+					}
+					c, ok := bits(1)
+					if !ok {
+						return -1
+					}
+					if c == 0 {
+						break
+					}
+					if c, ok = bits(1); !ok {
+						return -1
+					}
+					l += 1 - 2*int(c)
+				}
+				lens[i] = l
+			}
+			tb := &tables[t]
+			tb.count = [maxLen + 1]int{}
+			for _, l := range lens {
+				tb.count[l]++
+			}
+			left := 1
+			for l := 1; l <= maxLen; l++ {
+				if left = left<<1 - tb.count[l]; left < 0 {
+					return -1 // over-subscribed
+				}
+			}
+			var offs [maxLen + 2]int
+			for l := 1; l <= maxLen; l++ {
+				offs[l+1] = offs[l] + tb.count[l]
+			}
+			tb.symbol = append(tb.symbol[:0], make([]int, alphaSize)...)
+			for s, l := range lens {
+				tb.symbol[offs[l]] = s
+				offs[l]++
+			}
+		}
+		// Symbols, 50 per selector, up to the end-of-block symbol.
+		eob := alphaSize - 1
+		for sel := 0; ; sel++ {
+			if sel >= nSelectors {
+				return -1
+			}
+			tb := &tables[selectors[sel]]
+			for n := 0; n < groupSize; n++ {
+				code, first, index, sym := 0, 0, 0, -1
+				for l := 1; l <= maxLen; l++ {
+					c, ok := bits(1)
+					if !ok {
+						return -1
+					}
+					code |= int(c)
+					count := tb.count[l]
+					if code >= first && code-first < count {
+						sym = tb.symbol[index+code-first]
+						break
+					}
+					index += count
+					first = (first + count) << 1
+					code <<= 1
+				}
+				if sym < 0 {
+					return -1 // not a code of this table
+				}
+				if sym == eob {
+					goto nextBlock
+				}
+			}
+		}
+	nextBlock:
+	}
 }
 
 // liblzma return codes used in "unxz error %d".
@@ -289,11 +515,11 @@ func zXZ(_ *matchState, z *zInput) ([]byte, int) {
 	return out, zOK
 }
 
-// xzDecode decodes one .xz stream like liblzma's stream decoder: blocks
-// are decoded as far as the input goes, and the block checks, the index
-// and the footer are verified when present. The xz container is parsed
-// here because the xz package does not hand out data decoded before the
-// input ends. It returns a liblzma error code, or 0.
+// xzDecode decodes one .xz stream like liblzma's stream decoder in a
+// single lzma_code() call: blocks are decoded as far as the input goes,
+// the sizes a block header declares bound its data, and the block checks,
+// the index and the footer are verified when present. What follows the
+// stream is ignored. It returns a liblzma error code, or 0.
 func xzDecode(in []byte, limit int) ([]byte, int) {
 	if len(in) < 12 {
 		return nil, 0
@@ -309,6 +535,7 @@ func xzDecode(in []byte, limit int) ([]byte, int) {
 	type record struct{ unpadded, size uint64 }
 	var records []record
 	var out []byte
+	var d *lzmaDecoder
 	pos := 12
 	for {
 		if pos >= len(in) {
@@ -331,15 +558,32 @@ func xzDecode(in []byte, limit int) ([]byte, int) {
 		}
 		pos += hsize
 		start := len(out)
+		// liblzma's block decoder gives the LZMA2 decoder no more input
+		// than the declared compressed size and no more output space
+		// than the declared uncompressed size, and reports a data error
+		// when the decoder needs more of either.
+		data, cut := in[pos:], false
+		if csize >= 0 && zAvail(data, 0, uint64(csize)) {
+			data, cut = data[:int(csize)], true
+		}
+		if d == nil {
+			d = newLZMADecoder()
+		}
 		var used int
 		var ended bool
 		var err error
-		out, used, ended, err = decodeLZMA2(in[pos:], dict, out, limit)
+		out, used, ended, err = d.decodeLZMA2(data, dict, out, limit, usize)
 		if err != nil {
 			return out, lzmaDataError
 		}
-		if len(out) >= limit || !ended {
-			return out[:min(len(out), limit)], 0
+		if len(out) >= limit {
+			return out[:limit], 0
+		}
+		if !ended {
+			if cut {
+				return out, lzmaDataError
+			}
+			return out, 0
 		}
 		size := uint64(len(out) - start)
 		if (csize >= 0 && uint64(csize) != uint64(used)) || (usize >= 0 && uint64(usize) != size) {
@@ -530,28 +774,220 @@ func zLzma(_ *matchState, z *zInput) ([]byte, int) {
 	if size != ^uint64(0) && size >= 1<<38 {
 		return zErrorf("unxz error " + strconv.Itoa(lzmaFormatError))
 	}
-	out, _, _, err := decodeLZMA1(buf[13:], 3, 0, 2, dict, int64(size), z.max, false)
+	// size < 2^38 or all ones (unknown): int64(size) is exact or -1.
+	out, _, _, err := newLZMADecoder().decodeLZMA1(buf[13:], 3, 0, 2, dict, int64(size), nil, z.max, false)
 	if err != nil {
 		return zErrorf("unxz error " + strconv.Itoa(lzmaDataError))
 	}
 	return out, zOK
 }
 
-// zZstd is uncompresszstd().
+// zstdMaxWindow is libzstd's default window limit
+// (ZSTD_WINDOWLOG_LIMIT_DEFAULT): larger windows are an error upstream.
+const zstdMaxWindow = 1 << 27
+
+// zZstd is uncompresszstd(): a single ZSTD_decompressStream() call, which
+// decodes the first frame only (a skippable frame counts) and ignores what
+// follows it.
 func zZstd(_ *matchState, z *zInput) ([]byte, int) {
-	d, err := zstd.NewReader(bytes.NewReader(z.buf),
+	f := zstdFirstFrame(z.buf, z.max)
+	d, err := zstd.NewReader(bytes.NewReader(f.data),
 		zstd.WithDecoderConcurrency(1),
 		zstd.WithDecoderLowmem(true),
-		zstd.WithDecoderMaxWindow(1<<27))
+		zstd.WithDecoderMaxWindow(zstdMaxWindow))
 	if err != nil {
 		return zErrorf("zstd error " + strconv.Itoa(zstdErrorCode(err)))
 	}
 	defer d.Close()
-	out, err := readLimited(d, z.max)
+	out, short, err := readLimited(d, z.max)
+	if short && f.complete {
+		// The decoder needed bytes that the frame's own block sizes
+		// say are not part of it: the data is corrupt. (The decoder
+		// reports some corrupt blocks as an unexpected end of input.)
+		err = errors.New("corrupt")
+	}
 	if err != nil {
 		return zErrorf("zstd error " + strconv.Itoa(zstdErrorCode(err)))
 	}
+	if short && len(out) < z.max {
+		// libzstd hands out the bytes of a raw block as they arrive;
+		// the decoder used here only hands out whole blocks.
+		out = append(out, f.rawTail[:min(len(f.rawTail), z.max-len(out))]...)
+	}
 	return out, zOK
+}
+
+// zstdFrame is what zstdFirstFrame found.
+type zstdFrame struct {
+	data     []byte // the first frame, window lowered (maybe a copy)
+	complete bool   // the frame's blocks are all present
+	rawTail  []byte // the input ends in a raw block: its bytes so far
+}
+
+// zstdFirstFrame delimits the first frame of in by walking the frame and
+// block headers (block sizes are in the clear), and lowers its window.
+//
+// The decoder allocates the window a frame declares as soon as it starts
+// the frame, up to the 128 MiB that upstream accepts, so a 10-byte frame
+// would cost 128 MiB. Only max bytes are read, and the decoder works a
+// block (at most 128 KiB) at a time, so no position past max+128 KiB is
+// ever decoded, and no back-reference from a decoded position can reach
+// further than that: a window of max+256 KiB decodes those bytes exactly
+// as the declared one would, including the errors for references before
+// the start of the output. Windows above zstdMaxWindow are left alone so
+// that they fail as upstream fails. The frame header has no checksum, so
+// rewriting it is invisible to the decoder; in itself is not modified.
+//
+// The walk stops at the first thing it does not understand (an unknown
+// magic number, a reserved block type, a block larger than the frame
+// allows); data is then the whole input and the decoder reports the
+// problem.
+func zstdFirstFrame(in []byte, max int) zstdFrame {
+	const (
+		frameMagic  = 0xFD2FB528
+		maxBlock    = 128 << 10
+		singleSeg   = 0x20
+		checksumFlg = 0x04
+	)
+	whole := zstdFrame{data: in, complete: true}
+	if !zAvail(in, 0, 4) {
+		return zstdFrame{data: in}
+	}
+	if magic := binary.LittleEndian.Uint32(in); magic&0xfffffff0 == 0x184D2A50 {
+		// A skippable frame: its size follows the magic number.
+		if !zAvail(in, 0, 8) {
+			return zstdFrame{data: in}
+		}
+		n := uint64(binary.LittleEndian.Uint32(in[4:]))
+		if !zAvail(in, 8, n) {
+			return zstdFrame{data: in}
+		}
+		return zstdFrame{data: in[:8+int(n)], complete: true}
+	} else if magic != frameMagic {
+		return whole
+	}
+	if !zAvail(in, 0, 5) {
+		return zstdFrame{data: in}
+	}
+	fhd := in[4]
+	single := fhd&singleSeg != 0
+	dictLen := [4]int{0, 1, 2, 4}[fhd&3]
+	fcsLen := [4]int{0, 2, 4, 8}[fhd>>6]
+	if single && fhd>>6 == 0 {
+		fcsLen = 1
+	}
+	hlen := 5 + dictLen + fcsLen
+	if !single {
+		hlen++
+	}
+	if !zAvail(in, 0, uint64(hlen)) {
+		return zstdFrame{data: in}
+	}
+	var window uint64
+	if single {
+		f := in[hlen-fcsLen : hlen]
+		switch fcsLen {
+		case 1:
+			window = uint64(f[0])
+		case 2:
+			window = uint64(binary.LittleEndian.Uint16(f)) + 256
+		case 4:
+			window = uint64(binary.LittleEndian.Uint32(f))
+		default:
+			window = binary.LittleEndian.Uint64(f)
+		}
+	} else {
+		window = zstdWindowSize(in[5])
+	}
+	blockMax := uint64(min(window, maxBlock))
+	// Blocks: a 3-byte header (last flag, type, size), then the content:
+	// size bytes, or one byte for an RLE block.
+	q := hlen
+	for {
+		if !zAvail(in, q, 3) {
+			return zstdLowerWindow(zstdFrame{data: in}, single, hlen, fcsLen, window, max)
+		}
+		bh := uint32(in[q]) | uint32(in[q+1])<<8 | uint32(in[q+2])<<16
+		size := uint64(bh >> 3)
+		n := size
+		switch bh >> 1 & 3 {
+		case 1:
+			n = 1
+		case 3:
+			// A reserved block type.
+			return zstdLowerWindow(whole, single, hlen, fcsLen, window, max)
+		}
+		if size > blockMax {
+			return zstdLowerWindow(whole, single, hlen, fcsLen, window, max)
+		}
+		if !zAvail(in, q+3, n) {
+			f := zstdFrame{data: in}
+			if bh>>1&3 == 0 {
+				f.rawTail = in[q+3:]
+			}
+			return zstdLowerWindow(f, single, hlen, fcsLen, window, max)
+		}
+		q += 3 + int(n) // advances by at least 3
+		if bh&1 != 0 {
+			break
+		}
+	}
+	if fhd&checksumFlg != 0 {
+		if !zAvail(in, q, 4) {
+			// Every block is there but not the checksum. libzstd has
+			// handed out all the blocks by then; the decoder used here
+			// holds the last one back until it has checked the
+			// checksum, so it gets the frame without one.
+			d := append([]byte{}, in[:q]...)
+			d[4] &^= checksumFlg
+			return zstdLowerWindow(zstdFrame{data: d}, single, hlen, fcsLen, window, max)
+		}
+		q += 4
+	}
+	return zstdLowerWindow(zstdFrame{data: in[:q], complete: true}, single, hlen, fcsLen, window, max)
+}
+
+// zstdLowerWindow rewrites the header of the frame at the start of f.data
+// to declare a window of max+256 KiB when it declares more (see
+// zstdFirstFrame). A single-segment frame (whose window is its content
+// size) loses that flag and gains a window descriptor after the header
+// byte; its content size field keeps its length.
+func zstdLowerWindow(f zstdFrame, single bool, hlen, fcsLen int, window uint64, max int) zstdFrame {
+	need := uint64(max) + 2*(128<<10)
+	if window <= need || window > zstdMaxWindow || (single && fcsLen < 4) {
+		return f
+	}
+	in := f.data
+	wd := zstdWindowDescriptor(need)
+	var dst []byte
+	if single {
+		dst = make([]byte, 0, len(in)+1)
+		dst = append(dst, in[:4]...)
+		dst = append(dst, in[4]&^0x20, wd)
+		dst = append(dst, in[5:]...)
+	} else {
+		dst = append([]byte{}, in...)
+		dst[5] = wd
+	}
+	f.data = dst
+	return f
+}
+
+// zstdWindowSize decodes a window descriptor.
+func zstdWindowSize(wd byte) uint64 {
+	base := uint64(1) << (10 + wd>>3)
+	return base + base/8*uint64(wd&7)
+}
+
+// zstdWindowDescriptor is the smallest window descriptor for a window of
+// at least n bytes (n < 2^41).
+func zstdWindowDescriptor(n uint64) byte {
+	for wd := 0; wd < 256; wd++ {
+		if zstdWindowSize(byte(wd)) >= n {
+			return byte(wd)
+		}
+	}
+	return 0xff
 }
 
 // zstdErrorCode maps decoder errors to ZSTD_ErrorCode values.
@@ -559,7 +995,9 @@ func zstdErrorCode(err error) int {
 	switch {
 	case errors.Is(err, zstd.ErrMagicMismatch):
 		return 10 // prefix_unknown
-	case errors.Is(err, zstd.ErrWindowSizeExceeded):
+	case errors.Is(err, zstd.ErrWindowSizeExceeded), errors.Is(err, zstd.ErrDecoderSizeExceeded):
+		// The decoder reports a single-segment frame whose window (its
+		// content size) is too large as a size error.
 		return 16 // frameParameter_windowTooLarge
 	case errors.Is(err, zstd.ErrCRCMismatch):
 		return 22 // checksum_wrong
@@ -573,18 +1011,20 @@ func zstdErrorCode(err error) int {
 // never calls): the decoder only starts a symbol while more than 10 input
 // bytes are left (rd_min_available_bytes), so a truncated member yields a
 // little less than everything. Calibrated against lzlib.
-var lzipMargin = 11
+const lzipMargin = 11
 
 // zLzip is uncompresslzlib(). lzip members are LZMA streams with fixed
 // properties (lc=3, lp=0, pb=2), an end marker and a 20-byte trailer.
 func zLzip(_ *matchState, z *zInput) ([]byte, int) {
 	buf := z.buf
 	var out []byte
-	for first := true; ; first = false {
-		if len(buf) < 6 {
-			if !first && !strings.HasPrefix("LZIP", string(buf[:min(len(buf), 4)])) {
-				return zErrorf("lzlib error: Header error")
-			}
+	d := newLZMADecoder()
+	for {
+		// lzlib parses a member header only when the header and the
+		// five bytes that start the range decoder are there (Lh_size +
+		// 5); with fewer it waits for more input, and upstream stops.
+		// So up to 10 bytes of anything may follow a member.
+		if len(buf) < 6+5 {
 			return out, zOK
 		}
 		if string(buf[:4]) != "LZIP" {
@@ -598,14 +1038,18 @@ func zLzip(_ *matchState, z *zInput) ([]byte, int) {
 		if buf[4] != 1 || code&0x1f < 12 || code&0x1f > 29 || dict < 1<<12 {
 			return zErrorf("lzlib error: Data error")
 		}
-		member, used, ended, err := decodeLZMA1(buf[6:], 3, 0, 2, dict, -1, z.max-len(out), true)
+		start := len(out)
+		var used int
+		var ended bool
+		var err error
+		out, used, ended, err = d.decodeLZMA1(buf[6:], 3, 0, 2, dict, -1, out, z.max, true)
 		if err != nil {
 			return zErrorf("lzlib error: Data error")
 		}
-		out = append(out, member...)
 		if len(out) >= z.max || !ended {
 			return out, zOK
 		}
+		member := out[start:]
 		rest := buf[6+used:]
 		if len(rest) < 20 {
 			return out, zOK // trailer not available yet
@@ -715,16 +1159,25 @@ func unlzw(in []byte, limit int) ([]byte, error) {
 	stack := make([]byte, 0, 1<<16)
 	var out []byte
 
-	segStart := 0 // bit position where the current code width started
-	posbits := 0
-	inbits := len(data)*8 - (nbits - 1)
+	// Bit positions are int64: len(data)*8 overflows a 32-bit int for
+	// inputs of 256 MiB and more.
+	segStart := int64(0) // bit position where the current code width started
+	posbits := int64(0)
+	databits := int64(len(data)) * 8
+	inbits := databits - int64(nbits-1)
+	// skipGroup moves to the end of the current group of nbits codes, as
+	// GNU gzip does when the code width changes. It never moves back, and
+	// it moves forward unless no code of the group was read.
+	skipGroup := func() {
+		g := int64(nbits) * 8
+		rel := posbits - segStart
+		posbits = segStart + (rel - 1 + (g - (rel-1+g)%g))
+		segStart = posbits
+	}
 	for posbits < inbits {
 		if freeEnt > maxcode {
-			// Skip to the end of the current group of nbits codes.
-			g := nbits * 8
-			rel := posbits - segStart
-			posbits = segStart + (rel - 1 + (g - (rel-1+g)%g))
-			segStart = posbits
+			// Bounded: nbits grows until maxcode >= maxmaxcode >= freeEnt.
+			skipGroup()
 			nbits++
 			if nbits == maxbits {
 				maxcode = maxmaxcode
@@ -732,16 +1185,16 @@ func unlzw(in []byte, limit int) ([]byte, error) {
 				maxcode = 1<<nbits - 1
 			}
 			bitmask = 1<<nbits - 1
-			inbits = len(data)*8 - (nbits - 1)
+			inbits = databits - int64(nbits-1)
 			continue
 		}
-		p := posbits >> 3
+		p := int(posbits >> 3) // posbits < databits
 		var w uint32
 		for i := 0; i < 3 && p+i < len(data); i++ {
 			w |= uint32(data[p+i]) << (8 * i)
 		}
 		code := int(w>>(posbits&7)) & bitmask
-		posbits += nbits
+		posbits += int64(nbits)
 		if oldcode == -1 {
 			if code >= 256 {
 				return out, lzwError("corrupt input.")
@@ -758,14 +1211,11 @@ func unlzw(in []byte, limit int) ([]byte, error) {
 				prefix[i] = 0
 			}
 			freeEnt = 256
-			g := nbits * 8
-			rel := posbits - segStart
-			posbits = segStart + (rel - 1 + (g - (rel-1+g)%g))
-			segStart = posbits
+			skipGroup() // a code was read: posbits moves forward
 			nbits = initBits
 			maxcode = 1<<nbits - 1
 			bitmask = 1<<nbits - 1
-			inbits = len(data)*8 - (nbits - 1)
+			inbits = databits - int64(nbits-1)
 			continue
 		}
 		incode := code
@@ -865,12 +1315,11 @@ func zPKZip(_ *matchState, z *zInput) ([]byte, int) {
 		pos += f.consumed()
 	} else {
 		n := binary.LittleEndian.Uint32(h[22:])
-		if n != binary.LittleEndian.Uint32(h[18:]) {
-			return externalError("len "+strconv.Itoa(int(n))+", siz "+
-				strconv.Itoa(int(binary.LittleEndian.Uint32(h[18:])))+"\n", 0)
+		if siz := binary.LittleEndian.Uint32(h[18:]); n != siz {
+			return externalError("len "+strconv.FormatUint(uint64(n), 10)+", siz "+
+				strconv.FormatUint(uint64(siz), 10)+"\n", 0)
 		}
-		end := pos + int(n)
-		if end > len(h) {
+		if !zAvail(h, pos, uint64(n)) {
 			out = h[pos:]
 			if len(out) >= z.max {
 				return out[:z.max], zOK
@@ -880,6 +1329,7 @@ func zPKZip(_ *matchState, z *zInput) ([]byte, int) {
 			}
 			return zipError("unexpected end of file", gzipWritten(len(out), wsize), out, z.max)
 		}
+		end := pos + int(n)
 		out = h[pos:end]
 		if len(out) >= z.max {
 			return out[:z.max], zOK
@@ -887,7 +1337,7 @@ func zPKZip(_ *matchState, z *zInput) ([]byte, int) {
 		pos = end
 	}
 	if extHeader {
-		if pos+16 > len(h) {
+		if !zAvail(h, pos, 16) {
 			if !z.complete {
 				return out, zOK
 			}
@@ -966,11 +1416,13 @@ func lz4Decode(in []byte, limit int) ([]byte, error) {
 			if len(in) < 8 {
 				return out, errLZ4Incomplete
 			}
-			n := int(binary.LittleEndian.Uint32(in[4:]))
-			if len(in) < 8+n {
+			// n is checked as uint64 first: converted to a 32-bit int
+			// it could be negative and make 8+n <= 0.
+			n := uint64(binary.LittleEndian.Uint32(in[4:]))
+			if !zAvail(in, 8, n) {
 				return out, errLZ4Incomplete
 			}
-			in = in[8+n:]
+			in = in[8+int(n):] // advances by at least 8
 			continue
 		}
 		if magic != lz4FrameMagic {
@@ -1037,15 +1489,15 @@ func lz4Frame(in, out []byte, limit int) ([]byte, []byte, error) {
 		if bs == 0 {
 			break
 		}
-		size := int(bs & 0x7fffffff)
-		if size > maxBlock {
+		size := uint64(bs & 0x7fffffff)
+		if size > uint64(maxBlock) {
 			return out, nil, errLZ4BlockSize
 		}
 		need := size
 		if blockSum {
 			need += 4
 		}
-		if len(in) < need {
+		if !zAvail(in, 0, need) {
 			return out, nil, errLZ4Incomplete
 		}
 		data := in[:size]
@@ -1056,7 +1508,9 @@ func lz4Frame(in, out []byte, limit int) ([]byte, []byte, error) {
 		if bs&0x80000000 != 0 {
 			out = append(out, data...)
 		} else {
-			floor := 0
+			// Linked blocks may refer back to earlier blocks of the
+			// same frame, never to a previous frame.
+			floor := start
 			if independent {
 				floor = len(out)
 			}
@@ -1086,6 +1540,10 @@ func lz4Frame(in, out []byte, limit int) ([]byte, []byte, error) {
 
 // lz4Block decodes one LZ4 block, appending to out. Matches may reach back
 // to floor; the block may not grow out beyond end.
+//
+// Lengths are sums of input bytes: at most 255*len(src)+19, which fits an
+// int because a block is at most 4 MiB. They are compared with what is
+// left rather than added to positions.
 func lz4Block(src, out []byte, floor, end int) ([]byte, error) {
 	i := 0
 	for {
@@ -1108,7 +1566,7 @@ func lz4Block(src, out []byte, floor, end int) ([]byte, error) {
 				}
 			}
 		}
-		if i+lit > len(src) || len(out)+lit > end {
+		if lit > len(src)-i || lit > end-len(out) {
 			return out, errLZ4Failed
 		}
 		out = append(out, src[i:i+lit]...)
@@ -1116,7 +1574,7 @@ func lz4Block(src, out []byte, floor, end int) ([]byte, error) {
 		if i == len(src) {
 			return out, nil
 		}
-		if i+2 > len(src) {
+		if len(src)-i < 2 {
 			return out, errLZ4Failed
 		}
 		off := int(binary.LittleEndian.Uint16(src[i:]))
@@ -1135,7 +1593,7 @@ func lz4Block(src, out []byte, floor, end int) ([]byte, error) {
 				}
 			}
 		}
-		if off == 0 || len(out)-off < floor || len(out)+ml > end {
+		if off == 0 || len(out)-off < floor || ml > end-len(out) {
 			return out, errLZ4Failed
 		}
 		for p := len(out) - off; ml > 0; ml-- {
