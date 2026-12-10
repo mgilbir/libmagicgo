@@ -216,8 +216,15 @@ func WithFlags(f Flags) Option {
 //
 // Giving any magic source replaces the embedded database. Add
 // WithDefaultMagic to have it as well.
+//
+// At least one path is required, and none may be empty: a list that
+// turns out to be empty is an error, not a request for the embedded
+// database.
 func WithMagicFiles(paths ...string) Option {
 	return func(c *config) error {
+		if len(paths) == 0 {
+			return errors.New("magic: no magic file given")
+		}
 		for _, p := range paths {
 			if p == "" {
 				return errors.New("magic: empty magic file path")

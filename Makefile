@@ -35,7 +35,9 @@ diagrams:
 	./scripts/docs/diagrams.py
 
 # What CI checks about the documentation: the diagrams are well formed and
-# drawn, and every link and every path the documents mention exists.
+# drawn, and every link and every path the documents mention exists. The
+# results and errors the documents quote are checked by go test
+# (docs_test.go).
 docs:
 	./scripts/docs/diagrams.py --check
 	./scripts/docs/links.py

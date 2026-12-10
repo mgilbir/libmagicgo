@@ -119,7 +119,7 @@ string is empty.
 
 | When | Error | How to test | Notes |
 | --- | --- | --- | --- |
-| `New`: an option value is invalid | `magic: bytes max must be positive`, `magic: nil location`, `magic: empty magic file path`, ... | message only | |
+| `New`: an option value is invalid | `magic: bytes max must be positive`, `magic: nil location`, `magic: empty magic file path`, `magic: no magic file given`, ... | message only | |
 | `New`: a magic file or directory cannot be read | ``magic: cannot read magic file `x': ...`` | `errors.Is(err, fs.ErrNotExist)` and the like | wraps the operating system error |
 | `New`: a magic file does not parse, or a read fails halfway | `*LoadError` | `errors.As(err, &le)`; each `le.Errors[i]` is a `*ParseError` with file, line and reason | a compiled `magic.mgc` is reported this way, with a message that says so |
 | `File`: the file cannot be found, opened or its link followed, **with** the `Error` flag | ``cannot stat `x': ...``, ``cannot open `x': ...``, `broken symbolic link to x: ...` | `errors.Is(err, fs.ErrNotExist)`, `fs.ErrPermission` | |
@@ -177,8 +177,11 @@ Lines that load but look wrong produce warnings; read them with
 
 Not supported: compiled databases (`magic.mgc`), which fail to load, and
 back-references in regular expressions: a rule that uses one loads with a
-warning and never matches. `WithMagicFiles()` with no path at all is
-accepted and leaves the embedded database in use.
+warning and never matches.
+
+`WithMagicFiles()` with no path at all is an error
+(`magic: no magic file given`), so a path list that turns out to be empty
+cannot silently put the embedded database in place of your rules.
 
 How loading works is drawn in
 [architecture.md](architecture.md#loading-the-database).
