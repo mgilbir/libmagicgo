@@ -406,6 +406,21 @@ func zDecodeFirst(data []byte, max int, complete bool) (string, []byte, int) {
 	return "", nil, zNoData
 }
 
+// bestTime is how the tests compare a duration with a bound. The bound
+// is about the work the code does, but wall time also measures the
+// machine: the first read of a file just written (2.4 s for 258 reads on
+// a Windows CI runner, against 3 ms elsewhere), a neighbour on a shared
+// runner, a collection. So a duration over the bound is not a failure
+// yet: the work is run again, twice at most, and the shortest run counts.
+// Work that is really too slow is too slow every time; a run within the
+// bound costs nothing extra.
+func bestTime(d, bound time.Duration, again func() time.Duration) time.Duration {
+	for i := 0; i < 2 && d > bound; i++ {
+		d = min(d, again())
+	}
+	return d
+}
+
 // measure runs f and reports its duration and the bytes it allocated.
 func measure(f func()) (time.Duration, uint64) {
 	runtime.GC()
@@ -430,6 +445,12 @@ func TestDecompressWorstCase(t *testing.T) {
 		var st int
 		var name string
 		d, alloc := measure(func() { name, out, st = zDecodeFirst(data, wcSize, true) })
+		if checkTime {
+			d = bestTime(d, wcTimeBound, func() time.Duration {
+				d, _ := measure(func() { zDecodeFirst(data, wcSize, true) })
+				return d
+			})
+		}
 		t.Logf("%-26s in %8d out %8d st %d %-10s %8.3fs alloc %6.1f MiB", c.name, len(data), len(out), st, name, d.Seconds(), float64(alloc)/(1<<20))
 		if st == zNoData {
 			t.Errorf("%s: no decoder took the input", c.name)
@@ -455,3 +476,21 @@ func TestDecompressWorstCase(t *testing.T) {
 const wcTimeBound = 3 * time.Second
 
 var checkTime = !raceEnabled && strconv.IntSize == 64 && os.Getenv("LIBMAGICGO_NO_TIME_BOUNDS") == ""
+
+func TestBestTime(t *testing.T) {
+	const bound = time.Second
+	runs := 0
+	slow := func() time.Duration { runs++; return 3 * time.Second }
+	if d := bestTime(2*time.Second, bound, slow); d != 2*time.Second || runs != 2 {
+		t.Errorf("always slow: %v after %d more runs; want 2s after 2", d, runs)
+	}
+	runs = 0
+	fast := func() time.Duration { runs++; return time.Millisecond }
+	if d := bestTime(2*time.Second, bound, fast); d != time.Millisecond || runs != 1 {
+		t.Errorf("slow once: %v after %d more runs; want 1ms after 1", d, runs)
+	}
+	runs = 0
+	if d := bestTime(time.Millisecond, bound, fast); d != time.Millisecond || runs != 0 {
+		t.Errorf("within the bound: %v after %d more runs; want no more runs", d, runs)
+	}
+}
