@@ -29,8 +29,15 @@ var goldenUnescape = strings.NewReplacer(`\\`, `\`, `\n`, "\n", `\t`, "\t")
 // every file of testdata/upstream and testdata/regress, under several flag
 // sets, through both File and Buffer. The expected results are recorded in
 // testdata/golden/results.tsv by scripts/golden/generate.sh.
+// LIBMAGICGO_GOLDEN names another file of recorded results to check.
 func TestGolden(t *testing.T) {
-	f, err := os.Open("testdata/golden/results.tsv")
+	path := "testdata/golden/results.tsv"
+	if p := os.Getenv("LIBMAGICGO_GOLDEN"); p != "" {
+		// Results recorded by scripts/golden/ref.c for other files,
+		// to compare on a corpus of your own.
+		path = p
+	}
+	f, err := os.Open(path)
 	if err != nil {
 		t.Fatal(err)
 	}

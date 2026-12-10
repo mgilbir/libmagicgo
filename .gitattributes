@@ -1,0 +1,4 @@
+# Nothing in this repository is to be converted on checkout: the magic
+# database is embedded as it is, and the test corpus is compared byte for
+# byte.
+* -text

@@ -195,6 +195,14 @@ them again (after `make update-magic`, or after adding a file to
 LIBMAGIC_PREFIX="$(brew --prefix libmagic)" make golden
 ```
 
+The same test checks any files of your own against results recorded for
+them by `scripts/golden/ref.c` (built as in `scripts/golden/generate.sh`):
+
+```
+LC_ALL=C TZ=UTC ./ref "$PWD/magic/Magdir" /some/files/* > /tmp/mine.tsv
+LIBMAGICGO_GOLDEN=/tmp/mine.tsv go test -run TestGolden
+```
+
 `TestUpstreamDiff` runs an upstream `file` binary and this package on a list
 of files and reports every difference. It is skipped unless configured:
 
