@@ -15,6 +15,36 @@ package magic
 // Unlike upstream, which reads through a cdf_info_t that can be either a
 // file descriptor or a buffer, this port only reads from a byte slice (the
 // buffer case). All structures are decoded explicitly as little endian.
+//
+// Memory. Upstream sizes its tables from header fields and chain lengths
+// and calloc()s them before reading a single sector; with lazy calloc that
+// costs nothing until the read fails. In Go the memory is committed and
+// zeroed, so a few KB of input could allocate hundreds of MB. This port
+// derives every allocation from what the buffer can actually hold, and
+// fails *before* allocating exactly when upstream's reads would fail
+// afterwards, so results are unchanged:
+//
+//   - A sector chain that cdf_count_chain() accepts has no repeated sector
+//     (a repeat is a cycle, which hits CDF_LOOP_LIMIT). Every sector of a
+//     long chain must be read from the buffer, so a chain longer than the
+//     number of whole sectors in the buffer cannot be read. The same holds
+//     for short sector chains against the short stream.
+//   - The SAT may legitimately name the same sector many times, so it is
+//     not copied: cdfSat records where each table sector lives in the
+//     buffer instead.
+//   - Property entries are recorded only while the printer can still look
+//     at them (see readPropertyInfo).
+//
+// With n = len(buf), parsing allocates at most 24*n + 64 KiB in total:
+// the short stream (<= n), the directory (128 bytes per 128 byte entry,
+// <= n), the short SAT sector ids (4 bytes per sector, <= 4*n with 1 byte
+// sectors), three user streams (FileHeader and the two summaries, <= n
+// each), and the property entries of two summaries (48 bytes per 8 index
+// bytes, <= 6*n each): 21*n. The 64 KiB covers the master SAT sector ids
+// (at most CDF_LOOP_LIMIT int32s) and small fixed structures. Formatting
+// the result costs at most 8 bytes per output byte (ms.out grows in 1.25x
+// steps, about 5x cumulated, plus one string per piece), and ms.printf caps
+// the output at 1 MiB. cdf_bounds_test.go enforces the sum.
 
 import (
 	"encoding/binary"
@@ -26,12 +56,6 @@ import (
 const (
 	cdfLoopLimit    = 10000
 	cdfElementLimit = 100000
-	cdfMemoryLimit  = 16 * 1024 * 1024
-
-	// cdfAllocLimit stands in for calloc() failing: allocations above it
-	// are refused instead of being attempted. Upstream's own limits keep
-	// all well-formed (and most malformed) inputs far below it.
-	cdfAllocLimit = 4 * cdfMemoryLimit
 
 	cdfSecidFree       = -1
 	cdfSecidEndOfChain = -2
@@ -45,9 +69,8 @@ const (
 	cdfDirTypeUserStream  = 2
 	cdfDirTypeRootStorage = 5
 
-	// sizeof(cdf_directory_t) and sizeof(cdf_property_info_t) on LP64,
-	// used by upstream's limits.
-	cdfSizeofDirectory    = 136
+	// sizeof(cdf_property_info_t) on LP64; upstream's CDF_PROP_LIMIT is
+	// defined in terms of it.
 	cdfSizeofPropertyInfo = 24
 
 	cdfSectionDeclarationOffset = 0x1c
@@ -88,7 +111,6 @@ const (
 	cdfErrEINVAL = iota + 1
 	cdfErrEFTYPE
 	cdfErrESRCH
-	cdfErrENOMEM
 )
 
 type cdfHeader struct {
@@ -128,27 +150,88 @@ type cdfDirectory struct {
 }
 
 // cdfSat is a sector allocation table: sat_len sectors of secids.
+//
+// Upstream copies the table sectors into one calloc()ed array. Here the
+// table is the concatenation of sectors that stay in the buffer: table
+// sector q is sector secs[q] for q < len(secs); the SAT continues with the
+// sectors listed by the master SAT sectors msa[0], msa[1], ..., per of them
+// each. The SAT can name one sector many times (a 1 KB input can describe a
+// 16 MB table), so a copy would not be bounded by the input; this costs 4
+// bytes per short SAT sector and per master SAT sector read.
 type cdfSat struct {
-	tab []byte
-	len uint64
+	len  uint64 // sat_len
+	buf  []byte
+	ss   uint64  // sector size
+	secs []int32 // the first table sectors
+	msa  []int32 // SAT only: master SAT sectors, each naming per table sectors
+	per  uint64
+}
+
+// sectorPos returns the buffer offset of table sector q. All sectors were
+// read successfully when the table was built.
+func (s *cdfSat) sectorPos(q uint64) (uint64, bool) {
+	var id int32
+	if q < uint64(len(s.secs)) {
+		id = s.secs[q]
+	} else {
+		k := q - uint64(len(s.secs))
+		if s.per == 0 || k/s.per >= uint64(len(s.msa)) {
+			return 0, false
+		}
+		m := s.ss + uint64(s.msa[k/s.per])*s.ss + (k%s.per)*4
+		if m+4 > uint64(len(s.buf)) {
+			return 0, false
+		}
+		id = int32(cdfLE32(s.buf, m))
+	}
+	pos := s.ss + uint64(int64(id))*s.ss
+	if id < 0 || pos+s.ss > uint64(len(s.buf)) {
+		return 0, false
+	}
+	return pos, true
+}
+
+// byteAt returns byte o of the table.
+func (s *cdfSat) byteAt(o uint64) (byte, bool) {
+	pos, ok := s.sectorPos(o / s.ss)
+	if !ok {
+		return 0, false
+	}
+	return s.buf[pos+o%s.ss], true
 }
 
 // get returns sat_tab[sid]. Callers have validated sid like upstream;
 // out of range accesses (which upstream never performs) yield
 // END_OF_CHAIN.
 func (s *cdfSat) get(sid int32) int32 {
-	o := uint64(sid) * 4
-	if sid < 0 || o+4 > uint64(len(s.tab)) {
+	o := uint64(int64(sid)) * 4
+	if sid < 0 || o+4 > s.len*s.ss {
 		return cdfSecidEndOfChain
 	}
-	return int32(binary.LittleEndian.Uint32(s.tab[o:]))
+	if s.ss >= 4 {
+		// Sector sizes are powers of two: an entry never straddles two
+		// sectors.
+		pos, ok := s.sectorPos(o / s.ss)
+		if !ok {
+			return cdfSecidEndOfChain
+		}
+		return int32(cdfLE32(s.buf, pos+o%s.ss))
+	}
+	var v uint32
+	for k := uint64(0); k < 4; k++ {
+		c, ok := s.byteAt(o + k)
+		if !ok {
+			return cdfSecidEndOfChain
+		}
+		v |= uint32(c) << (8 * k)
+	}
+	return int32(v)
 }
 
 type cdfStream struct {
-	tab    []byte // nil is NULL
-	len    uint64 // Number of sectors
-	dirlen uint64 // Directory sector size
-	ss     uint64 // Sector size
+	tab []byte // nil is NULL
+	len uint64 // Number of sectors
+	ss  uint64 // Sector size
 }
 
 func (s *cdfStream) zero() int {
@@ -170,19 +253,12 @@ func (r *cdfReader) checkOffset(s *cdfStream, off, tail uint64) bool {
 	return false
 }
 
-type cdfClassID struct {
-	dword uint32
-	word  [2]uint16
-	two   [2]uint8
-	six   [6]uint8
-}
-
+// cdfSummaryInfoHeader holds the fields of cdf_summary_info_header_t that
+// are printed (upstream also decodes the class id and section count).
 type cdfSummaryInfoHeader struct {
 	byteOrder uint16
 	osVersion uint16
 	os        uint16
-	class     cdfClassID
-	count     uint32
 }
 
 type cdfProperty struct {
@@ -191,13 +267,6 @@ type cdfProperty struct {
 	val  uint64 // pi_u16/pi_u32/pi_u64 bits
 	slen uint32 // pi_str.s_len
 	str  []byte // pi_str.s_buf[:s_len]
-}
-
-type cdfCatalogEntry struct {
-	namlen    uint16
-	num       uint32
-	timestamp uint64
-	name      []uint16 // 256 entries once written
 }
 
 // cdfReader is the cdf_info_t for a buffer, plus errno.
@@ -210,15 +279,23 @@ func cdfLE16(b []byte, o uint64) uint16 { return binary.LittleEndian.Uint16(b[o:
 func cdfLE32(b []byte, o uint64) uint32 { return binary.LittleEndian.Uint32(b[o:]) }
 func cdfLE64(b []byte, o uint64) uint64 { return binary.LittleEndian.Uint64(b[o:]) }
 
-func cdfMakeBytes(r *cdfReader, n uint64) []byte {
+// cdfMakeBytes is cdf_calloc() for bytes. Callers bound n by the input.
+func cdfMakeBytes(n uint64) []byte {
 	if n == 0 {
 		n = 1 // malloc(0) is bumped to 1 like cdf_calloc()
 	}
-	if n > cdfAllocLimit {
-		r.errno = cdfErrENOMEM
-		return nil
-	}
 	return make([]byte, n)
+}
+
+// sectors returns how many whole sectors of size ss the buffer holds after
+// the header, i.e. the number of secids id >= 0 that cdf_read_sector() can
+// read: sector id occupies [ss*(id+1), ss*(id+2)).
+func (r *cdfReader) sectors(ss uint64) uint64 {
+	n := uint64(len(r.buf)) / ss
+	if n == 0 {
+		return 0
+	}
+	return n - 1
 }
 
 func (r *cdfReader) read(off, n uint64) []byte {
@@ -258,22 +335,24 @@ func (r *cdfReader) readHeader(h *cdfHeader) int {
 	return 0
 }
 
-// readSector is cdf_read_sector(): it reads sector id into dst[offs:].
-func (r *cdfReader) readSector(dst []byte, offs, n uint64, h *cdfHeader, id int32) int64 {
+// sector is cdf_read_sector() without the copy: it returns sector id as a
+// slice of the buffer, or nil.
+func (r *cdfReader) sector(h *cdfHeader, id int32) []byte {
 	ss := h.secSize()
 	if sizeMax/ss < uint64(int64(id)) {
-		return -1
+		return nil
 	}
-	pos := ss + uint64(int64(id))*ss
-	b := r.read(pos, n)
-	if b == nil {
-		return -1
-	}
-	if offs+n < offs || offs+n > uint64(len(dst)) {
-		return -1
+	return r.read(ss+uint64(int64(id))*ss, ss)
+}
+
+// readSector is cdf_read_sector(): it reads sector id into dst[offs:].
+func (r *cdfReader) readSector(dst []byte, offs uint64, h *cdfHeader, id int32) bool {
+	b := r.sector(h, id)
+	if b == nil || offs+uint64(len(b)) > uint64(len(dst)) {
+		return false
 	}
 	copy(dst[offs:], b)
-	return int64(n)
+	return true
 }
 
 func (r *cdfReader) readShortSector(sst *cdfStream, dst []byte, offs, n uint64, h *cdfHeader, id int32) int64 {
@@ -316,26 +395,24 @@ func (r *cdfReader) readSat(h *cdfHeader, sat *cdfSat) int {
 		r.errno = cdfErrEFTYPE
 		return -1
 	}
-	if sat.tab = cdfMakeBytes(r, sat.len*ss); sat.tab == nil {
-		return -1
-	}
+	// Upstream calloc()s sat_len * ss bytes here (up to 16 MB) and copies
+	// the table sectors into it; see cdfSat for why this port does not.
+	*sat = cdfSat{len: sat.len, buf: r.buf, ss: ss, per: nsatpersec}
 
 	for i = 0; i < uint64(len(h.masterSat)); i++ {
 		if h.masterSat[i] < 0 {
 			break
 		}
-		if r.readSector(sat.tab, ss*i, ss, h, h.masterSat[i]) != int64(ss) {
-			sat.tab = nil
+		if r.sector(h, h.masterSat[i]) == nil {
 			return -1
 		}
 	}
+	sat.secs = h.masterSat[:i:i]
 
-	msa := cdfMakeBytes(r, ss)
-	if msa == nil {
-		sat.tab = nil
-		return -1
-	}
-	msaGet := func(k uint64) int32 {
+	// msaGet reads entry k of a master SAT sector; nsatpersec wraps for
+	// sectors under 4 bytes, so k can be out of range (upstream reads
+	// past its buffer then).
+	msaGet := func(msa []byte, k uint64) int32 {
 		if k > uint64(len(msa))/4 || k*4+4 > uint64(len(msa)) {
 			return cdfSecidEndOfChain
 		}
@@ -349,40 +426,49 @@ func (r *cdfReader) readSat(h *cdfHeader, sat *cdfSat) int {
 		}
 		if j >= cdfLoopLimit {
 			r.errno = cdfErrEFTYPE
-			sat.tab = nil
 			return -1
 		}
-		if r.readSector(msa, 0, ss, h, mid) != int64(ss) {
-			sat.tab = nil
+		msa := r.sector(h, mid)
+		if msa == nil {
 			return -1
+		}
+		if nsatpersec > 0 {
+			if sat.msa == nil {
+				// At most this many master SAT sectors can be read.
+				n := min(uint64(h.numSectorsInMSat), cdfLoopLimit,
+					(sat.len-i)/nsatpersec+1)
+				sat.msa = make([]int32, 0, n)
+			}
+			sat.msa = append(sat.msa, mid)
 		}
 		stop := false
 		for k := uint64(0); k < nsatpersec; k, i = k+1, i+1 {
-			sec := msaGet(k)
+			sec := msaGet(msa, k)
 			if sec < 0 {
 				stop = true
 				break
 			}
 			if i >= sat.len {
 				r.errno = cdfErrEFTYPE
-				sat.tab = nil
 				return -1
 			}
-			if r.readSector(sat.tab, ss*i, ss, h, sec) != int64(ss) {
-				sat.tab = nil
+			if r.sector(h, sec) == nil {
 				return -1
 			}
 		}
 		if stop {
 			break
 		}
-		mid = msaGet(nsatpersec)
+		mid = msaGet(msa, nsatpersec)
 	}
 	sat.len = i
 	return 0
 }
 
 // countChain is cdf_count_chain(); it returns sizeMax on error.
+//
+// A chain it accepts has no repeated secid: the next secid is a function
+// of the current one, so a repeat would loop until CDF_LOOP_LIMIT.
 func (r *cdfReader) countChain(sat *cdfSat, sid int32, size uint64) uint64 {
 	if size == 0 || sat.len > sizeMax/size {
 		r.errno = cdfErrEFTYPE
@@ -397,7 +483,7 @@ func (r *cdfReader) countChain(sat *cdfSat, sid int32, size uint64) uint64 {
 
 	var i, j uint64
 	for ; sid >= 0; i, j = i+1, j+1 {
-		if j >= cdfLoopLimit || i >= cdfMemoryLimit/size || sid >= maxsector {
+		if j >= cdfLoopLimit || sid >= maxsector {
 			r.errno = cdfErrEFTYPE
 			return sizeMax
 		}
@@ -414,7 +500,6 @@ func (r *cdfReader) readLongSectorChain(h *cdfHeader, sat *cdfSat, sid int32, n 
 	ss := h.secSize()
 	scn.tab = nil
 	scn.len = r.countChain(sat, sid, ss)
-	scn.dirlen = max(uint64(h.minSizeStandardStream), n)
 	scn.ss = ss
 
 	if sid == cdfSecidEndOfChain || n == 0 {
@@ -424,18 +509,23 @@ func (r *cdfReader) readLongSectorChain(h *cdfHeader, sat *cdfSat, sid int32, n 
 		r.errno = cdfErrEFTYPE
 		return scn.zero()
 	}
-	if scn.tab = cdfMakeBytes(r, scn.len*ss); scn.tab == nil {
+	// The chain's sectors are distinct and must all be read from the
+	// buffer: if it cannot hold that many, the loop below fails on a
+	// read. Fail the same way before allocating.
+	if scn.len > r.sectors(ss) {
+		r.errno = cdfErrEFTYPE
 		return scn.zero()
 	}
+	scn.tab = cdfMakeBytes(scn.len * ss)
 	for i, j := uint64(0), uint64(0); sid >= 0; i, j = i+1, j+1 {
 		if j >= cdfLoopLimit || i >= scn.len {
 			r.errno = cdfErrEFTYPE
 			return scn.zero()
 		}
-		if r.readSector(scn.tab, i*ss, ss, h, sid) != int64(ss) {
-			// Upstream accepts a truncated last sector only when
-			// reading from a file descriptor; with a buffer the read
-			// either succeeds fully or fails.
+		if !r.readSector(scn.tab, i*ss, h, sid) {
+			// Upstream has a "last sector might be truncated" branch
+			// here, but cdf_read() never returns a short count (it
+			// returns -1), so that branch is dead in 5.48.
 			r.errno = cdfErrEFTYPE
 			return scn.zero()
 		}
@@ -444,24 +534,25 @@ func (r *cdfReader) readLongSectorChain(h *cdfHeader, sat *cdfSat, sid int32, n 
 	return 0
 }
 
-func (r *cdfReader) readShortSectorChain(h *cdfHeader, ssat *cdfSat, sst *cdfStream, sid int32, n uint64, scn *cdfStream) int {
+func (r *cdfReader) readShortSectorChain(h *cdfHeader, ssat *cdfSat, sst *cdfStream, sid int32, scn *cdfStream) int {
 	ss := h.shortSecSize()
 	scn.tab = nil
 	scn.len = r.countChain(ssat, sid, h.secSize())
-	scn.dirlen = n
 	scn.ss = ss
 
 	if scn.len == sizeMax {
 		r.errno = cdfErrEFTYPE
 		return scn.zero()
 	}
-	if scn.len != 0 && ss > cdfAllocLimit/scn.len {
-		r.errno = cdfErrENOMEM
+	// Like the long chain: distinct short sectors that must all lie in
+	// the short stream (readShortSector's bound). Without this a 1 MiB
+	// short sector size made every lookup allocate up to 10000 MiB.
+	avail := min(h.secSize()*sst.len, uint64(len(sst.tab)))
+	if scn.len > avail/ss {
+		r.errno = cdfErrEFTYPE
 		return scn.zero()
 	}
-	if scn.tab = cdfMakeBytes(r, scn.len*ss); scn.tab == nil {
-		return scn.zero()
-	}
+	scn.tab = cdfMakeBytes(scn.len * ss)
 	for i, j := uint64(0), uint64(0); sid >= 0; i, j = i+1, j+1 {
 		if j >= cdfLoopLimit || i >= scn.len {
 			r.errno = cdfErrEFTYPE
@@ -478,7 +569,7 @@ func (r *cdfReader) readShortSectorChain(h *cdfHeader, ssat *cdfSat, sst *cdfStr
 
 func (r *cdfReader) readSectorChain(h *cdfHeader, sat, ssat *cdfSat, sst *cdfStream, sid int32, n uint64, scn *cdfStream) int {
 	if n < uint64(h.minSizeStandardStream) && sst.tab != nil {
-		return r.readShortSectorChain(h, ssat, sst, sid, n, scn)
+		return r.readShortSectorChain(h, ssat, sst, sid, scn)
 	}
 	return r.readLongSectorChain(h, sat, sid, n, scn)
 }
@@ -510,18 +601,19 @@ func (r *cdfReader) readDir(h *cdfHeader, sat *cdfSat) ([]cdfDirectory, int) {
 	if ns == sizeMax {
 		return nil, -1
 	}
-	nd := ss / cdfDirectorySize
-	if nd != 0 && ns > cdfMemoryLimit/nd/cdfSizeofDirectory {
+	// Distinct sectors, all read from the buffer (see readLongSectorChain).
+	// The decoded entries take as much memory as the sectors they come
+	// from (128 bytes each).
+	if ns > r.sectors(ss) {
 		r.errno = cdfErrEFTYPE
 		return nil, -1
 	}
+	nd := ss / cdfDirectorySize
 	dir := make([]cdfDirectory, ns*nd)
-	buf := cdfMakeBytes(r, ss)
-	if buf == nil {
-		return nil, -1
-	}
 	for i := uint64(0); i < ns; i++ {
-		if r.readSector(buf, 0, ss, h, sid) != int64(ss) {
+		// Upstream copies each sector to a scratch buffer first.
+		buf := r.sector(h, sid)
+		if buf == nil {
 			r.errno = cdfErrEFTYPE
 			return nil, -1
 		}
@@ -537,25 +629,28 @@ func (r *cdfReader) readSSat(h *cdfHeader, sat *cdfSat, ssat *cdfSat) int {
 	ss := h.secSize()
 	sid := h.secidFirstSectorInShortSat
 
-	ssat.tab = nil
+	*ssat = cdfSat{buf: r.buf, ss: ss}
 	ssat.len = r.countChain(sat, sid, ss)
 	if ssat.len == sizeMax {
 		r.errno = cdfErrEFTYPE
 		return -1
 	}
-	if ssat.tab = cdfMakeBytes(r, ssat.len*ss); ssat.tab == nil {
+	// Distinct sectors, all read from the buffer (see readLongSectorChain).
+	if ssat.len > r.sectors(ss) {
+		r.errno = cdfErrEINVAL // what the failing cdf_read() would set
 		return -1
 	}
+	// Upstream copies the sectors; recording their ids is enough.
+	ssat.secs = make([]int32, 0, ssat.len)
 	for i, j := uint64(0), uint64(0); sid >= 0; i, j = i+1, j+1 {
 		if j >= cdfLoopLimit || i >= ssat.len {
 			r.errno = cdfErrEFTYPE
-			ssat.tab = nil
 			return -1
 		}
-		if r.readSector(ssat.tab, i*ss, ss, h, sid) != int64(ss) {
-			ssat.tab = nil
+		if r.sector(h, sid) == nil {
 			return -1
 		}
+		ssat.secs = append(ssat.secs, sid)
 		sid = sat.get(sid)
 	}
 	return 0
@@ -672,7 +767,15 @@ func cdfCopyInfo(inp *cdfProperty, tab []byte, q, e, n uint64) bool {
 }
 
 // readPropertyInfo is cdf_read_property_info() for a single section.
-func (r *cdfReader) readPropertyInfo(sst *cdfStream, h *cdfHeader, offs uint32) ([]cdfProperty, int) {
+//
+// Upstream returns sh_properties entries. This returns a prefix of them
+// that ends with the first entry whose type has CDF_VECTOR set: the only
+// consumer, cdfFilePropertyInfo(), returns -1 on that entry (no vector type
+// is handled there), so nothing after it is ever looked at. Parsing still
+// runs to the end, so success and failure are upstream's. The prefix
+// matters because a string vector does not advance past zero-length
+// elements: one 12 byte value can expand to CDF_ELEMENT_LIMIT entries.
+func (r *cdfReader) readPropertyInfo(sst *cdfStream, offs uint32) ([]cdfProperty, int) {
 	fail := func() ([]cdfProperty, int) {
 		r.errno = cdfErrEFTYPE
 		return nil, -1
@@ -696,20 +799,32 @@ func (r *cdfReader) readPropertyInfo(sst *cdfStream, h *cdfHeader, offs uint32) 
 		return fail()
 	}
 
-	// Upstream allocates sh_properties entries up front; grow lazily
-	// instead, every index used is below sh_properties.
-	var inp []cdfProperty
-	at := func(i uint64) *cdfProperty {
-		for uint64(len(inp)) <= i {
-			inp = append(inp, cdfProperty{})
-		}
-		return &inp[i]
-	}
-
 	p := shp + 8
 	e := shp + shLen
 	if p >= e || !r.checkOffset(sst, e, 0) {
 		return fail()
+	}
+
+	// Upstream allocates sh_properties entries up front. Entry i is only
+	// recorded after propertyInfoPos(i) has found its 8 index bytes at
+	// p+8*i inside the stream (entries are recorded in order, and none
+	// after the first vector), so the stream bounds the count.
+	limit := min(sst.size(), uint64(len(sst.tab)))
+	inp := make([]cdfProperty, 0, min(shProperties, (limit-p)/8))
+	recording := true
+	var discard cdfProperty
+	at := func(i uint64) *cdfProperty {
+		if i < uint64(len(inp)) {
+			return &inp[i]
+		}
+		if !recording {
+			discard = cdfProperty{}
+			return &discard
+		}
+		for uint64(len(inp)) <= i {
+			inp = append(inp, cdfProperty{})
+		}
+		return &inp[i]
 	}
 
 	tab := sst.tab
@@ -726,6 +841,9 @@ func (r *cdfReader) readPropertyInfo(sst *cdfStream, h *cdfHeader, offs uint32) 
 			return fail()
 		}
 		pi.typ = cdfLE32(tab, q)
+		if pi.typ&cdfVector != 0 {
+			recording = false
+		}
 		var nelements, slen uint64
 		if pi.typ&cdfVector != 0 {
 			if left < 8 {
@@ -786,7 +904,7 @@ func (r *cdfReader) readPropertyInfo(sst *cdfStream, h *cdfHeader, offs uint32) 
 	return inp, 0
 }
 
-func (r *cdfReader) unpackSummaryInfo(sst *cdfStream, h *cdfHeader, ssi *cdfSummaryInfoHeader) ([]cdfProperty, int) {
+func (r *cdfReader) unpackSummaryInfo(sst *cdfStream, ssi *cdfSummaryInfoHeader) ([]cdfProperty, int) {
 	if !r.checkOffset(sst, 0, 28) ||
 		!r.checkOffset(sst, cdfSectionDeclarationOffset, 20) {
 		return nil, -1
@@ -795,106 +913,7 @@ func (r *cdfReader) unpackSummaryInfo(sst *cdfStream, h *cdfHeader, ssi *cdfSumm
 	ssi.byteOrder = cdfLE16(t, 0)
 	ssi.osVersion = cdfLE16(t, 4)
 	ssi.os = cdfLE16(t, 6)
-	ssi.class.dword = cdfLE32(t, 8)
-	ssi.class.word[0] = cdfLE16(t, 12)
-	ssi.class.word[1] = cdfLE16(t, 14)
-	copy(ssi.class.two[:], t[16:18])
-	copy(ssi.class.six[:], t[18:24])
-	ssi.count = cdfLE32(t, 24)
-	return r.readPropertyInfo(sst, h, cdfLE32(t, cdfSectionDeclarationOffset+16))
-}
-
-// unpackCatalog is cdf_unpack_catalog(), including its peculiar index
-// handling (names end up one entry behind their record).
-func (r *cdfReader) unpackCatalog(h *cdfHeader, sst *cdfStream) ([]cdfCatalogEntry, int) {
-	t := sst.tab
-	eb := sst.ss * sst.len
-	if eb > uint64(len(t)) {
-		eb = uint64(len(t))
-	}
-	var nr, b uint64
-	for nr = 0; ; nr++ {
-		if b+2 > eb {
-			break
-		}
-		reclen := uint64(cdfLE16(t, b))
-		if reclen == 0 {
-			break
-		}
-		b += reclen
-		if b > eb {
-			break
-		}
-	}
-	if nr == 0 {
-		return nil, -1
-	}
-	nr--
-
-	var ce []cdfCatalogEntry
-	at := func(k uint64) *cdfCatalogEntry {
-		for uint64(len(ce)) <= k {
-			ce = append(ce, cdfCatalogEntry{})
-		}
-		return &ce[k]
-	}
-
-	var i, j uint64
-	var reclen uint16
-	for b = 0; i < nr; b += uint64(reclen) {
-		cep := at(j)
-		if b+2 > eb {
-			cep.namlen = 0
-			break
-		}
-		cep.namlen = cdfLE16(t, b)
-		at(i).namlen = cep.namlen
-		cep = at(j)
-		if b+4+4 > eb {
-			cep.namlen = 0
-			break
-		}
-		cep.num = cdfLE32(t, b+4)
-		at(i).num = cep.num
-		cep = at(j)
-		if b+8+8 > eb {
-			cep.namlen = 0
-			break
-		}
-		cep.timestamp = cdfLE64(t, b+8)
-		at(i).timestamp = cep.timestamp
-		cep = at(j)
-		reclen = cep.namlen
-
-		if reclen == 0 {
-			break
-		}
-		if reclen < 14 {
-			cep.namlen = 0
-			continue
-		}
-		cep.namlen = 256 - 1
-		rlen := reclen - 14
-		if cep.namlen > rlen {
-			cep.namlen = rlen
-		}
-		np := b + 16
-		nb := np + uint64(cep.namlen)*2
-		if nb > eb {
-			cep.namlen = 0
-			break
-		}
-		if cep.name == nil {
-			cep.name = make([]uint16, 256)
-		}
-		for k := uint64(0); k < uint64(cep.namlen); k++ {
-			cep.name[k] = cdfLE16(t, np+k*2)
-		}
-		cep.name[cep.namlen] = 0
-		j = i
-		i++
-	}
-	return ce[:min(j, uint64(len(ce)))], 0
+	return r.readPropertyInfo(sst, cdfLE32(t, cdfSectionDeclarationOffset+16))
 }
 
 func cdfPropertyName(p uint32) string {
@@ -968,15 +987,6 @@ func cdfElapsedTime(ts int64) string {
 	return s
 }
 
-// cdfU16tos8 is cdf_u16tos8().
-func cdfU16tos8(n uint16, p []uint16) string {
-	var b []byte
-	for i := 0; i < int(n) && i < len(p) && p[i] != 0; i++ {
-		b = append(b, byte(p[i]))
-	}
-	return string(b)
-}
-
 // cdfCtime is cdf_ctime() with the trailing newline removed.
 func cdfCtime(sec int64, loc *time.Location) string {
 	if sec > maxCtime {
@@ -990,15 +1000,20 @@ func cdfCtime(sec int64, loc *time.Location) string {
 // falls in daylight saving time is interpreted as standard time (and ends up
 // printed one hour later by ctime()). windowsTimestampToUnix() does the
 // date arithmetic; this adds the mktime() tm_isdst = 0 behaviour.
-func cdfTimestampToUnix(t int64, loc *time.Location) int64 {
+//
+// ok is false when the (approximate) year is past 9999. Upstream returns -1
+// then without setting tv_sec, and its callers print whatever was on the
+// stack (it varies from run to run), so there is no defined result to
+// reproduce; callers print an explicit invalid marker instead.
+func cdfTimestampToUnix(t int64, loc *time.Location) (sec int64, ok bool) {
 	if cdfBaseYear+(t/cdfTimePrec/60/60/24)/365 > 9999 {
-		return 0
+		return 0, false
 	}
 	wall := time.Unix(windowsTimestampToUnix(t, time.UTC), 0).UTC()
 	lt := time.Date(wall.Year(), wall.Month(), wall.Day(), wall.Hour(),
 		wall.Minute(), wall.Second(), 0, loc)
 	if !lt.IsDST() {
-		return lt.Unix()
+		return lt.Unix(), true
 	}
 	// Find the standard time offset in effect before this DST period.
 	std := lt
@@ -1010,8 +1025,8 @@ func cdfTimestampToUnix(t int64, loc *time.Location) int64 {
 		std = start.Add(-time.Second)
 	}
 	if std.IsDST() {
-		return lt.Unix()
+		return lt.Unix(), true
 	}
 	_, off := std.Zone()
-	return wall.Unix() - int64(off)
+	return wall.Unix() - int64(off), true
 }
