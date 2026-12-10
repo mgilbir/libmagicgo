@@ -5,7 +5,39 @@
 // are embedded in the package, and aims to produce the same output as
 // libmagic for the same database.
 //
-// A *Magic is safe for concurrent use.
+// # Entry points
+//
+// IdentifyFile, IdentifyBuffer, MIMEType and MIMETypeFile use the embedded
+// database with default options. For anything else create a Magic with New
+// and share it: it is immutable and safe for concurrent use.
+//
+//	m, err := magic.New(magic.WithFlags(magic.MimeType))
+//	mime, err := m.File("photo.jpg") // "image/jpeg"
+//
+// Magic.File examines a path, Magic.Buffer bytes in memory and Magic.Reader
+// a stream. They can describe the same bytes differently: only File does
+// the in-depth analysis of ELF binaries and can look at the end of a large
+// file. Each has a variant that takes a context.
+//
+// # Results
+//
+// Flags select what is reported: a description by default, or a MIME type,
+// an encoding, extensions. Content that is not recognised is not an error:
+// the result is "data", or "application/octet-stream" with MimeType.
+// A result is printable ASCII; other bytes are escaped as \ooo unless Raw
+// is set.
+//
+// # Limits
+//
+// The work done for one file is bounded by the bytes examined (what File
+// and Reader read, see WithBytesMax, or what Buffer is given), not by
+// sizes found inside the file, so the package can be run on files that are
+// not trusted. The context variants add a deadline.
+//
+// # Compatibility
+//
+// The output is that of the libmagic release the embedded database comes
+// from (5.48 at present), with a short list of deliberate differences.
 package magic
 
 import (
@@ -45,7 +77,9 @@ const (
 	// MimeType reports the MIME type instead of a description.
 	MimeType Flags = 0x0000010
 	// Continue reports all matches, not just the first one, separated by
-	// "\n- ".
+	// a newline, a dash and a space. The newline is escaped like any
+	// other unprintable character, so the separator is the six
+	// characters `\012- ` unless Raw is set as well, when it is "\n- ".
 	Continue Flags = 0x0000020
 	// Raw does not escape unprintable characters in the output.
 	Raw Flags = 0x0000100
@@ -68,17 +102,33 @@ const (
 	// unless MAGIC_COMPRESS is set as well; file -Z sets both.
 	CompressTransp Flags = 0x2000000
 
-	// The following disable individual tests.
+	// The NoCheck flags each leave out one step of a lookup. The steps
+	// run in this order: compressed data, tar, JSON, CSV, SIMH, CDF, ELF
+	// and the magic database, text.
+
+	// NoCheckCompress does not look inside compressed files even when
+	// Compress is set.
 	NoCheckCompress Flags = 0x0001000
-	NoCheckTar      Flags = 0x0002000
-	NoCheckSoft     Flags = 0x0004000
-	NoCheckELF      Flags = 0x0010000
-	NoCheckText     Flags = 0x0020000
-	NoCheckCDF      Flags = 0x0040000
-	NoCheckCSV      Flags = 0x0080000
+	// NoCheckTar skips the tar archive check.
+	NoCheckTar Flags = 0x0002000
+	// NoCheckSoft does not consult the magic database for binary data.
+	NoCheckSoft Flags = 0x0004000
+	// NoCheckELF skips the analysis of ELF headers that File does.
+	NoCheckELF Flags = 0x0010000
+	// NoCheckText skips the text checks: the database's text rules and
+	// the description of encoding and line terminators.
+	NoCheckText Flags = 0x0020000
+	// NoCheckCDF skips the CDF (OLE2) check.
+	NoCheckCDF Flags = 0x0040000
+	// NoCheckCSV skips the CSV check.
+	NoCheckCSV Flags = 0x0080000
+	// NoCheckEncoding does not detect the text encoding; the MIME
+	// encoding is then reported as binary.
 	NoCheckEncoding Flags = 0x0200000
-	NoCheckJSON     Flags = 0x0400000
-	NoCheckSIMH     Flags = 0x0800000
+	// NoCheckJSON skips the JSON check.
+	NoCheckJSON Flags = 0x0400000
+	// NoCheckSIMH skips the SIMH tape check.
+	NoCheckSIMH Flags = 0x0800000
 
 	// Mime reports both the MIME type and the encoding.
 	Mime = MimeType | MimeEncoding
@@ -86,9 +136,12 @@ const (
 	noDesc = Extension | Mime | Apple
 )
 
-// Default limits, as in libmagic.
+// DefaultBytesMax is the default read limit (see WithBytesMax), the same
+// as libmagic's.
+const DefaultBytesMax = 7 * 1024 * 1024
+
+// Other default limits, as in libmagic.
 const (
-	DefaultBytesMax = 7 * 1024 * 1024
 	defaultIndirMax = 50
 	defaultNameMax  = 150
 	defaultRegexMax = 8192
@@ -452,10 +505,16 @@ func (l *loader) finish() (*database, []*ParseError, error) {
 	return db, l.warnings, nil
 }
 
-// LoadError is returned when magic files contain errors. Each element of
-// Errors is a *ParseError; errors.As finds the first one.
+// LoadError is returned by New when magic files contain errors. Each
+// element of Errors is a *ParseError; errors.As finds the first one.
+//
+// A magic file or directory that cannot be read at all is not a LoadError:
+// New returns an error that wraps the operating system error.
 type LoadError struct {
-	Errors   []error
+	// Errors are the lines that were rejected, and read failures.
+	Errors []error
+	// Warnings are the warnings produced before loading failed. After a
+	// successful load they are available from Magic.Warnings.
 	Warnings []*ParseError
 }
 
@@ -622,10 +681,13 @@ func (d deadlineReader) Read(p []byte) (int, error) {
 // File identifies the named file.
 //
 // Without the Error flag, File follows libmagic: a file that cannot be
-// examined is not an error. The description says what went wrong
-// ("cannot open `x' (No such file or directory)", "regular file, no read
-// permission") and the returned error is nil. Set the Error flag to get a
-// Go error for every operating system failure instead; IdentifyFile does.
+// found, opened or (for a link) followed is not an error. The description
+// says what went wrong ("cannot open `x' (No such file or directory)",
+// "regular file, no read permission") and the returned error is nil. Set
+// the Error flag to get a Go error for every operating system failure
+// instead; IdentifyFile does.
+//
+// A failure to read a file that was opened is an error whatever the flags.
 //
 // File never blocks on a FIFO or a device: they are opened without
 // blocking and given a short time to deliver data.

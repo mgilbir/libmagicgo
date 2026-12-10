@@ -5,7 +5,8 @@
 # Usage: scripts/update-magic.sh [REF]
 #
 #   REF  a git tag, branch or commit of the upstream repository.
-#        "latest" (the default) resolves to the newest FILE5_* release tag.
+#        "latest" (the default) resolves to the newest FILE<major>_<minor>
+#        release tag.
 #
 # Files written:
 #   magic/Magdir/*          magic fragments, exactly the set listed in the
@@ -15,7 +16,7 @@
 #   magic/COPYING           upstream license, kept alongside the data
 #   magic/VERSION           the ref and commit the data was taken from
 #   testdata/upstream/*     upstream tests (*.testfile, *.result, *.magic,
-#                           *.flags)
+#                           *.flags) and upstream's COPYING
 set -eu
 
 REPO="${FILE_REPO:-https://github.com/file/file.git}"

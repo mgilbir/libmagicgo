@@ -1,7 +1,10 @@
 // Copyright (c) Ian F. Darwin 1986-1995.
 // Software written by Ian F. Darwin and others;
 // maintained 1995-present by Christos Zoulas and others.
-// Go port: see magic/COPYING for the upstream license (BSD-2-Clause).
+// Part of the Go port of file(1); see magic/COPYING for the upstream
+// license (BSD-2-Clause). This file is not a translation of upstream
+// code: upstream calls liblzma and lzlib, and this is a decoder written to
+// behave the same way.
 //
 // An LZMA/LZMA2 decoder for file -z, written from the LZMA specification
 // (Igor Pavlov's public-domain LzmaSpec). It decodes symbol by symbol, so
