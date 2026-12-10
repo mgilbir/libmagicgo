@@ -5,9 +5,13 @@ listed in [docs/compatibility.md](docs/compatibility.md).
 
 ## Unreleased
 
+- **Changed:** `WithMagicFiles()` with no path is an error
+  (`magic: no magic file given`). It used to be accepted and left the
+  embedded database in use.
 - Documentation split into a short README and pages under `docs/`; the
   package reference says what a result and an error look like.
-- The diagrams and the links in the documentation are checked in CI.
+- The diagrams, the links and the results quoted in the documentation are
+  checked in CI.
 
 ## v0.1.0 — 2026-12-10
 

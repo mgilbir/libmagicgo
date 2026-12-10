@@ -55,6 +55,7 @@ func TestOptionValidation(t *testing.T) {
 		"WithLocation(nil)":    WithLocation(nil),
 		"WithMagicFS(nil)":     WithMagicFS(nil, "."),
 		"WithMagicFiles(\"\")": WithMagicFiles(""),
+		"WithMagicFiles()":     WithMagicFiles(),
 		"WithBytesMax(0)":      WithBytesMax(0),
 		"WithBytesMax(-1)":     WithBytesMax(-1),
 		"WithIndirectMax(0)":   WithIndirectMax(0),
