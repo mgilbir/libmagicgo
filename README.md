@@ -1,0 +1,142 @@
+# libmagicgo
+
+A pure Go (no cgo) implementation of [libmagic](https://github.com/file/file),
+the file type identification library behind the `file(1)` command.
+
+It reads the upstream `magic(5)` database, which is embedded in the package. It
+aims to produce byte-for-byte the same output as libmagic for the same database
+version. Conformance is checked against the upstream test suite.
+
+```go
+import magic "github.com/mgilbir/libmagicgo"
+
+desc, err := magic.IdentifyFile("photo.jpg")   // "JPEG image data, JFIF standard 1.01, ..."
+mime, err := magic.MIMEType(data)              // "image/png"
+
+m, err := magic.New(magic.WithFlags(magic.Mime))
+s, err := m.File("notes.txt")                  // "text/plain; charset=us-ascii"
+```
+
+A `*magic.Magic` is immutable once created and safe for concurrent use. The
+embedded database is parsed once on first use, which takes about 20 ms.
+
+### Options
+
+| Option | Purpose |
+| --- | --- |
+| `WithFlags(f)` | `Continue` (`-k`), `MimeType`, `MimeEncoding`, `Mime`, `Extension`, `Apple`, `Raw`, `Symlink`, `Devices`, `Error`, `Compress` (`-z`), `CompressTransp` (`-Z`), `NoCheck*` |
+| `WithMagicFiles(paths...)` | use magic files or directories instead of the embedded database |
+| `WithMagicFS(fsys, root)` / `WithMagicData(name, data)` | load magic from an `fs.FS` or from memory |
+| `WithBytesMax(n)` | how much of a file to examine (default 7 MiB, like libmagic) |
+| `WithLocation(loc)` | time zone for local-time date types |
+
+## Magic database
+
+The `magic/Magdir` definitions and the conformance tests in `testdata/upstream`
+are copied verbatim from the upstream repository by a script. The ref and
+commit they came from are recorded in `magic/VERSION`.
+
+```
+make update-magic                    # newest FILE5_* release tag
+make update-magic FILE_REF=FILE5_46  # a specific tag
+make update-magic FILE_REF=master    # any branch or commit
+```
+
+The script copies exactly the fragments listed in upstream's
+`magic/Makefile.am`, which is what upstream compiles into `magic.mgc`.
+
+## Status
+
+The upstream tests (`go test -run TestUpstreamConformance`) are the main gate.
+Implemented:
+
+- the complete magic(5) language: all numeric, date, float, string, pstring,
+  16-bit string, search, regex, indirect, name/use, default/clear, der, guid,
+  octal, msdos date/time and offset types; masks and operators; relative and
+  indirect offsets; conditionals; `!:mime`, `!:ext`, `!:apple`, `!:strength`
+- strength-based ordering that reproduces libmagic's tie-breaking exactly
+- text and encoding detection (ASCII, UTF-8/16/32, Latin-1, extended ASCII,
+  EBCDIC, line terminators), JSON, CSV, tar, SIMH, CDF/OLE2 and ELF analysis
+- file system objects (directories, symlinks, devices, FIFOs, sockets)
+- looking inside compressed files (`Compress`, like `file -z`): gzip, zlib,
+  bzip2, xz, lzma, lzip, zstd, LZ4, compress (`.Z`) and the first entry of
+  zip files
+
+Not implemented: the OS/2 apptype check (upstream only uses it on OS/2).
+
+### Compressed files
+
+Upstream decompresses some formats with libraries it was built with and
+hands the rest to external programs (`gzip`, `uncompress`, `lz4`, `lrzip`).
+This package never runs external programs. It decodes everything
+in-process and reproduces what upstream reports, including its error
+messages. The reference is upstream built with zlib, bzlib, liblzma,
+libzstd and lzlib, with GNU `gzip` and `lz4` installed.
+
+- gzip, zlib, bzip2, xz, lzma and lzip match upstream, including on
+  truncated and corrupt data. The deflate and LZMA/LZMA2 decoders are
+  written for this purpose so that partial output and error messages match
+  zlib, liblzma and lzlib exactly.
+- zstd uses `github.com/klauspost/compress/zstd`. Valid data matches. For
+  corrupt or truncated data, how much is recovered and which zstd error
+  code is reported can differ from libzstd.
+- For the formats upstream sends to external programs, error text depends
+  on the program version and its output buffering, so it is approximate.
+  Like upstream, compress(1) data is reported twice (once for `gzip`, once
+  for `uncompress`).
+- Not looked into: SCO LZH, pack and lrzip. They are reported as if
+  `Compress` were off.
+- xz files with filters other than LZMA2 (e.g. BCJ) are reported as an
+  options error, where liblzma would decode them.
+
+### Implementation notes
+
+- Regular expressions are POSIX EREs in the C locale. They are translated
+  to Go `regexp` syntax with leftmost-longest matching, matched one byte per
+  character, and follow `REG_NEWLINE` semantics. Back-references are not
+  supported; the upstream database doesn't use them.
+- printf-style descriptions are rendered by a small C `printf` emulation, so
+  `%c`, `%#x`, `%lld`, `%g` and widths/precisions behave like C.
+- Output always uses the C locale. Non-printable bytes are escaped as octal,
+  as upstream does under `LC_ALL=C`. Upstream `file` run in a UTF-8 locale on
+  macOS leaves bytes 0xA0–0xFF unescaped, so its output can differ there.
+- CDF (OLE2) analysis only uses the bytes read into the buffer
+  (`WithBytesMax`, 7 MiB by default). Upstream can go back to the file
+  descriptor for data beyond that point, so very large OLE2 files may be
+  described less fully. ELF analysis reads regular files directly, as
+  upstream does, and uses the buffer only for pipes and `Buffer`/`Reader`.
+
+### Comparing with upstream
+
+`TestUpstreamDiff` runs an upstream `file` binary and this package on a list
+of files and reports every difference. It is skipped unless configured:
+
+```
+LIBMAGICGO_UPSTREAM="/path/to/file -m /path/to/magic.mgc" \
+LIBMAGICGO_DIFF_FILES=files.txt LIBMAGICGO_DIFF_FLAGS="-z" \
+go test -run TestUpstreamDiff -v
+```
+
+### Why not purego / cgo?
+
+Binding the C library with cgo or `purego` would need a matching `libmagic`
+shared library and compiled `magic.mgc` on every target machine. With
+purego that means a `dlopen` at runtime and C ABI details per platform. A
+native implementation is a single static binary that cross-compiles anywhere
+and carries its own database. So this project reimplements the engine and
+reuses only the data.
+
+## Dependencies
+
+The only third-party module is `github.com/klauspost/compress` (BSD
+3-Clause; its xxhash part is MIT), used for zstd. It needs Go 1.25.
+
+## License
+
+The Go code in this repository is under the BSD 2-Clause license (`LICENSE`).
+
+The magic database (`magic/`) and test corpus (`testdata/upstream/`) come
+from the file(1) project, Copyright (c) Ian F. Darwin and Christos Zoulas
+and contributors. They are distributed under the license in `magic/COPYING`.
+Several Go files are ports of upstream C sources. Each one says so in its
+header and carries the same upstream license. See `NOTICE`.
