@@ -9,7 +9,7 @@ FILE_REF ?= latest
 
 GO ?= go
 
-.PHONY: all build test vet update-magic golden
+.PHONY: all build test vet update-magic golden diagrams
 
 all: vet test build
 
@@ -28,3 +28,8 @@ update-magic:
 # Regenerate testdata/golden from the C libmagic (see scripts/golden).
 golden:
 	./scripts/golden/generate.sh
+
+# Check the Mermaid diagrams in the docs and draw them into docs/img
+# (needs Graphviz).
+diagrams:
+	./scripts/docs/diagrams.py

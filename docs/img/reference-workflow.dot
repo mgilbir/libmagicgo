@@ -1,0 +1,21 @@
+digraph G {
+  rankdir=LR;
+  graph [fontname="Helvetica", nodesep=0.3, ranksep=0.45];
+  node [fontname="Helvetica", fontsize=11, margin="0.12,0.06"];
+  edge [fontname="Helvetica", fontsize=10];
+  U [shape=box, label="make update-magic\nFILE_REF=tag"];
+  W [shape=box, label="magic/Magdir, testdata/upstream,\nmagic/VERSION replaced together"];
+  I [shape=box, label="install libmagic of the same version"];
+  G [shape=box, label="make golden"];
+  R [shape=box, label="testdata/golden/results.tsv"];
+  T [shape=box, label="go test\nTestGolden, TestUpstreamConformance"];
+  C [shape=box, label="CI: Linux, macOS, Windows,\nrace, 386, lint"];
+  X [shape=box, label="wide comparison\non your own files"];
+  U -> W;
+  W -> I;
+  I -> G;
+  G -> R;
+  R -> T;
+  T -> C;
+  T -> X [label="optional", style=dashed];
+}
